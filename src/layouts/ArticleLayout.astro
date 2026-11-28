@@ -1,4 +1,5 @@
 ---
+import ArticleLike from '../components/ArticleLike.astro';
 import BlogTagList from '../components/BlogTagList.astro';
 import { articleTags } from '../lib/blog-articles';
 import { authorName, siteName, siteUrl } from '../lib/site';
@@ -38,6 +39,7 @@ const keywords = [
   ),
 ];
 const articleUrl = canonicalPath && siteUrl(canonicalPath);
+const likeSlug = canonicalPath && decodeURIComponent(canonicalPath.split('/').at(-2) ?? '');
 const jsonLd =
   articleUrl &&
   JSON.stringify({
@@ -77,60 +79,67 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
     {articleUrl && <meta property="article:published_time" content={frontmatter.publishedAt} />}
     {articleUrl && tags.map((tag) => <meta property="article:tag" content={tag} />)}
   </Fragment>
-  <article
-    class="notebook"
-    data-pagefind-body
-    data-pagefind-sort={`date:${frontmatter.publishedAt}`}
-    data-pagefind-filter={`month:${frontmatter.publishedAt.slice(0, 7)}`}
-    data-publication-id={frontmatter.publicationId}
-    style={`--notebook-rule-image: url("${ruleImage}"); --notebook-tick-image: url("${tickImage}")`}
-  >
-    <header class="notebook-header">
-      <div class="notebook-meta" data-pagefind-ignore>
-        {frontmatter.number !== undefined && (
-          <p class="notebook-entry notebook-number">
-            <span class="notebook-entry-label notebook-meta-parts" lang="en">
-              <span class="notebook-entry-text">NO</span>
-              <span class="notebook-meta-dot" aria-hidden="true"></span>
+  <div class="article-frame">
+    <article
+      class="notebook"
+      data-pagefind-body
+      data-pagefind-sort={`date:${frontmatter.publishedAt}`}
+      data-pagefind-filter={`month:${frontmatter.publishedAt.slice(0, 7)}`}
+      data-publication-id={frontmatter.publicationId}
+      style={`--notebook-rule-image: url("${ruleImage}"); --notebook-tick-image: url("${tickImage}")`}
+    >
+      <header class="notebook-header">
+        <div class="notebook-meta" data-pagefind-ignore>
+          {frontmatter.number !== undefined && (
+            <p class="notebook-entry notebook-number">
+              <span class="notebook-entry-label notebook-meta-parts" lang="en">
+                <span class="notebook-entry-text">NO</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+              </span>
+              <span class="notebook-entry-text">{frontmatter.number}</span>
+            </p>
+          )}
+          <p class="notebook-entry">
+            <span class="notebook-entry-label notebook-entry-text" lang="en">
+              DATE
             </span>
-            <span class="notebook-entry-text">{frontmatter.number}</span>
+            <time datetime={frontmatter.publishedAt}>
+              <span class="visually-hidden">{dateLabel}</span>
+              <span class="notebook-meta-parts" aria-hidden="true">
+                <span class="notebook-entry-text">{year}</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+                <span class="notebook-entry-text">{month}</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+                <span class="notebook-entry-text">{day}</span>
+              </span>
+            </time>
           </p>
-        )}
-        <p class="notebook-entry">
-          <span class="notebook-entry-label notebook-entry-text" lang="en">
-            DATE
-          </span>
-          <time datetime={frontmatter.publishedAt}>
-            <span class="visually-hidden">{dateLabel}</span>
-            <span class="notebook-meta-parts" aria-hidden="true">
-              <span class="notebook-entry-text">{year}</span>
-              <span class="notebook-meta-dot" aria-hidden="true"></span>
-              <span class="notebook-entry-text">{month}</span>
-              <span class="notebook-meta-dot" aria-hidden="true"></span>
-              <span class="notebook-entry-text">{day}</span>
-            </span>
-          </time>
-        </p>
+        </div>
+        <div class="notebook-heading">
+          <h1>{frontmatter.title}</h1>
+        </div>
+      </header>
+      <div class="notebook-body">
+        {blocks.map((block) => {
+          if (typeof block === 'string') {
+            // eslint-disable-next-line astro/no-set-html-directive -- Only the already-rendered Astro slot is reused here.
+            return <Fragment set:html={block} />;
+          }
+          if ('provider' in block) return <ArticleEmbed embed={block} />;
+          return <LinkCard card={block} />;
+        })}
       </div>
-      <div class="notebook-heading">
-        <h1>{frontmatter.title}</h1>
+      <div class="notebook-bottom" aria-hidden="true"></div>
+      {tags.length > 0 && (
+        <footer class="notebook-tags" data-pagefind-ignore>
+          <BlogTagList {tags} />
+        </footer>
+      )}
+    </article>
+    {likeSlug && (
+      <div class="article-like">
+        <ArticleLike slug={likeSlug} title={frontmatter.title} />
       </div>
-    </header>
-    <div class="notebook-body">
-      {blocks.map((block) => {
-        if (typeof block === 'string') {
-          // eslint-disable-next-line astro/no-set-html-directive -- Only the already-rendered Astro slot is reused here.
-          return <Fragment set:html={block} />;
-        }
-        if ('provider' in block) return <ArticleEmbed embed={block} />;
-        return <LinkCard card={block} />;
-      })}
-    </div>
-    <div class="notebook-bottom" aria-hidden="true"></div>
-    {tags.length > 0 && (
-      <footer class="notebook-tags" data-pagefind-ignore>
-        <BlogTagList {tags} />
-      </footer>
     )}
-  </article>
+  </div>
 </Layout>

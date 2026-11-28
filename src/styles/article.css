@@ -14,16 +14,354 @@
   font-display: swap;
 }
 
+.article-frame {
+  display: grid;
+  grid-template-columns: minmax(var(--primitive-space-none), var(--semantic-content-width-reading));
+  justify-content: center;
+  margin-inline: var(--semantic-space-page-gutter);
+}
+
+.article-like {
+  --glass-width: 5.625rem;
+  --glass-height: 3rem;
+  --glass-thumb-size: 1.375rem;
+  --glass-count-size: 0.8125rem;
+  --glass-count-weight: 700;
+  --glass-count-inset: 0.125rem;
+  --glass-outline-offset: 0.25rem;
+  --glass-radius: 999px;
+  --glass-rim-width: 1.25px;
+  --glass-ink-hue: 209;
+  --glass-ink-sat: 45%;
+  --glass-ink-light: 18%;
+  --glass-ink: hsl(var(--glass-ink-hue) var(--glass-ink-sat) var(--glass-ink-light));
+  --glass-active-ink-hue: 208;
+  --glass-active-ink-sat: 64%;
+  --glass-active-ink-light: 31%;
+  --glass-active-ink: hsl(
+    var(--glass-active-ink-hue) var(--glass-active-ink-sat) var(--glass-active-ink-light)
+  );
+  --glass-focus-hue: 208;
+  --glass-focus-sat: 70%;
+  --glass-focus-light: 40%;
+  --glass-focus: hsl(var(--glass-focus-hue) var(--glass-focus-sat) var(--glass-focus-light));
+  --glass-edge-hue: 207;
+  --glass-edge-sat: 29%;
+  --glass-edge-light: 37%;
+  --glass-edge-alpha: 0.22;
+  --glass-edge: hsl(
+    var(--glass-edge-hue) var(--glass-edge-sat) var(--glass-edge-light) / var(--glass-edge-alpha)
+  );
+  --glass-surface-hue: 210;
+  --glass-surface-sat: 45%;
+  --glass-surface-light: 98%;
+  --glass-surface-alpha: 0.15;
+  --glass-surface: hsl(
+    var(--glass-surface-hue) var(--glass-surface-sat) var(--glass-surface-light) /
+      var(--glass-surface-alpha)
+  );
+  --glass-active-surface-hue: 201;
+  --glass-active-surface-sat: 68%;
+  --glass-active-surface-light: 78%;
+  --glass-active-surface-alpha: 0.27;
+  --glass-active-surface: hsl(
+    var(--glass-active-surface-hue) var(--glass-active-surface-sat)
+      var(--glass-active-surface-light) / var(--glass-active-surface-alpha)
+  );
+  --glass-active-thumb-hue: 207;
+  --glass-active-thumb-sat: 65%;
+  --glass-active-thumb-light: 53%;
+  --glass-active-thumb-alpha: 0.25;
+  --glass-active-thumb: hsl(
+    var(--glass-active-thumb-hue) var(--glass-active-thumb-sat) var(--glass-active-thumb-light) /
+      var(--glass-active-thumb-alpha)
+  );
+  --glass-highlight-hue: 0;
+  --glass-highlight-sat: 0%;
+  --glass-highlight-light: 100%;
+  --glass-highlight-alpha: 0.92;
+  --glass-highlight: hsl(
+    var(--glass-highlight-hue) var(--glass-highlight-sat) var(--glass-highlight-light) /
+      var(--glass-highlight-alpha)
+  );
+  --glass-opaque-hue: 208;
+  --glass-opaque-sat: 26%;
+  --glass-opaque-light: 97%;
+  --glass-opaque: hsl(var(--glass-opaque-hue) var(--glass-opaque-sat) var(--glass-opaque-light));
+  --glass-opaque-active-hue: 201;
+  --glass-opaque-active-sat: 50%;
+  --glass-opaque-active-light: 91%;
+  --glass-opaque-active: hsl(
+    var(--glass-opaque-active-hue) var(--glass-opaque-active-sat) var(--glass-opaque-active-light)
+  );
+  --glass-lens-wash-hue: 210;
+  --glass-lens-wash-sat: 65%;
+  --glass-lens-wash-light: 99%;
+  --glass-lens-wash-alpha: 0.36;
+  --glass-lens-wash: hsl(
+    var(--glass-lens-wash-hue) var(--glass-lens-wash-sat) var(--glass-lens-wash-light) /
+      var(--glass-lens-wash-alpha)
+  );
+  --glass-lit-edge-hue: 0;
+  --glass-lit-edge-sat: 0%;
+  --glass-lit-edge-light: 100%;
+  --glass-lit-edge-alpha: 0.82;
+  --glass-lit-edge: hsl(
+    var(--glass-lit-edge-hue) var(--glass-lit-edge-sat) var(--glass-lit-edge-light) /
+      var(--glass-lit-edge-alpha)
+  );
+  --glass-light-spill-hue: 204;
+  --glass-light-spill-sat: 62%;
+  --glass-light-spill-light: 96%;
+  --glass-light-spill-alpha: 0.34;
+  --glass-light-spill: hsl(
+    var(--glass-light-spill-hue) var(--glass-light-spill-sat) var(--glass-light-spill-light) /
+      var(--glass-light-spill-alpha)
+  );
+  --glass-dark-edge-hue: 211;
+  --glass-dark-edge-sat: 34%;
+  --glass-dark-edge-light: 26%;
+  --glass-dark-edge-alpha: 0.18;
+  --glass-dark-edge: hsl(
+    var(--glass-dark-edge-hue) var(--glass-dark-edge-sat) var(--glass-dark-edge-light) /
+      var(--glass-dark-edge-alpha)
+  );
+  --glass-shadow-hue: 212;
+  --glass-shadow-sat: 37%;
+  --glass-shadow-light: 18%;
+  --glass-shadow-alpha: 0.18;
+  --glass-shadow: hsl(
+    var(--glass-shadow-hue) var(--glass-shadow-sat) var(--glass-shadow-light) /
+      var(--glass-shadow-alpha)
+  );
+  --glass-clear: transparent;
+  --glass-column: 1fr;
+  --glass-center-column: 2;
+  --glass-count-column: 3;
+  --glass-z: 4;
+  --glass-fg-layer: 1;
+  --glass-timing: 190ms;
+  --glass-stroke-color: currentColor;
+  --glass-stroke-ratio: 5.3;
+  --glass-fallback-filter: blur(1.7px) saturate(1.13);
+  --glass-refraction-filter: blur(0.72px) saturate(1.22) url(#article-glass-lens);
+  --glass-rest-light-x: 32%;
+  --glass-rest-light-y: 24%;
+  --glass-rest-rim: 0.61;
+  --glass-rest-glow: 0.39;
+  --glass-wash: radial-gradient(ellipse at center, var(--glass-lens-wash), var(--glass-clear) 79%);
+  --glass-default-shine: linear-gradient(
+    148deg,
+    var(--glass-lit-edge),
+    var(--glass-clear) 27%,
+    var(--glass-clear) 72%,
+    var(--glass-light-spill)
+  );
+  --glass-highlight-zone: 68% 93%;
+  --glass-rim-mask:
+    linear-gradient(var(--semantic-color-background-page) 0 0) content-box,
+    linear-gradient(var(--semantic-color-background-page) 0 0);
+  --glass-depth:
+    inset 0 0 0 0.5px var(--glass-edge), inset 0 0.75px 1.5px var(--glass-highlight),
+    inset -1px -1.5px 2.5px var(--glass-dark-edge), 0 2px 9px var(--glass-shadow);
+  --glass-icon-halo: drop-shadow(0 0 0.9px var(--glass-highlight));
+  --glass-count-halo: 0 0 2px var(--glass-highlight);
+
+  z-index: var(--glass-z);
+  justify-self: center;
+  align-self: start;
+  margin-block-end: var(--component-notebook-rule-spacing);
+}
+
+.glass-filter-defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.article-like [data-like-status] {
+  font-size: var(--semantic-font-size-label);
+}
+
+.article-like-button {
+  --glass-filter: var(--glass-fallback-filter);
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--glass-width);
+  block-size: var(--glass-height);
+  padding: var(--primitive-space-none);
+  border: var(--primitive-space-none);
+  border-radius: var(--glass-radius);
+  color: var(--glass-ink);
+  background: var(--glass-clear);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: var(--glass-clear);
+}
+
+.article-like-button:disabled {
+  cursor: progress;
+}
+
+.article-like-button:focus-visible {
+  outline: var(--semantic-border-width-hairline) solid var(--glass-focus);
+  outline-offset: var(--glass-outline-offset);
+}
+
+.glass-shell {
+  position: absolute;
+  inset: var(--primitive-space-none);
+  display: grid;
+  grid-template-columns: var(--glass-column) auto var(--glass-column);
+  place-items: center;
+  border-radius: inherit;
+  translate: var(--glass-position, none);
+  scale: var(--glass-scale, none);
+  pointer-events: none;
+}
+
+.glass-surface,
+.glass-reflection,
+.glass-rim {
+  position: absolute;
+  inset: var(--primitive-space-none);
+  border-radius: inherit;
+}
+
+.glass-surface {
+  background: var(--glass-wash), var(--glass-surface);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-depth);
+  transition: background-color var(--glass-timing) ease-out;
+}
+
+.glass-reflection {
+  --glass-canvas-shine: radial-gradient(
+    ellipse 54% 69% at var(--light-x, var(--glass-rest-light-x))
+      var(--light-y, var(--glass-rest-light-y)),
+    var(--glass-light-spill),
+    var(--glass-clear) 86%
+  );
+  background: var(--glass-default-shine), var(--glass-canvas-shine);
+  opacity: var(--glass-glow-opacity, var(--glass-rest-glow));
+}
+
+.glass-rim {
+  --glass-rim-shine: radial-gradient(
+    ellipse var(--glass-highlight-zone) at var(--light-x, var(--glass-rest-light-x))
+      var(--light-y, var(--glass-rest-light-y)),
+    var(--glass-highlight),
+    var(--glass-clear) 78%
+  );
+  padding: var(--glass-rim-width);
+  background: var(--glass-rim-shine);
+  mask: var(--glass-rim-mask);
+  mask-composite: exclude;
+  opacity: var(--glass-rim-opacity, var(--glass-rest-rim));
+}
+
+.article-like-button[aria-pressed='true'] {
+  color: var(--glass-active-ink);
+}
+.article-like-button[aria-pressed='true'] .glass-surface {
+  background-color: var(--glass-active-surface);
+}
+
+.glass-thumb,
+.glass-count {
+  position: relative;
+  z-index: var(--glass-fg-layer);
+}
+.glass-thumb {
+  grid-column: var(--glass-center-column);
+  inline-size: var(--glass-thumb-size);
+  block-size: var(--glass-thumb-size);
+  fill: none;
+  stroke: var(--glass-stroke-color);
+  stroke-width: calc(var(--semantic-border-width-hairline) * var(--glass-stroke-ratio));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: var(--glass-icon-halo);
+}
+
+.article-like-button[aria-pressed='true'] .glass-thumb {
+  fill: var(--glass-active-thumb);
+}
+.glass-count {
+  grid-column: var(--glass-count-column);
+  padding-inline-end: var(--glass-count-inset);
+  font-size: var(--glass-count-size);
+  font-weight: var(--glass-count-weight);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--glass-count-halo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .article-like-button .glass-surface {
+    backdrop-filter: none;
+    background: var(--glass-opaque);
+  }
+  .article-like-button[aria-pressed='true'] .glass-surface {
+    background: var(--glass-opaque-active);
+  }
+}
+
+@media (width >= 60rem) {
+  .article-frame {
+    grid-template-columns:
+      minmax(var(--primitive-space-none), 1fr) var(--semantic-content-width-reading)
+      minmax(var(--primitive-space-none), 1fr);
+    grid-template-areas: '. notebook like';
+    column-gap: var(--semantic-space-control-inline);
+  }
+
+  .article-frame > .notebook {
+    grid-area: notebook;
+  }
+
+  .article-like {
+    position: sticky;
+    inset-block-start: calc(
+      var(--component-site-header-offset) + var(--semantic-space-control-block)
+    );
+    grid-area: like;
+    align-self: start;
+    justify-self: start;
+    margin-block-start: var(--semantic-space-control-block);
+  }
+}
+
+@media (width < 60rem) {
+  .article-frame {
+    display: flow-root;
+  }
+
+  .article-frame > .notebook {
+    max-inline-size: var(--semantic-content-width-reading);
+    margin-inline: auto;
+  }
+
+  .article-like {
+    position: sticky;
+    inset-block-end: calc(var(--semantic-space-control-block) + env(safe-area-inset-bottom));
+    inline-size: fit-content;
+    margin-inline: auto;
+    margin-block-end: calc(var(--component-notebook-rule-spacing) + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}
+
 .notebook {
   --notebook-rule-image: var(--component-notebook-rule-image);
   --notebook-tick-image: var(--component-notebook-tick-image);
 
-  width: calc(
-    var(--primitive-size-full) - var(--semantic-space-page-gutter) -
-      var(--semantic-space-page-gutter)
-  );
-  max-width: var(--semantic-content-width-reading);
-  margin: var(--semantic-space-control-block) auto var(--component-notebook-rule-spacing);
+  margin-block: var(--semantic-space-control-block) var(--component-notebook-rule-spacing);
   color: var(--semantic-color-text-primary);
   font-size: var(--semantic-font-size-body);
   font-weight: var(--semantic-font-weight-body);

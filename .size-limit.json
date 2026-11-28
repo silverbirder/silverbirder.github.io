@@ -1,5 +1,5 @@
 [
-  { "name": "CSS total", "path": "dist/_astro/*.css", "limit": "13.5 kB", "gzip": true },
+  { "name": "CSS total", "path": "dist/_astro/*.css", "limit": "15.5 kB", "gzip": true },
   { "name": "Home HTML", "path": "dist/index.html", "limit": "40 kB", "gzip": true },
   { "name": "Blog HTML", "path": "dist/blog/index.html", "limit": "40 kB", "gzip": true },
   {
@@ -14,7 +14,8 @@
       "dist/**/*.js",
       "!dist/pagefind/*.js",
       "!dist/site-analytics.js",
-      "!dist/_astro/BlogArchive.astro_astro_type_script_index_*_lang.*.js"
+      "!dist/_astro/BlogArchive.astro_astro_type_script_index_*_lang.*.js",
+      "!dist/_astro/ArticleLike.astro_astro_type_script_index_*_lang.*.js"
     ],
     "limit": "0 B",
     "brotli": false
@@ -23,6 +24,12 @@
     "name": "Blog archive controls",
     "path": "dist/_astro/BlogArchive.astro_astro_type_script_index_*_lang.*.js",
     "limit": "12 kB",
+    "brotli": false
+  },
+  {
+    "name": "Article like button",
+    "path": "dist/_astro/ArticleLike.astro_astro_type_script_index_*_lang.*.js",
+    "limit": "4.5 kB",
     "brotli": false
   },
   {

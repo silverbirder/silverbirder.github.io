@@ -8,10 +8,9 @@ function clampLight(value: number) {
 
 export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonElement) {
   const lens = root.querySelector('feDisplacementMap');
-  if (!lens) return;
-  const displacement = lens;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canRefract =
+    lens &&
     /(?:Chrome|Chromium)\//.test(navigator.userAgent) &&
     CSS.supports('backdrop-filter', 'url(#article-glass-lens)');
 
@@ -39,19 +38,12 @@ export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonEl
     button.style.setProperty('--light-y', (100 * lightY.value).toFixed(2) + '%');
     button.style.setProperty('--glass-position', x.toFixed(2) + 'px ' + y.toFixed(2) + 'px');
     button.style.setProperty('--glass-scale', scaleX.toFixed(4) + ' ' + scaleY.toFixed(4));
-    button.style.setProperty(
-      '--glass-rim-opacity',
-      Math.min(1, 0.61 + 0.33 * lift.value + 0.29 * glow).toFixed(3),
-    );
-    button.style.setProperty(
-      '--glass-glow-opacity',
-      Math.min(1, 0.39 + 0.33 * lift.value + 0.34 * pressure.value + 0.34 * glow).toFixed(3),
-    );
-    if (canRefract)
-      displacement.setAttribute(
-        'scale',
-        (16 + 3.6 * lift.value + 5 * pressure.value + 3 * glow).toFixed(2),
-      );
+    const rim = Math.min(1, 0.61 + 0.33 * lift.value + 0.29 * glow);
+    const reflection = Math.min(1, 0.39 + 0.33 * lift.value + 0.34 * (pressure.value + glow));
+    button.style.setProperty('--glass-rim-opacity', rim.toFixed(3));
+    button.style.setProperty('--glass-glow-opacity', reflection.toFixed(3));
+    const refraction = 16 + 3.6 * lift.value + 5 * pressure.value + 3 * glow;
+    if (canRefract) lens.setAttribute('scale', refraction.toFixed(2));
   }
 
   function animate(now: number) {
@@ -133,16 +125,16 @@ export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonEl
   button.addEventListener('pointercancel', endPointer);
   button.addEventListener('lostpointercapture', endPointer);
 
-  function onActivateKey(event: KeyboardEvent, pressed: boolean) {
+  function onActivateKey(event: KeyboardEvent) {
     if ((event.key !== ' ' && event.key !== 'Enter') || event.repeat) return;
-    pressure.target = pressed ? 1 : 0;
+    pressure.target = Number(event.type === 'keydown');
     lightX.target = 0.5;
     lightY.target = 0.44;
     wake();
   }
 
-  button.addEventListener('keydown', (event) => onActivateKey(event, true));
-  button.addEventListener('keyup', (event) => onActivateKey(event, false));
+  button.addEventListener('keydown', onActivateKey);
+  button.addEventListener('keyup', onActivateKey);
   button.addEventListener('blur', rest);
 
   button.addEventListener('click', () => {

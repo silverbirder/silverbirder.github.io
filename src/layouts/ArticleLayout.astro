@@ -79,7 +79,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
     {articleUrl && <meta property="article:published_time" content={frontmatter.publishedAt} />}
     {articleUrl && tags.map((tag) => <meta property="article:tag" content={tag} />)}
   </Fragment>
-  <div class="article-frame">
+  <div class={likeSlug ? 'article-frame' : undefined}>
     <article
       class="notebook"
       data-pagefind-body

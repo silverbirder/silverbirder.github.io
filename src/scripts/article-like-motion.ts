@@ -130,16 +130,13 @@ export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonEl
   button.addEventListener('click', (event) => {
     if (reduced.matches || button.getAttribute('aria-disabled') === 'true') return;
     const [x, y] = event.detail ? contact(event) : [0.5, 0.5];
-    ripple?.getAnimations().forEach((animation) => animation.cancel());
-    ripple?.style.setProperty('transform-origin', x * 100 + '% ' + y * 100 + '%');
-    ripple?.animate(
-      [
-        { scale: '0.24', opacity: 0 },
-        { scale: '0.66', opacity: 0.88, offset: 0.24 },
-        { scale: '1.18', opacity: 0 },
-      ],
-      { duration: rippleDuration, easing: 'cubic-bezier(.15,.55,.25,1)' },
-    );
+    if (ripple) {
+      ripple.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+      ripple.style.animationName = 'glass-ripple';
+      const animation = ripple.getAnimations()[0];
+      animation?.cancel();
+      animation?.play();
+    }
     pulseStarted = performance.now();
     flash.value = 1;
     flash.velocity = 0;
@@ -152,7 +149,7 @@ export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonEl
     frame = 0;
     previousTime = 0;
     pulseStarted = -Infinity;
-    ripple?.getAnimations().forEach((animation) => animation.cancel());
+    ripple?.style.removeProperty('animation-name');
     for (const item of springs) {
       item.value = item.target = item.initial;
       item.velocity = 0;

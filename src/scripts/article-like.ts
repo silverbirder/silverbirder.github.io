@@ -21,17 +21,7 @@ function likeAnonId(slug: string) {
   return fallback;
 }
 
-type LikeState = { count: number; liked: boolean };
-
-function optimisticLike({ count, liked }: LikeState): LikeState {
-  const change = liked ? -1 : 1;
-  return {
-    count: Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, count + change)),
-    liked: !liked,
-  };
-}
-
-function isLikeState(value: unknown): value is LikeState {
+function isLikeState(value: unknown): value is { count: number; liked: boolean } {
   if (!value || typeof value !== 'object') return false;
 
   const { count, liked } = value as { count?: unknown; liked?: unknown };
@@ -56,42 +46,36 @@ function connectLike(root: HTMLElement) {
   const anonId = likeAnonId(slug);
   const readUrl = new URL(endpoint);
   readUrl.search = new URLSearchParams({ slug, anonId }).toString();
-  let confirmed: LikeState | undefined;
+  let loaded = false;
   let pending = false;
-
-  const show = ({ count: total, liked }: LikeState) => {
-    count.textContent = String(total);
-    button.setAttribute('aria-label', 'いいね、' + total + '件');
-    button.setAttribute('aria-pressed', String(liked));
-  };
 
   const update = async (toggle = false) => {
     if (pending) return;
     pending = true;
     button.setAttribute('aria-busy', 'true');
     button.setAttribute('aria-disabled', 'true');
-    const previous = toggle ? confirmed : undefined;
-    if (previous) show(optimisticLike(previous));
     try {
-      const response = previous
-        ? await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, anonId, title }),
-          })
-        : await fetch(readUrl, { cache: 'no-store' });
+      const response =
+        toggle && loaded
+          ? await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, anonId, title }),
+            })
+          : await fetch(readUrl, { cache: 'no-store' });
       if (!response.ok) throw new Error('Likes request failed');
 
       const result: unknown = await response.json();
       if (!isLikeState(result)) throw new Error('Invalid likes response');
 
-      confirmed = result;
-      show(result);
+      count.textContent = String(result.count);
+      button.setAttribute('aria-label', 'いいね、' + result.count + '件');
+      button.setAttribute('aria-pressed', String(result.liked));
       status.hidden = true;
+      loaded = true;
     } catch {
-      if (previous) show(previous);
       status.hidden = false;
-      confirmed = undefined;
+      loaded = false;
     } finally {
       pending = false;
       button.removeAttribute('aria-busy');

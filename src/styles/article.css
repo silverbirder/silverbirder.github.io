@@ -155,12 +155,42 @@
 }
 
 .glass-ripple {
+  --glass-ripple-time: 560ms;
+  --glass-ripple-easing: cubic-bezier(0.15, 0.55, 0.25, 1);
+
   position: absolute;
   inset: var(--primitive-space-none);
   border: var(--semantic-border-width-hairline) solid var(--glass-ripple-color);
   border-radius: inherit;
   opacity: var(--primitive-space-none);
   pointer-events: none;
+  animation-duration: var(--glass-ripple-time);
+  animation-timing-function: var(--glass-ripple-easing);
+  animation-fill-mode: both;
+}
+
+@keyframes glass-ripple {
+  from {
+    --glass-ripple-start-scale: 0.24;
+
+    scale: var(--glass-ripple-start-scale);
+    opacity: var(--primitive-space-none);
+  }
+
+  24% {
+    --glass-ripple-peak-scale: 0.66;
+    --glass-ripple-peak-opacity: 0.88;
+
+    scale: var(--glass-ripple-peak-scale);
+    opacity: var(--glass-ripple-peak-opacity);
+  }
+
+  to {
+    --glass-ripple-end-scale: 1.18;
+
+    scale: var(--glass-ripple-end-scale);
+    opacity: var(--primitive-space-none);
+  }
 }
 
 .glass-surface {

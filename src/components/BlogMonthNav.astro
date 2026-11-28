@@ -124,7 +124,7 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
     block-size: var(--month-track-size);
     margin: var(--primitive-space-none);
     padding: var(--primitive-space-none);
-    border-inline-start: var(--semantic-border-width-hairline) solid
+    border-inline-end: var(--semantic-border-width-hairline) solid
       var(--semantic-color-border-paper);
     list-style: none;
     pointer-events: none;
@@ -142,8 +142,9 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     block-size: var(--primitive-size-full);
-    padding-inline-start: var(--primitive-space-4);
+    padding-inline-end: var(--primitive-space-4);
     color: var(--semantic-color-text-link);
     text-decoration: none;
   }
@@ -151,7 +152,7 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
   .month-nav-link::before {
     position: absolute;
     inset-block-start: var(--month-label-center);
-    inset-inline-start: var(--primitive-space-none);
+    inset-inline-end: var(--primitive-space-none);
     inline-size: var(--month-tick-length);
     block-size: var(--semantic-border-width-hairline);
     background: var(--semantic-color-border-paper);
@@ -182,14 +183,14 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
   .month-nav-tick-hit {
     position: absolute;
     inset-block: var(--primitive-space-none);
-    inset-inline-start: calc(var(--month-dot-radius) * var(--primitive-scale-negative));
+    inset-inline-end: calc(var(--month-dot-radius) * var(--primitive-scale-negative));
     inline-size: calc(var(--month-year-tick-length) + var(--month-dot-radius));
   }
 
   .month-nav-tooltip {
     position: absolute;
     inset-block-start: var(--month-label-center);
-    inset-inline-start: calc(var(--primitive-size-full) + var(--month-tooltip-gap));
+    inset-inline-end: calc(var(--primitive-size-full) + var(--month-tooltip-gap));
     transform: translateY(var(--month-label-offset));
     z-index: var(--month-tooltip-layer);
     display: none;
@@ -197,12 +198,6 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
     background: var(--semantic-color-text-link);
     color: var(--semantic-color-background-page);
     pointer-events: none;
-  }
-
-  @media (width >= 79rem) {
-    .month-nav-tooltip {
-      inset-inline: auto calc(var(--primitive-size-full) + var(--month-tooltip-gap));
-    }
   }
 
   .month-nav-link:focus-visible > .month-nav-tooltip {
@@ -230,7 +225,7 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
   .month-nav-link[aria-current='location']::after {
     position: absolute;
     inset-block-start: calc(var(--month-label-center) - var(--month-dot-radius));
-    inset-inline-start: calc(var(--semantic-border-width-hairline) - var(--month-dot-radius));
+    inset-inline-end: calc(var(--semantic-border-width-hairline) - var(--month-dot-radius));
     inline-size: var(--month-dot-size);
     block-size: var(--month-dot-size);
     border-radius: var(--primitive-radius-full);

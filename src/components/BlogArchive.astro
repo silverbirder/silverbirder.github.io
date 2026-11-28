@@ -94,14 +94,9 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
       </button>
     </div>
     <aside class="archive-sidebar" aria-label="記事を探す">
+      <BlogMonthNav months={months} />
       <BlogFind {tag} />
     </aside>
-    <div class="archive-month-navigation">
-      <p class="archive-current-year" aria-hidden="true" data-archive-current-year>
-        {months[0]?.slice(0, 4)}年
-      </p>
-      <BlogMonthNav months={months} />
-    </div>
     <div class="archive-entries">
       {!tag && (
         <div
@@ -202,24 +197,10 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     gap: var(--semantic-space-control-block);
   }
 
-  .archive-month-navigation {
-    position: sticky;
-    inset-block-start: var(--archive-sticky-top);
-    grid-area: entries;
-    align-self: start;
-    justify-self: start;
-    inline-size: var(--archive-year-width);
-    z-index: var(--archive-month-layer);
-    --archive-month-layer: 1;
-  }
-
-  :where(.archive-month-navigation:not(:has(> .month-nav:not([hidden])))) .archive-current-year {
-    display: none;
-  }
-
-  .archive-current-year {
-    margin-block-end: var(--semantic-space-control-inline);
-    font-weight: var(--semantic-font-weight-heading);
+  .archive-sidebar > .month-nav {
+    align-self: flex-end;
+    flex: none;
+    margin-block-end: auto;
   }
 
   .archive-actions {
@@ -261,27 +242,17 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     background-color: var(--semantic-color-background-page);
   }
 
-  .archive-year h2,
-  .archive-current-year {
-    margin-block-start: var(--primitive-space-none);
+  .archive-year h2 {
+    margin-block: var(--primitive-space-none);
     color: var(--semantic-color-accent);
     font-size: var(--semantic-font-size-heading);
     text-box: trim-start cap alphabetic;
   }
 
   @media (width > 48rem) {
-    section.archive-year > .archive-year-header {
-      position: absolute;
-      clip-path: inset(var(--primitive-size-full));
-    }
-
     .archive-year > ul {
       grid-column: var(--archive-articles-column);
     }
-  }
-
-  .archive-year h2 {
-    margin-block-end: var(--primitive-space-none);
   }
 
   .archive-year > ul {
@@ -334,13 +305,8 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
       grid-template-areas: 'intro' 'entries';
     }
 
-    .archive-sidebar,
-    .archive-month-navigation {
+    .archive-sidebar {
       display: contents;
-    }
-
-    .archive-current-year {
-      display: none;
     }
 
     .archive-year-header,

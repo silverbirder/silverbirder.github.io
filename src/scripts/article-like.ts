@@ -34,7 +34,8 @@ function isLikeState(value: unknown): value is { count: number; liked: boolean }
 }
 
 function connectLike(root: HTMLElement) {
-  const { slug, title, endpoint } = root.dataset;
+  const { slug, title, endpoint, likeOrigin } = root.dataset;
+  if (likeOrigin && location.origin !== likeOrigin) return;
   const button = root.querySelector('button');
   const count = root.querySelector('[data-like-count]');
   const status = root.querySelector<HTMLElement>('[data-like-status]');

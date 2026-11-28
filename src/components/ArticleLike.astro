@@ -1,5 +1,6 @@
 ---
 import articleLikeLens from '../assets/article-like-lens.png?inline';
+import { siteUrl } from '../lib/site';
 
 interface Props {
   slug: string;
@@ -7,12 +8,21 @@ interface Props {
 }
 
 const { slug, title } = Astro.props;
-const apiBase =
-  import.meta.env.PUBLIC_LIKES_API_URL || 'https://silverbirder-githubio-api.vercel.app';
-const endpoint = new URL('/api/likes', apiBase).href;
+const configuredApi = import.meta.env.PUBLIC_LIKES_API_URL;
+const endpoint = new URL(
+  '/api/likes',
+  configuredApi || 'https://silverbirder-githubio-api.vercel.app',
+).href;
+const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
 ---
 
-<div data-article-like data-slug={slug} data-title={title} data-endpoint={endpoint}>
+<div
+  data-article-like
+  data-slug={slug}
+  data-title={title}
+  data-endpoint={endpoint}
+  data-like-origin={likeOrigin}
+>
   <svg aria-hidden="true" class="glass-filter-defs" width="0" height="0">
     <defs>
       <filter

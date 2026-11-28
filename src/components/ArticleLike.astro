@@ -34,7 +34,7 @@ const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
         primitiveUnits="userSpaceOnUse"
         color-interpolation-filters="sRGB"
       >
-        <feImage href={articleLikeLens} x="0" y="0" width="90" height="48" result="lens" />
+        <feImage href={articleLikeLens} x="0" y="0" width="64" height="64" result="lens" />
         <feDisplacementMap
           in="SourceGraphic"
           in2="lens"
@@ -61,6 +61,7 @@ const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
       </svg>
       <span class="glass-count" data-like-count></span>
     </span>
+    <span class="glass-ripple" aria-hidden="true"></span>
   </button>
   <p data-like-status role="status" hidden>
     いいねを確認できませんでした。

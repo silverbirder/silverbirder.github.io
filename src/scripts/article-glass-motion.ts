@@ -20,7 +20,8 @@ export function connectArticleGlassMotion(root: HTMLElement, button: HTMLButtonE
     CSS.supports('backdrop-filter', filterUrl);
 
   if (canRefract) {
-    button.style.setProperty('--glass-filter', `var(--glass-refraction-filter) ${filterUrl}`);
+    const refractionFilter = getComputedStyle(button).getPropertyValue('--glass-refraction-filter');
+    button.style.setProperty('--glass-filter', refractionFilter.replace(/url\([^)]*\)/u, filterUrl));
   }
 
   const lightX = spring(0.32);

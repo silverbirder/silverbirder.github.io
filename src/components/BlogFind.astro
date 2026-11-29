@@ -1,4 +1,5 @@
 ---
+import '../styles/primary-button.css';
 import { getTaggedBlogArchive } from '../lib/blog-articles';
 import BlogActiveFilter from './BlogActiveFilter.astro';
 import BlogTagList from './BlogTagList.astro';
@@ -81,7 +82,9 @@ const panels = [
                   placeholder="例）デザイン、旅行"
                   aria-label="タイトル・本文を検索"
                 />
-                <button type="submit">検索</button>
+                <button class={modal ? 'primary-button' : 'archive-search-button'} type="submit">
+                  <span>検索</span>
+                </button>
               </form>
             )}
             {name === 'tags' && tags.length > 0 && (
@@ -130,7 +133,7 @@ const panels = [
     font-size: var(--primitive-font-size-xs);
   }
 
-  .archive-search-form :is(input, button) {
+  .archive-search-form :is(input, .archive-search-button) {
     padding: var(--primitive-space-1) var(--primitive-space-2);
     border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
     border-radius: var(--primitive-space-1);
@@ -138,19 +141,19 @@ const panels = [
     font-size: var(--semantic-font-size-label);
   }
 
-  .archive-search-form button {
+  .archive-search-button {
     flex: none;
     color: var(--semantic-color-text-link);
     cursor: pointer;
     transition: background-color var(--semantic-motion-control-timing);
   }
 
-  .archive-search-form button:is(:active, :focus-visible) {
+  .archive-search-button:is(:active, :focus-visible) {
     background-color: var(--semantic-color-background-muted);
   }
 
   @media (hover: hover) {
-    .archive-search-form button:hover {
+    .archive-search-button:hover {
       background-color: var(--semantic-color-background-muted);
     }
   }
@@ -182,11 +185,11 @@ const panels = [
     gap: var(--semantic-space-control-block);
   }
 
-  .archive-find-dialog .archive-search-form button {
+  .archive-find-dialog .primary-button {
     justify-self: end;
   }
 
-  .archive-find-dialog .archive-search-form :is(input, button) {
+  .archive-find-dialog .archive-search-form input {
     padding-block: var(--primitive-space-2);
     font-size: var(--semantic-font-size-body);
   }

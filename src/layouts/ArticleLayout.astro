@@ -118,6 +118,11 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
         </div>
         <div class="notebook-heading">
           <h1>{frontmatter.title}</h1>
+          {tags.length > 0 && (
+            <div class="notebook-tags" data-pagefind-ignore>
+              <BlogTagList {tags} />
+            </div>
+          )}
         </div>
       </header>
       <div class="notebook-body">
@@ -131,11 +136,6 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
         })}
       </div>
       <div class="notebook-bottom" aria-hidden="true"></div>
-      {tags.length > 0 && (
-        <footer class="notebook-tags" data-pagefind-ignore>
-          <BlogTagList {tags} />
-        </footer>
-      )}
     </article>
     {likeSlug && canonicalPath && (
       <div class="article-actions">

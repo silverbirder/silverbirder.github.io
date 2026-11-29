@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+---
+
+<div data-article-share data-title={title} data-url={url} hidden>
+  <button type="button" class="glass-button" aria-label="この記事を共有">
+    <span class="glass-shell" aria-hidden="true">
+      <span class="glass-surface"></span>
+      <span class="glass-reflection"></span>
+      <span class="glass-rim"></span>
+      <svg class="glass-icon" viewBox="0 0 32 32">
+        <path d="M11 14.3 21 8.7M11 17.7 21 23.3" />
+        <circle cx="8" cy="16" r="3.5" />
+        <circle cx="24" cy="7" r="3.5" />
+        <circle cx="24" cy="25" r="3.5" />
+      </svg>
+    </span>
+  </button>
+</div>
+
+<script src="../scripts/article-share.ts"></script>

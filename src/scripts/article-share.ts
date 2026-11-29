@@ -1,0 +1,15 @@
+function connectShare(root: HTMLElement) {
+  const { title, url } = root.dataset;
+  const button = root.querySelector('button');
+  if (!button || !url || !navigator.share) return;
+
+  const data = { title, url };
+  if (navigator.canShare && !navigator.canShare(data)) return;
+
+  button.addEventListener('click', () => {
+    void navigator.share(data).catch(() => undefined);
+  });
+  root.hidden = false;
+}
+
+document.querySelectorAll<HTMLElement>('[data-article-share]').forEach(connectShare);

@@ -1,6 +1,9 @@
 ---
+import ArticleAdjacent from '../components/ArticleAdjacent.astro';
 import ArticleLike from '../components/ArticleLike.astro';
+import ArticleRelated from '../components/ArticleRelated.astro';
 import ArticleShare from '../components/ArticleShare.astro';
+import ArticleSubscription from '../components/ArticleSubscription.astro';
 import BlogTagList from '../components/BlogTagList.astro';
 import { articleTags } from '../lib/blog-articles';
 import { authorName, siteName, siteUrl } from '../lib/site';
@@ -8,6 +11,7 @@ import ArticleEmbed from './ArticleEmbed.astro';
 import Layout from './Layout.astro';
 import LinkCard from './LinkCard.astro';
 import { insertArticleBlocks } from '../lib/insert-link-cards';
+import type { ArticleNavigation } from '../lib/article-navigation';
 import type { BlogLinkCard } from '../lib/blog-link-card-source';
 import '../styles/tokens.css';
 import '../styles/article.css';
@@ -18,6 +22,7 @@ type Props = {
   noindex?: boolean;
   sharedFont?: boolean;
   linkCards?: BlogLinkCard[];
+  articleNavigation?: ArticleNavigation;
   frontmatter: {
     title: string;
     publishedAt: string;
@@ -28,7 +33,8 @@ type Props = {
     keywords?: string[] | null;
   };
 };
-const { canonicalPath, frontmatter, noindex, sharedFont, linkCards } = Astro.props;
+const { canonicalPath, frontmatter, noindex, sharedFont, linkCards, articleNavigation } =
+  Astro.props;
 const blocks = insertArticleBlocks(await Astro.slots.render('default'), linkCards);
 const ruleImage = `${import.meta.env.BASE_URL}notebook-rule.svg`;
 const tickImage = `${import.meta.env.BASE_URL}notebook-ticks.svg`;
@@ -136,6 +142,10 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
         })}
       </div>
       <div class="notebook-bottom" aria-hidden="true"></div>
+      {articleNavigation && (
+        <ArticleAdjacent previous={articleNavigation.previous} next={articleNavigation.next} />
+      )}
+      {canonicalPath && <ArticleSubscription />}
     </article>
     {likeSlug && canonicalPath && (
       <div class="article-actions">
@@ -147,4 +157,25 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
       </div>
     )}
   </div>
+  {canonicalPath && (
+    <div class="article-after">
+      {articleNavigation && <ArticleRelated related={articleNavigation.related} />}
+    </div>
+  )}
 </Layout>
+
+<style>
+  .article-after {
+    display: grid;
+    gap: var(--component-notebook-rule-spacing);
+    inline-size: min(
+      var(--semantic-content-width-reading),
+      calc(
+        var(--primitive-size-full) - var(--semantic-space-page-gutter) *
+          var(--primitive-ratio-double)
+      )
+    );
+    margin-inline: auto;
+    margin-block-end: var(--component-notebook-rule-spacing);
+  }
+</style>

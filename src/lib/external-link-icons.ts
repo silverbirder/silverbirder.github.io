@@ -1,8 +1,8 @@
 import { html, parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 
 const siteHostname = 'silverbirder.github.io';
-const externalMark =
-  '<span class="external-link-tail" aria-hidden="true"><svg class="external-link-mark" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M5.5 2.5h-4v8h8v-4M7.5 1.5h3v3m0-3L5 7"/></svg></span>';
+export const externalLinkIconPath = 'M5.5 2.5h-4v8h8v-4M7.5 1.5h3v3m0-3L5 7';
+const externalMark = `<span class="external-link-tail" aria-hidden="true"><svg class="external-link-mark" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="${externalLinkIconPath}"/></svg></span>`;
 
 function attribute(element: Html.Element, name: string) {
   return element.attrs.find((attr) => attr.name === name)?.value;

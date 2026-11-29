@@ -396,8 +396,11 @@ time .notebook-meta-parts {
 }
 
 .notebook-heading {
+  display: flow-root;
   padding: var(--semantic-space-control-block) var(--primitive-space-none);
   border-block: var(--semantic-border-width-hairline) solid var(--semantic-color-border-paper);
+  font-size: var(--semantic-font-size-title);
+  line-height: var(--semantic-line-height-title);
 }
 
 .notebook-bottom {
@@ -425,11 +428,16 @@ time .notebook-meta-parts {
   top: var(--primitive-space-none);
 }
 
-.notebook-tags {
-  margin-block-start: var(--semantic-space-control-block);
+.notebook-heading .notebook-tags {
+  float: inline-end;
+  max-inline-size: var(--primitive-size-full);
+  margin-block-start: var(--primitive-space-2);
+  margin-inline-start: var(--semantic-space-control-block);
+  line-height: normal;
 }
 
 .notebook-header h1 {
+  display: inline;
   margin: var(--primitive-space-none);
   font-size: var(--semantic-font-size-title);
   font-weight: var(--semantic-font-weight-heading);

@@ -135,13 +135,8 @@ const { tags, activeTag, tagMonths, class: className } = Astro.props;
     position: absolute;
     inset: var(--primitive-space-none);
     z-index: var(--primitive-layer-decoration);
-    background-image: linear-gradient(
-      var(--semantic-color-background-muted),
-      var(--semantic-color-background-muted)
-    );
-    background-repeat: no-repeat;
-    background-size: var(--archive-tag-fill-size, var(--primitive-space-none))
-      var(--primitive-size-full);
+    background-color: var(--archive-tag-background, transparent);
+    transition: background-color var(--semantic-motion-control-timing);
     clip-path: polygon(
       var(--primitive-space-none) var(--archive-tag-middle),
       var(--archive-tag-point-width) var(--primitive-space-none),
@@ -149,28 +144,36 @@ const { tags, activeTag, tagMonths, class: className } = Astro.props;
       var(--primitive-size-full) var(--primitive-size-full),
       var(--archive-tag-point-width) var(--primitive-size-full)
     );
-    transition: background-size var(--component-archive-fill-duration) ease-out;
     pointer-events: none;
     content: '';
   }
 
   .archive-find-tags a:is(:active, :focus-visible, [data-active-tag]) {
-    --archive-tag-fill-size: var(--primitive-size-full);
+    --archive-tag-background: var(--semantic-color-background-muted);
   }
 
   @media (hover: hover) {
     .archive-find-tags a:hover {
-      --archive-tag-fill-size: var(--primitive-size-full);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .archive-find-tags a > span::before {
-      transition: none;
+      --archive-tag-background: var(--semantic-color-background-muted);
     }
   }
 
   .archive-find-tags a[data-active-tag] {
     font-weight: var(--semantic-font-weight-heading);
+  }
+
+  .notebook-tags .archive-find-tags {
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .notebook-tags .archive-find-tags a {
+    --archive-tag-background: var(--semantic-color-background-muted);
+
+    text-decoration: none;
+  }
+
+  .notebook-tags .archive-find-tags a:is(:hover, :focus-visible, :active) {
+    --archive-tag-background: var(--semantic-color-border-paper);
   }
 </style>

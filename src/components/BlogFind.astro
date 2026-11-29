@@ -141,30 +141,17 @@ const panels = [
   .archive-search-form button {
     flex: none;
     color: var(--semantic-color-text-link);
-    background-image: linear-gradient(
-      var(--semantic-color-background-muted),
-      var(--semantic-color-background-muted)
-    );
-    background-repeat: no-repeat;
-    background-size: var(--archive-search-fill-size, var(--primitive-space-none))
-      var(--primitive-size-full);
-    transition: background-size var(--component-archive-fill-duration) ease-out;
     cursor: pointer;
+    transition: background-color var(--semantic-motion-control-timing);
   }
 
   .archive-search-form button:is(:active, :focus-visible) {
-    --archive-search-fill-size: var(--primitive-size-full);
+    background-color: var(--semantic-color-background-muted);
   }
 
   @media (hover: hover) {
     .archive-search-form button:hover {
-      --archive-search-fill-size: var(--primitive-size-full);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .archive-search-form button {
-      transition: none;
+      background-color: var(--semantic-color-background-muted);
     }
   }
 

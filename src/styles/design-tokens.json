@@ -2,6 +2,7 @@
   "primitive": {
     "space-1": { "value": "0.25rem", "type": "dimension" },
     "ratio-double": { "value": 2, "type": "number" },
+    "motion-instant": { "value": "0s", "type": "string" },
     "radius-full": { "value": "50%", "type": "string" },
     "scale-negative": { "value": -1, "type": "number" },
     "space-2": { "value": "0.5rem", "type": "dimension" },
@@ -195,6 +196,7 @@
     }
   },
   "semantic": {
+    "motion-control-timing": { "value": "220ms ease-out", "type": "string" },
     "color-background-page": { "value": "{primitive.palette-neutral-0}", "type": "string" },
     "color-border-paper": { "value": "{primitive.palette-cyan-200}", "type": "string" },
     "border-width-hairline": { "value": "0.5px", "type": "dimension" },
@@ -301,7 +303,6 @@
     }
   },
   "component": {
-    "archive-fill-duration": { "value": "160ms", "type": "string" },
     "site-header-height": { "value": "3rem", "type": "string" },
     "site-header-offset": {
       "value": "calc({component.site-header-height} + {semantic.border-width-hairline})",

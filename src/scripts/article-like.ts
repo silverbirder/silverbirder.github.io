@@ -1,5 +1,5 @@
 import { showArticleActionFeedback } from './article-action-feedback';
-import { connectArticleLikeMotion } from './article-like-motion';
+import { connectArticleGlassMotion } from './article-glass-motion';
 
 function likeAnonId(slug: string) {
   const key = `silverbirder-github-io:${slug.replace(/[^a-zA-Z0-9-_]/g, '_')}`;
@@ -44,7 +44,7 @@ function connectLike(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>('[data-like-status]');
   if (!slug || !endpoint || !button || !count || !status) return;
 
-  connectArticleLikeMotion(root, button);
+  connectArticleGlassMotion(root, button);
 
   const anonId = likeAnonId(slug);
   const readUrl = new URL(endpoint);

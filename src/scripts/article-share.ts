@@ -1,4 +1,5 @@
 import { showArticleActionFeedback } from './article-action-feedback';
+import { connectArticleGlassMotion } from './article-glass-motion';
 
 function connectShare(root: HTMLElement) {
   const { title, url } = root.dataset;
@@ -8,11 +9,13 @@ function connectShare(root: HTMLElement) {
   const data = { title, url };
   if (navigator.canShare && !navigator.canShare(data)) return;
 
+  root.hidden = false;
+  connectArticleGlassMotion(root, button);
+
   button.addEventListener('click', () => {
     showArticleActionFeedback(root, 'ｼｪｱ');
     void navigator.share(data).catch(() => undefined);
   });
-  root.hidden = false;
 }
 
 document.querySelectorAll<HTMLElement>('[data-article-share]').forEach(connectShare);

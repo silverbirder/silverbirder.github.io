@@ -1,0 +1,234 @@
+---
+import { siteUrl } from '../lib/site';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const configuredApi =
+  import.meta.env.PUBLIC_COMMENTS_API_URL || import.meta.env.PUBLIC_LIKES_API_URL;
+const api = configuredApi || 'https://silverbirder-githubio-api.vercel.app';
+const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
+---
+
+<section
+  data-article-comments
+  data-slug={slug}
+  data-endpoint={new URL('/api/comments', api).href}
+  data-site-origin={siteOrigin}
+  aria-labelledby="article-comments-title"
+  data-pagefind-ignore
+>
+  <h2 id="article-comments-title">コメント</h2>
+  <ul aria-label="投稿されたコメント" data-comment-list hidden></ul>
+  <p class="comment-status" data-comment-load-status role="status"></p>
+  <form>
+    <div class="comment-form-heading">
+      <label for="article-comment-text">ひとこと</label>
+      <span
+        class="comment-count"
+        role="progressbar"
+        aria-label="コメントの文字数"
+        aria-valuemin="0"
+        aria-valuemax="255"
+        aria-valuenow="0"
+      >
+        <span>0</span> / 255
+      </span>
+    </div>
+    <textarea
+      id="article-comment-text"
+      placeholder="短い感想でもお気軽にどうぞ！"
+      maxlength="255"
+      rows="3"
+      aria-describedby="article-comment-limits"
+      required
+    ></textarea>
+    <div class="comment-submit">
+      <p id="article-comment-limits">投稿したブラウザから削除できます。</p>
+      <button type="submit" disabled>
+        <span>投稿する</span>
+      </button>
+    </div>
+    <p class="comment-status" data-comment-status role="status"></p>
+  </form>
+  <template>
+    <li>
+      <time></time>
+      <p>
+        <span data-comment-body></span>
+        <button type="button" data-comment-delete hidden>
+          <span>削除</span>
+        </button>
+      </p>
+    </li>
+  </template>
+</section>
+
+<script src="../scripts/article-comments.ts"></script>
+
+<style>
+  section {
+    --comment-corner: 0.375rem;
+    --comment-label-weight: 700;
+    --comment-hover-weight: 24%;
+    --comment-delete-line-height: 1;
+    --comment-clear: transparent;
+    --comment-button-height: 2.75rem;
+    --comment-delete-height: 1.5rem;
+    --comment-disabled-opacity: 0.54;
+    --comment-date-width: 5.75rem;
+    --comment-submit-label-offset: -0.125em;
+    --comment-delete-label-offset: -0.15em;
+  }
+
+  :is(h2, p, ul) {
+    margin: var(--primitive-space-none);
+  }
+
+  h2 {
+    font-size: var(--semantic-font-size-heading);
+  }
+
+  :is(time, #article-comment-limits, .comment-count, .comment-status) {
+    color: var(--semantic-color-text-link);
+    font-size: var(--semantic-font-size-label);
+  }
+
+  .comment-status:empty {
+    display: none;
+  }
+
+  ul {
+    padding: var(--semantic-space-control-block) var(--primitive-space-none);
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: var(--comment-date-width) minmax(var(--primitive-space-none), 1fr);
+    column-gap: var(--semantic-space-control-block);
+    align-items: baseline;
+    padding-block: var(--semantic-space-control-block);
+    overflow-wrap: anywhere;
+    border-block-end: var(--semantic-border-width-hairline) solid
+      var(--semantic-color-border-subtle);
+  }
+
+  li:first-child {
+    padding-block-start: var(--primitive-space-none);
+  }
+
+  li p {
+    white-space: pre-wrap;
+  }
+
+  :is(time, .comment-count) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  form {
+    display: grid;
+    gap: var(--semantic-space-control-block);
+    margin-block-start: var(--semantic-space-control-block);
+  }
+
+  .comment-form-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--semantic-space-control-block);
+  }
+
+  .comment-form-heading label {
+    font-weight: var(--comment-label-weight);
+  }
+
+  textarea {
+    box-sizing: border-box;
+    inline-size: var(--primitive-size-full);
+    padding: var(--semantic-space-control-block) var(--semantic-space-control-inline);
+    resize: vertical;
+  }
+
+  :is(textarea, button) {
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--comment-corner);
+    color: var(--semantic-color-text-primary);
+    background: var(--semantic-color-background-page);
+    font: inherit;
+  }
+
+  .comment-submit {
+    display: grid;
+    grid-template-columns: minmax(var(--primitive-space-none), 1fr) auto;
+    align-items: start;
+    gap: var(--semantic-space-control-block);
+  }
+
+  button {
+    min-block-size: var(--comment-button-height);
+    padding-inline: var(--semantic-space-control-inline);
+    color: var(--semantic-color-text-link);
+    background-color: var(--semantic-color-background-muted);
+    transition: background-color var(--semantic-motion-control-timing);
+  }
+
+  button:disabled {
+    opacity: var(--comment-disabled-opacity);
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+
+  button:enabled:is(:hover, :focus-visible) {
+    background-color: color-mix(
+      in srgb,
+      var(--semantic-color-background-muted),
+      var(--semantic-color-border-subtle) var(--comment-hover-weight)
+    );
+  }
+
+  button > span {
+    display: inline-block;
+    translate: var(--primitive-space-none) var(--comment-submit-label-offset);
+  }
+
+  [data-comment-delete]:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: var(--comment-delete-height);
+    padding-block: var(--primitive-space-none);
+    padding-inline: var(--primitive-space-1);
+    margin-inline-start: var(--primitive-space-1);
+    vertical-align: baseline;
+    white-space: nowrap;
+    border-color: var(--comment-clear);
+    background-color: color-mix(
+      in srgb,
+      var(--semantic-color-background-muted),
+      var(--semantic-color-background-page)
+    );
+    font-size: var(--primitive-font-size-xs);
+    line-height: var(--comment-delete-line-height);
+  }
+
+  [data-comment-delete]:enabled:is(:hover, :focus-visible) {
+    background-color: var(--semantic-color-background-muted);
+  }
+
+  [data-comment-delete] > span {
+    translate: var(--primitive-space-none) var(--comment-delete-label-offset);
+  }
+
+  @media (width <= 48rem) {
+    section {
+      --comment-bottom-room: calc(5.5rem + env(safe-area-inset-bottom));
+
+      padding-block-end: var(--comment-bottom-room);
+    }
+  }
+</style>

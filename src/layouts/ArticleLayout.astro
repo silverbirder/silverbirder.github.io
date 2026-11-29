@@ -1,5 +1,6 @@
 ---
 import ArticleAdjacent from '../components/ArticleAdjacent.astro';
+import ArticleComments from '../components/ArticleComments.astro';
 import ArticleLike from '../components/ArticleLike.astro';
 import ArticleRelated from '../components/ArticleRelated.astro';
 import ArticleShare from '../components/ArticleShare.astro';
@@ -160,6 +161,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
   {canonicalPath && (
     <div class="article-after">
       {articleNavigation && <ArticleRelated related={articleNavigation.related} />}
+      {likeSlug && <ArticleComments slug={likeSlug} />}
     </div>
   )}
 </Layout>

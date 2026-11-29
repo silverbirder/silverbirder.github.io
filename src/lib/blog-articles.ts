@@ -15,6 +15,7 @@ export async function getBlogArchive() {
   const base = import.meta.env.BASE_URL;
   return (await getBlogArticles())
     .map(({ article }) => ({
+      pinned: article.data.pinned,
       url: `${base}blog/contents/${articleSlug(article.id)}/`,
       title: article.data.title,
       publishedAt: article.data.publishedAt,

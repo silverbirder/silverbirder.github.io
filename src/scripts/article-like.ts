@@ -1,3 +1,4 @@
+import { showArticleActionFeedback } from './article-action-feedback';
 import { connectArticleLikeMotion } from './article-like-motion';
 
 function likeAnonId(slug: string) {
@@ -103,6 +104,7 @@ function connectLike(root: HTMLElement) {
     if (confirmed) {
       desiredLiked = !desiredLiked;
       show(confirmed, desiredLiked);
+      showArticleActionFeedback(root, desiredLiked ? 'ｻﾝｷｭｰ!' : 'ｽﾏﾝﾅ!');
     }
     void update();
   });

@@ -1,4 +1,5 @@
 ---
+import ArticleActionMessage from './ArticleActionMessage.astro';
 import articleLikeLens from '../assets/article-like-lens.png?inline';
 import { siteUrl } from '../lib/site';
 
@@ -63,6 +64,7 @@ const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     </span>
     <span class="glass-ripple" aria-hidden="true"></span>
   </button>
+  <ArticleActionMessage label="ｲｲﾈ" />
   <p data-like-status role="status" hidden>
     いいねを確認できませんでした。
   </p>

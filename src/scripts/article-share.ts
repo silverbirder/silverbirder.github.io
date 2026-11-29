@@ -1,3 +1,5 @@
+import { showArticleActionFeedback } from './article-action-feedback';
+
 function connectShare(root: HTMLElement) {
   const { title, url } = root.dataset;
   const button = root.querySelector('button');
@@ -7,6 +9,7 @@ function connectShare(root: HTMLElement) {
   if (navigator.canShare && !navigator.canShare(data)) return;
 
   button.addEventListener('click', () => {
+    showArticleActionFeedback(root, 'ｼｪｱ');
     void navigator.share(data).catch(() => undefined);
   });
   root.hidden = false;

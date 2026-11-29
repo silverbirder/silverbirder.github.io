@@ -319,11 +319,18 @@ const slots = latestMonth - (dates.at(-1)?.ordinal ?? latestMonth) + 1;
     place-items: center;
     inline-size: var(--month-dialog-choice-size);
     block-size: var(--month-dialog-choice-size);
+    border-radius: var(--primitive-space-1);
     text-decoration: none;
+    transition: background-color var(--semantic-motion-control-timing);
   }
 
-  .month-dialog a:is(:hover, :focus-visible, [aria-current='location']) {
+  .month-dialog a:is(:hover, :focus-visible) {
     background: var(--semantic-color-background-muted);
+  }
+
+  .month-dialog a[aria-current='location'] {
+    background-color: var(--semantic-color-text-link);
+    color: var(--semantic-color-background-page);
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,5 @@
 import { showArticleActionFeedback } from './article-action-feedback';
+import { connectArticleGlassMotion } from './article-glass-motion';
 
 function connectShare(root: HTMLElement) {
   const { title, url } = root.dataset;
@@ -7,6 +8,8 @@ function connectShare(root: HTMLElement) {
 
   const data = { title, url };
   if (navigator.canShare && !navigator.canShare(data)) return;
+
+  connectArticleGlassMotion(root, button);
 
   button.addEventListener('click', () => {
     showArticleActionFeedback(root, 'ｼｪｱ');

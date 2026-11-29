@@ -8,16 +8,20 @@ function clampLight(value: number) {
   return Math.max(0.04, Math.min(0.96, value));
 }
 
-export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonElement) {
-  const lens = root.querySelector('feDisplacementMap');
+export function connectArticleGlassMotion(root: HTMLElement, button: HTMLButtonElement) {
+  const filter = root.querySelector('filter');
+  const lens = filter?.querySelector('feDisplacementMap');
+  const filterUrl = `url(#${filter?.id})`;
   const ripple = button.querySelector<HTMLElement>('.glass-ripple');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canRefract =
     lens &&
     /(?:Chrome|Chromium)\//.test(navigator.userAgent) &&
-    CSS.supports('backdrop-filter', 'url(#article-glass-lens)');
+    CSS.supports('backdrop-filter', filterUrl);
 
-  if (canRefract) button.style.setProperty('--glass-filter', 'var(--glass-refraction-filter)');
+  if (canRefract) {
+    button.style.setProperty('--glass-filter', `var(--glass-refraction-filter) ${filterUrl}`);
+  }
 
   const lightX = spring(0.32);
   const lightY = spring(0.24);

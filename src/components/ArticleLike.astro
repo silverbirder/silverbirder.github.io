@@ -1,6 +1,6 @@
 ---
 import ArticleActionMessage from './ArticleActionMessage.astro';
-import articleLikeLens from '../assets/article-like-lens.png?inline';
+import ArticleGlassLens from './ArticleGlassLens.astro';
 import { siteUrl } from '../lib/site';
 
 interface Props {
@@ -24,28 +24,7 @@ const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
   data-endpoint={endpoint}
   data-like-origin={likeOrigin}
 >
-  <svg aria-hidden="true" class="glass-filter-defs" width="0" height="0">
-    <defs>
-      <filter
-        id="article-glass-lens"
-        x="0"
-        y="0"
-        width="100%"
-        height="100%"
-        primitiveUnits="userSpaceOnUse"
-        color-interpolation-filters="sRGB"
-      >
-        <feImage href={articleLikeLens} x="0" y="0" width="64" height="64" result="lens" />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="lens"
-          scale="16"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-      </filter>
-    </defs>
-  </svg>
+  <ArticleGlassLens id="article-glass-lens" />
   <button
     class="glass-button article-like-button"
     type="button"

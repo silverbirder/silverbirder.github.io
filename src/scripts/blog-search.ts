@@ -1,3 +1,4 @@
+import { countConsecutiveDays } from '../lib/posting-streak';
 import {
   archiveMonthTarget,
   refreshArchiveMonthTargets,
@@ -296,6 +297,35 @@ function setupSearch(status: HTMLElement) {
   if (termFromUrl()) void search(termFromUrl());
 }
 
+function setupPostingStreak() {
+  const archive = document.querySelector<HTMLElement>('[data-posting-days]');
+  const streak = archive?.querySelector('.posting-streak');
+  const number = streak?.querySelector('[data-posting-streak-count]');
+  const toolbar = archive?.querySelector('.archive-actions');
+  if (!archive?.dataset.postingDays || !streak || !number || !toolbar) return;
+
+  const days = archive.dataset.postingDays.split(',').map(Number);
+  const updateCount = () => {
+    number.textContent = countConsecutiveDays(days).toLocaleString('ja-JP');
+  };
+  const updateVisibility = () => {
+    const ruleTop = Math.round(streak.getBoundingClientRect().top);
+    const toolbarBottom = Math.round(toolbar.getBoundingClientRect().bottom);
+    streak.toggleAttribute('data-behind-toolbar', ruleTop < toolbarBottom);
+  };
+  const update = () => {
+    updateCount();
+    updateVisibility();
+  };
+
+  update();
+  window.addEventListener('pageshow', update);
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+  window.addEventListener('resize', updateVisibility);
+  window.addEventListener('archive-months-changed', updateVisibility);
+}
+
+setupPostingStreak();
 setupDialogDismissFallback();
 setupFindDialogs();
 const status = document.querySelector<HTMLElement>('[data-search-status]');

@@ -645,3 +645,77 @@ test.describe('記事のいいね', () => {
     }
   });
 });
+
+test('既存のコメントを表示し、同じブラウザからの投稿だけ削除できる', async ({ page }) => {
+  const article = '/blog/contents/20261101/';
+  const legacyId = 'legacy-comment-owner';
+  await page.addInitScript((id) => localStorage.setItem('comments:anon-id', id), legacyId);
+  await page.route('**' + article, async (route) => {
+    const response = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const body = (await response.text()).replace(/<section data-article-comments[^>]*>/u, (tag) =>
+      tag
+        .replace(/ data-site-origin="[^"]*"/u, '')
+        .replace(/ data-endpoint="[^"]*"/u, ` data-endpoint="${origin}/api/comments"`),
+    );
+    await route.fulfill({ response, body });
+  });
+
+  const createdAt = '2026-11-01T16:00:00.000Z';
+  const oldComment = { id: 1, body: '<b>本文として表示</b>', createdAt, mine: false };
+  const ownComment = { id: 2, body: '元ブログで投稿したコメント', createdAt, mine: true };
+  let posts = 0;
+  const deletes: number[] = [];
+  await page.route('**/api/comments*', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      const search = new URL(request.url()).searchParams;
+      expect(search.get('slug')).toBe('20261101');
+      expect(search.get('anonId')).toBe(legacyId);
+      await route.fulfill({ json: { comments: [oldComment, ownComment] } });
+    } else if (request.method() === 'POST') {
+      const data = request.postDataJSON() as { slug: string; anonId: string; body: string };
+      expect(data).toEqual({ slug: '20261101', anonId: legacyId, body: '新しいコメント' });
+      posts += 1;
+      if (posts === 1) {
+        await route.fulfill({ status: 500, json: {} });
+        return;
+      }
+      await route.fulfill({ json: { comment: { id: 3, body: data.body, createdAt, mine: true } } });
+    } else {
+      expect(request.method()).toBe('DELETE');
+      const data = request.postDataJSON() as { anonId: string; commentId: number };
+      expect(data.anonId).toBe(legacyId);
+      deletes.push(data.commentId);
+      await route.fulfill({ json: { ok: true } });
+    }
+  });
+
+  await page.goto(article);
+  const region = page.getByRole('region', { name: 'コメント' });
+  const rows = region.getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('2026/11/02');
+  await expect(rows.first()).toContainText(oldComment.body);
+  await expect(rows.first().locator('b')).toHaveCount(0);
+  await expect(rows.first().getByRole('button', { name: '削除' })).toHaveCount(0);
+  await expect(rows.last().getByRole('button', { name: '削除' })).toBeVisible();
+
+  const input = region.getByRole('textbox', { name: 'ひとこと' });
+  const send = region.getByRole('button', { name: '投稿する' });
+  await expect(input).toHaveAttribute('placeholder', '短い感想でもお気軽にどうぞ！');
+  await expect(input).toHaveAttribute('maxlength', '255');
+  await expect(send).toBeDisabled();
+  await input.fill('あ'.repeat(256));
+  await expect(region.getByRole('progressbar')).toHaveText('255 / 255');
+  await input.fill('新しいコメント');
+  await send.click();
+  await expect(region.getByText('コメントを投稿できませんでした。')).toBeVisible();
+  await expect(input).toHaveValue('新しいコメント');
+  await send.click();
+  await expect(rows).toHaveCount(3);
+  await expect(region.getByRole('progressbar')).toHaveText('0 / 255');
+  await rows.last().getByRole('button', { name: '削除' }).click();
+  await expect(rows).toHaveCount(2);
+  expect(deletes).toEqual([3]);
+});

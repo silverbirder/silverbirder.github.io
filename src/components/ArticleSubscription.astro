@@ -17,13 +17,13 @@ const notificationsUrl = 'https://kobliy.vercel.app/?feed=adef9d77-5f6f-4aae-a5e
     <span class="subscription-logo">
       <img src={rssLogo.src} alt="" width="16" height="16" />
     </span>
-    <span>RSSで購読する</span>
+    <span class="subscription-label">RSSで購読する</span>
   </a>
   <a href={notificationsUrl} target="_blank" rel="noopener" aria-label="通知を受け取る（こぶりー）">
     <span class="subscription-logo">
       <img src={kobliLogo.src} alt="" width="16" height="16" />
     </span>
-    <span>
+    <span class="subscription-label">
       通知を受け取る
       <span class="external-link-tail" aria-hidden="true">
         <svg
@@ -107,6 +107,13 @@ const notificationsUrl = 'https://kobliy.vercel.app/?feed=adef9d77-5f6f-4aae-a5e
     place-items: center;
     border-radius: var(--primitive-radius-full);
     background-color: var(--subscription-logo-paper);
+  }
+
+  .subscription-label {
+    --subscription-label-offset: -0.2em;
+
+    position: relative;
+    inset-block-start: var(--subscription-label-offset);
   }
 
   .subscription-logo img {

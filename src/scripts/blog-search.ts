@@ -198,7 +198,9 @@ function setupSearch(status: HTMLElement) {
     updateYears(years);
     observer.unobserve(tail);
     tail.hidden = true;
-    setArchiveMonthSearch(active ? { months: new Set(), select: () => {} } : undefined);
+    setArchiveMonthSearch(
+      active ? { months: new Set(), select: () => {}, pending: true } : undefined,
+    );
     for (const form of forms) {
       const input = form.elements.namedItem('q');
       if (input instanceof HTMLInputElement) input.value = term;
@@ -232,6 +234,7 @@ function setupSearch(status: HTMLElement) {
       }
     } catch {
       if (current === request) {
+        updateSearchMonths(undefined, current);
         report('検索結果を読み込めませんでした。もう一度お試しください。');
       }
     } finally {

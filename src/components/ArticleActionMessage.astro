@@ -11,12 +11,12 @@ const { label } = Astro.props;
   <span data-action-feedback></span>
 </div>
 
-<style>
+<style is:global>
   .article-action-message:has([data-visible]) .article-action-hint {
     visibility: hidden;
   }
 
-  [data-visible] {
+  .article-action-message [data-visible] {
     opacity: var(--primitive-opacity-100);
   }
 </style>

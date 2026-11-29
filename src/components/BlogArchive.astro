@@ -2,8 +2,10 @@
 import BlogActiveFilter from './BlogActiveFilter.astro';
 import BlogFind from './BlogFind.astro';
 import BlogMonthNav from './BlogMonthNav.astro';
+import BlogPostingStreak from './BlogPostingStreak.astro';
 import type { BlogArchiveEntry } from '../lib/blog-articles';
 import Layout from '../layouts/Layout.astro';
+import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';
 import '../styles/site-page.css';
 
 interface Props {
@@ -12,12 +14,14 @@ interface Props {
 }
 const { entries, tag } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const postingDays = tag ? [] : getPostingDays(entries.map(({ publishedAt }) => publishedAt));
+const streak = countConsecutiveDays(postingDays);
 const years = Map.groupBy(entries, ({ publishedAt }) => publishedAt.slice(0, 4));
 const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))];
 ---
 
 <Layout title={tag ? `${tag}の記事` : 'ブログ'} currentPage="blog">
-  <div class="site-page blog-archive">
+  <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
     {!tag && (
       <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
     )}
@@ -120,32 +124,35 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
           </ul>
         </div>
       )}
-      {[...years].map(([year, articles]) => (
+      {[...years].map(([year, articles], yearIndex) => (
         <section class="archive-year" aria-labelledby={`archive-${year}`}>
           <div class="archive-year-header">
             <h2 id={`archive-${year}`}>{year}年</h2>
           </div>
-          <ul>
-            {articles.map(({ url, title, publishedAt }, index) => {
-              const month = publishedAt.slice(0, 7);
-              const startsMonth = !articles[index - 1]?.publishedAt.startsWith(month);
+          <div class="archive-year-list">
+            {yearIndex === 0 && postingDays.length > 0 && <BlogPostingStreak count={streak} />}
+            <ul>
+              {articles.map(({ url, title, publishedAt }, index) => {
+                const month = publishedAt.slice(0, 7);
+                const startsMonth = !articles[index - 1]?.publishedAt.startsWith(month);
 
-              return (
-                <li
-                  class="archive-entry"
-                  id={startsMonth ? `month-${month}` : undefined}
-                  data-archive-month={month}
-                >
-                  <a class="archive-entry-link" href={url}>
-                    <time datetime={publishedAt}>
-                      {publishedAt.slice(5, 10).replace('-', ' / ')}
-                    </time>
-                    <span>{title}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                return (
+                  <li
+                    class="archive-entry"
+                    id={startsMonth ? `month-${month}` : undefined}
+                    data-archive-month={month}
+                  >
+                    <a class="archive-entry-link" href={url}>
+                      <time datetime={publishedAt}>
+                        {publishedAt.slice(5, 10).replace('-', ' / ')}
+                      </time>
+                      <span>{title}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </section>
       ))}
       {!tag && <div data-search-tail hidden aria-hidden="true"></div>}
@@ -250,17 +257,27 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   @media (width > 48rem) {
-    .archive-year > ul {
+    .archive-year > :is(ul, .archive-year-list) {
       grid-column: var(--archive-articles-column);
     }
   }
 
-  .archive-year > ul {
+  .archive-year-list {
+    position: relative;
+  }
+
+  .archive-year ul {
     margin: var(--primitive-space-none);
     padding: var(--primitive-space-none);
     border-block-start: var(--semantic-border-width-hairline) solid
       var(--semantic-color-border-subtle);
     list-style: none;
+  }
+
+  .posting-streak + ul {
+    --archive-hidden-rule: transparent;
+
+    border-block-start-color: var(--archive-hidden-rule);
   }
 
   :is(.archive-entry-link, .archive-skeleton-row) {
@@ -307,6 +324,14 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
 
     .archive-sidebar {
       display: contents;
+    }
+
+    .posting-streak {
+      z-index: var(--archive-actions-layer);
+    }
+
+    .posting-streak[data-behind-toolbar] {
+      visibility: hidden;
     }
 
     .archive-year-header,

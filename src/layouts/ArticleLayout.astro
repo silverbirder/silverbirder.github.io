@@ -1,5 +1,6 @@
 ---
 import ArticleLike from '../components/ArticleLike.astro';
+import ArticleShare from '../components/ArticleShare.astro';
 import BlogTagList from '../components/BlogTagList.astro';
 import { articleTags } from '../lib/blog-articles';
 import { authorName, siteName, siteUrl } from '../lib/site';
@@ -136,9 +137,13 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
         </footer>
       )}
     </article>
-    {likeSlug && (
-      <div class="article-like">
+    {likeSlug && canonicalPath && (
+      <div class="article-actions">
         <ArticleLike slug={likeSlug} title={frontmatter.title} />
+        <ArticleShare
+          title={frontmatter.title}
+          url={siteUrl(`${import.meta.env.BASE_URL}${canonicalPath}`)}
+        />
       </div>
     )}
   </div>

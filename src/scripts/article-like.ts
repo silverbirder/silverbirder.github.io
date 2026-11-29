@@ -23,14 +23,6 @@ function likeAnonId(slug: string) {
 
 type LikeState = { count: number; liked: boolean };
 
-function optimisticLike({ count, liked }: LikeState): LikeState {
-  const change = liked ? -1 : 1;
-  return {
-    count: Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, count + change)),
-    liked: !liked,
-  };
-}
-
 function isLikeState(value: unknown): value is LikeState {
   if (!value || typeof value !== 'object') return false;
 
@@ -57,50 +49,63 @@ function connectLike(root: HTMLElement) {
   const readUrl = new URL(endpoint);
   readUrl.search = new URLSearchParams({ slug, anonId }).toString();
   let confirmed: LikeState | undefined;
+  let desiredLiked = false;
   let pending = false;
 
-  const show = ({ count: total, liked }: LikeState) => {
-    count.textContent = String(total);
-    button.setAttribute('aria-label', 'いいね、' + total + '件');
-    button.setAttribute('aria-pressed', String(liked));
+  const show = ({ count: total, liked }: LikeState, pressed = liked) => {
+    const change = pressed ? 1 : -1;
+    const visibleCount =
+      pressed === liked ? total : Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, total + change));
+    count.textContent = String(visibleCount);
+    button.setAttribute('aria-label', 'いいね、' + visibleCount + '件');
+    button.setAttribute('aria-pressed', String(pressed));
   };
 
-  const update = async (toggle = false) => {
+  const request = async () => {
+    const response = confirmed
+      ? await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, anonId, title }),
+        })
+      : await fetch(readUrl, { cache: 'no-store' });
+    const result: unknown = response.ok ? await response.json() : null;
+    if (!isLikeState(result)) throw new Error('Invalid likes response');
+    return result;
+  };
+
+  const update = async () => {
     if (pending) return;
     pending = true;
     button.setAttribute('aria-busy', 'true');
-    button.setAttribute('aria-disabled', 'true');
-    const previous = toggle ? confirmed : undefined;
-    if (previous) show(optimisticLike(previous));
     try {
-      const response = previous
-        ? await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, anonId, title }),
-          })
-        : await fetch(readUrl, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Likes request failed');
-
-      const result: unknown = await response.json();
-      if (!isLikeState(result)) throw new Error('Invalid likes response');
-
+      const result = await request();
+      if (!confirmed || result.liked === confirmed.liked) desiredLiked = result.liked;
       confirmed = result;
-      show(result);
+      show(result, desiredLiked);
       status.hidden = true;
     } catch {
-      if (previous) show(previous);
-      status.hidden = false;
+      if (confirmed) show(confirmed);
       confirmed = undefined;
-    } finally {
-      pending = false;
-      button.removeAttribute('aria-busy');
-      button.removeAttribute('aria-disabled');
-      button.disabled = false;
+      status.hidden = false;
     }
+
+    pending = false;
+    if (confirmed && confirmed.liked !== desiredLiked) {
+      void update();
+      return;
+    }
+    button.removeAttribute('aria-busy');
+    button.disabled = false;
   };
 
-  button.addEventListener('click', () => void update(true));
+  button.addEventListener('click', () => {
+    if (confirmed) {
+      desiredLiked = !desiredLiked;
+      show(confirmed, desiredLiked);
+    }
+    void update();
+  });
   void update();
 }
 

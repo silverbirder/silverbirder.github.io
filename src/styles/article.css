@@ -576,6 +576,12 @@ time .notebook-meta-parts {
   line-height: normal;
 }
 
+@media (width < 40rem) {
+  .notebook-heading .notebook-tags {
+    margin-block-start: var(--primitive-space-none);
+  }
+}
+
 .notebook-header h1 {
   display: inline;
   margin: var(--primitive-space-none);

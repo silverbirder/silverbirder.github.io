@@ -13,6 +13,7 @@ const schema = z.object({
     .optional(),
   number: z.number().optional(),
   index: z.boolean().optional(),
+  pinned: z.boolean().optional(),
   title: z.string().trim().min(1),
   summary: z.string().trim().nullish(),
   tags: z.array(z.string()).nullish(),

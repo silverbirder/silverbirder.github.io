@@ -1,21 +1,30 @@
 ---
 import BlogActiveFilter from './BlogActiveFilter.astro';
+import BlogArchiveEntry from './BlogArchiveEntry.astro';
 import BlogFind from './BlogFind.astro';
 import BlogMonthNav from './BlogMonthNav.astro';
 import BlogPostingStreak from './BlogPostingStreak.astro';
-import type { BlogArchiveEntry } from '../lib/blog-articles';
+import type { BlogArchiveEntry as ArchiveEntry } from '../lib/blog-articles';
 import Layout from '../layouts/Layout.astro';
 import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';
 import '../styles/site-page.css';
 
 interface Props {
-  entries: BlogArchiveEntry[];
+  entries: ArchiveEntry[];
   tag?: string;
 }
 const { entries, tag } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const postingDays = tag ? [] : getPostingDays(entries.map(({ publishedAt }) => publishedAt));
 const streak = countConsecutiveDays(postingDays);
+const pinned = tag ? undefined : entries.find((entry) => entry.pinned);
+const pinnedMonth = pinned?.publishedAt.slice(0, 7);
+const pinnedMonthAnchor =
+  pinnedMonth &&
+  !entries.some((entry) => entry !== pinned && entry.publishedAt.startsWith(pinnedMonth))
+    ? `month-${pinnedMonth}`
+    : undefined;
+const firstYear = entries.find((entry) => entry !== pinned)?.publishedAt.slice(0, 4);
 const years = Map.groupBy(entries, ({ publishedAt }) => publishedAt.slice(0, 4));
 const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))];
 ---
@@ -24,6 +33,13 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
     {!tag && (
       <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
+    )}
+    {pinned && (
+      <div class="archive-year archive-pinned" data-pinned-group>
+        <ul>
+          <BlogArchiveEntry entry={pinned} monthAnchor={pinnedMonthAnchor} pinned />
+        </ul>
+      </div>
     )}
     <div class="archive-actions">
       <BlogActiveFilter {tag} />
@@ -124,37 +140,40 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
           </ul>
         </div>
       )}
-      {[...years].map(([year, articles], yearIndex) => (
-        <section class="archive-year" aria-labelledby={`archive-${year}`}>
-          <div class="archive-year-header">
-            <h2 id={`archive-${year}`}>{year}年</h2>
-          </div>
-          <div class="archive-year-list">
-            {yearIndex === 0 && postingDays.length > 0 && <BlogPostingStreak count={streak} />}
-            <ul>
-              {articles.map(({ url, title, publishedAt }, index) => {
-                const month = publishedAt.slice(0, 7);
-                const startsMonth = !articles[index - 1]?.publishedAt.startsWith(month);
+      {[...years].map(([year, articles]) => {
+        let previousMonth: string | undefined;
 
-                return (
-                  <li
-                    class="archive-entry"
-                    id={startsMonth ? `month-${month}` : undefined}
-                    data-archive-month={month}
-                  >
-                    <a class="archive-entry-link" href={url}>
-                      <time datetime={publishedAt}>
-                        {publishedAt.slice(5, 10).replace('-', ' / ')}
-                      </time>
-                      <span>{title}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-      ))}
+        return (
+          <section
+            class="archive-year"
+            aria-labelledby={`archive-${year}`}
+            hidden={articles.length === 1 && articles[0] === pinned}
+          >
+            <div class="archive-year-header">
+              <h2 id={`archive-${year}`}>{year}年</h2>
+            </div>
+            <div class="archive-year-list">
+              {year === firstYear && postingDays.length > 0 && <BlogPostingStreak count={streak} />}
+              <ul>
+                {articles.map((article) => {
+                  if (article === pinned) return <template data-pinned-origin />;
+
+                  const month = article.publishedAt.slice(0, 7);
+                  const startsMonth = month !== previousMonth;
+                  previousMonth = month;
+
+                  return (
+                    <BlogArchiveEntry
+                      entry={article}
+                      monthAnchor={startsMonth ? `month-${month}` : undefined}
+                    />
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
       {!tag && <div data-search-tail hidden aria-hidden="true"></div>}
     </div>
   </div>
@@ -176,15 +195,14 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     --page-top-space: var(--semantic-space-control-inline);
     --archive-anchor-offset: 1.25rem;
     --archive-year-width: 6rem;
-    --archive-articles-column: 2;
     --archive-sticky-top: calc(var(--component-site-header-offset) + var(--page-top-space));
 
     display: grid;
     isolation: isolate;
     grid-template-columns: minmax(var(--primitive-space-none), 1fr) var(--archive-nav-width);
     column-gap: var(--archive-nav-gap);
-    grid-template-areas: 'intro sidebar' 'entries sidebar';
-    grid-template-rows: auto minmax(var(--primitive-space-none), 1fr);
+    grid-template-areas: 'intro sidebar' 'pinned sidebar' 'entries sidebar';
+    grid-template-rows: auto auto minmax(var(--primitive-space-none), 1fr);
     max-inline-size: var(--archive-layout-width);
   }
 
@@ -229,23 +247,38 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     overflow-wrap: anywhere;
   }
 
+  .archive-pin {
+    align-self: center;
+  }
+
   .archive-year {
     --archive-date-width: 3.75rem;
     --archive-row-spacing: 0.75rem;
     --archive-year-spacing: 2.5rem;
 
     display: grid;
-    grid-template-columns: var(--archive-year-width) minmax(var(--primitive-space-none), 1fr);
+    grid-template-columns: var(--archive-year-width) [articles] minmax(
+        var(--primitive-space-none),
+        1fr
+      );
     gap: var(--semantic-space-control-inline);
     margin-block-end: var(--archive-year-spacing);
+  }
+
+  .archive-pinned {
+    grid-area: pinned;
+    margin: var(--primitive-space-none);
+  }
+
+  .archive-pinned li {
+    border-block-end: none;
+    background: var(--semantic-color-background-muted);
   }
 
   .archive-year-header {
     position: sticky;
     align-self: start;
-    inset-block-start: calc(
-      var(--component-site-header-offset) + var(--semantic-space-control-inline)
-    );
+    inset-block-start: var(--archive-sticky-top);
     background-color: var(--semantic-color-background-page);
   }
 
@@ -258,7 +291,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
 
   @media (width > 48rem) {
     .archive-year > :is(ul, .archive-year-list) {
-      grid-column: var(--archive-articles-column);
+      grid-column: articles;
     }
   }
 
@@ -275,15 +308,17 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   .posting-streak + ul {
-    --archive-hidden-rule: transparent;
+    --rule-color: transparent;
 
-    border-block-start-color: var(--archive-hidden-rule);
+    border-block-start-color: var(--rule-color);
   }
 
   :is(.archive-entry-link, .archive-skeleton-row) {
     display: grid;
+    grid-auto-flow: column;
     grid-template-columns: var(--archive-date-width) minmax(var(--primitive-space-none), 1fr);
     gap: var(--archive-row-spacing);
+    padding-inline: var(--archive-row-spacing);
     line-height: var(--semantic-line-height-body);
     text-decoration: none;
   }
@@ -319,7 +354,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
       --archive-calendar-button-size: 2.5rem;
       --archive-year-label-room: 5.25rem;
 
-      grid-template-areas: 'intro' 'entries';
+      grid-template-areas: 'intro' 'pinned' 'entries';
     }
 
     .archive-sidebar {

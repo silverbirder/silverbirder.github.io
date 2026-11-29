@@ -94,7 +94,7 @@ function getSearchElements(status: HTMLElement) {
   );
   const skeleton = entries?.querySelector<HTMLElement>('[data-search-skeleton]');
   if (!entries || !skeleton || !tail) return;
-  return { entries, forms, skeleton, tail, base, filterDisplays };
+  return { archive, entries, forms, skeleton, tail, base, filterDisplays };
 }
 
 const termFromUrl = () => new URL(location.href).searchParams.get('q')?.trim() ?? '';
@@ -102,7 +102,7 @@ const termFromUrl = () => new URL(location.href).searchParams.get('q')?.trim() ?
 function setupSearch(status: HTMLElement) {
   const elements = getSearchElements(status);
   if (!elements) return;
-  const { entries, forms, skeleton, tail, base, filterDisplays } = elements;
+  const { archive, entries, forms, skeleton, tail, base, filterDisplays } = elements;
 
   const setLoading = (loading: boolean) => {
     skeleton.hidden = !loading;
@@ -122,7 +122,7 @@ function setupSearch(status: HTMLElement) {
   let selectedMonth = '';
   const years = entries.querySelectorAll<HTMLElement>('section.archive-year');
   const rows = new Map(
-    [...entries.querySelectorAll<HTMLAnchorElement>('a.archive-entry-link')].map((link) => [
+    [...archive.querySelectorAll<HTMLAnchorElement>('a.archive-entry-link')].map((link) => [
       link.pathname,
       link.closest('li'),
     ]),
@@ -184,8 +184,18 @@ function setupSearch(status: HTMLElement) {
     if (location.hash.startsWith('#month-') && offsets.has(requested)) select(requested);
   }
 
+  const pinnedGroup = archive.querySelector<HTMLElement>('[data-pinned-group]');
+  const pinnedEntry = pinnedGroup?.querySelector('[data-pinned-entry]');
+  const pinnedOrigin = entries.querySelector('[data-pinned-origin]');
+  const pinnedList = pinnedEntry?.parentElement;
+
   const resetSearch = (term: string) => {
     const active = term.length > 0;
+    if (pinnedGroup && pinnedEntry && pinnedOrigin && pinnedList) {
+      pinnedGroup.hidden = active;
+      if (active) pinnedOrigin.after(pinnedEntry);
+      else pinnedList.prepend(pinnedEntry);
+    }
     for (const { filter, label } of filterDisplays) {
       filter.hidden = !active;
       label.textContent = term;

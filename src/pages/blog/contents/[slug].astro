@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getArticleRelated } from '../../../lib/article-navigation';
 import { articleSlug } from '../../../lib/article-slug';
 import { articlePath } from '../../../lib/site';
 import { getBlogArticles } from '../../../lib/blog-articles';
@@ -16,6 +17,7 @@ export const getStaticPaths = (async () => {
       Date.parse(a.article.data.publishedAt) - Date.parse(b.article.data.publishedAt) ||
       a.article.id.localeCompare(b.article.id),
   );
+  const navigation = getArticleRelated(articles);
   const existing = import.meta.glob('./*.md');
   const slugs = new Set(Object.keys(existing).map((path) => path.slice(2, -3)));
   return articles.flatMap(({ article, noindex, sharedFont }, index) => {
@@ -26,7 +28,14 @@ export const getStaticPaths = (async () => {
     const legacy = article.data.draftId ? `cms-${article.data.draftId}` : undefined;
     const canonical = {
       params: { slug },
-      props: { article, number, noindex, sharedFont, redirect: false },
+      props: {
+        article,
+        number,
+        noindex,
+        sharedFont,
+        redirect: false,
+        articleNavigation: navigation.get(article.id),
+      },
     };
     if (!legacy || legacy === slug) return [canonical];
     if (slugs.has(legacy)) throw new Error(`Multiple articles use the URL ${legacy}`);
@@ -42,7 +51,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { article, number, noindex, sharedFont, redirect } = Astro.props;
+const { article, number, noindex, sharedFont, redirect, articleNavigation } = Astro.props;
 if (redirect) {
   return Astro.redirect(
     `${import.meta.env.BASE_URL}blog/contents/${articleSlug(article.id)}/`,
@@ -59,6 +68,7 @@ const linkCards = linkCardSnapshot.articles.get(article.id);
   {noindex}
   sharedFont={sharedFont}
   {linkCards}
+  {articleNavigation}
 >
   <Content />
 </ArticleLayout>

@@ -1,0 +1,91 @@
+---
+import type { ArticleNavigation } from '../lib/article-navigation';
+
+type Props = Pick<ArticleNavigation, 'previous' | 'next'>;
+
+const { previous, next } = Astro.props;
+---
+
+{(previous || next) && (
+  <nav class="adjacent" aria-label="前後の記事" data-pagefind-ignore>
+    {previous && (
+      <a href={previous.href} rel="prev">
+        <span class="adjacent-entry">
+          <span class="adjacent-label">
+            <span aria-hidden="true">←</span>
+            前の記事
+          </span>
+          <span>{previous.title}</span>
+        </span>
+      </a>
+    )}
+    {next && (
+      <a href={next.href} rel="next">
+        <span class="adjacent-entry">
+          <span class="adjacent-label">
+            次の記事
+            <span aria-hidden="true">→</span>
+          </span>
+          <span class="adjacent-title">{next.title}</span>
+        </span>
+      </a>
+    )}
+  </nav>
+)}
+
+<style>
+  a {
+    color: var(--semantic-color-text-link);
+    overflow-wrap: anywhere;
+  }
+
+  .adjacent {
+    --adjacent-radius: 0.375rem;
+
+    margin-block-start: var(--component-notebook-rule-spacing);
+    display: flex;
+    gap: var(--semantic-space-control-block);
+  }
+
+  .adjacent a {
+    display: flex;
+    flex: auto;
+    flex-basis: var(--primitive-space-none);
+    min-inline-size: var(--primitive-space-none);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--adjacent-radius);
+    text-decoration: none;
+    transition: background-color var(--semantic-motion-control-timing);
+  }
+
+  .adjacent-entry {
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+    gap: var(--semantic-space-control-block);
+    min-inline-size: var(--primitive-space-none);
+    padding: var(--semantic-space-control-block) var(--semantic-space-control-inline);
+  }
+
+  .adjacent a[rel='next'] {
+    text-align: end;
+  }
+
+  .adjacent-title {
+    align-self: end;
+    text-align: start;
+  }
+
+  .adjacent-label {
+    color: var(--semantic-color-text-primary);
+    font-size: var(--semantic-font-size-label);
+  }
+
+  .adjacent-label span {
+    color: var(--semantic-color-text-link);
+  }
+
+  a:is(:hover, :focus-visible) {
+    background: var(--semantic-color-background-muted);
+  }
+</style>

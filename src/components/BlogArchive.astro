@@ -353,8 +353,8 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
       cursor: pointer;
     }
 
-    .archive-month-button[hidden] {
-      display: none;
+    .archive-month-button[inert] {
+      visibility: hidden;
     }
   }
 

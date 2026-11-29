@@ -1,6 +1,7 @@
 type MonthSearch = {
   months: ReadonlySet<string>;
   select: (month: string) => void;
+  pending?: boolean;
 };
 
 let monthSearch: MonthSearch | undefined;
@@ -42,7 +43,11 @@ export function setArchiveMonthSearch(search?: MonthSearch) {
   const trigger = document.querySelector<HTMLButtonElement>('[data-open-month-dialog]');
   const empty = search?.months.size === 0;
   if (nav) nav.hidden = empty;
-  if (trigger) trigger.hidden = empty;
+  if (trigger) {
+    const pending = Boolean(search?.pending);
+    trigger.inert = empty && !pending;
+    trigger.disabled = empty;
+  }
 
   let previousYear = '';
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-month-nav] a')) {

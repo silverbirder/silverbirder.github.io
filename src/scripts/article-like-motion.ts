@@ -128,7 +128,7 @@ export function connectArticleLikeMotion(root: HTMLElement, button: HTMLButtonEl
   button.addEventListener('blur', rest);
 
   button.addEventListener('click', (event) => {
-    if (reduced.matches || button.getAttribute('aria-disabled') === 'true') return;
+    if (reduced.matches) return;
     const [x, y] = event.detail ? contact(event) : [0.5, 0.5];
     if (ripple) {
       ripple.style.transformOrigin = `${x * 100}% ${y * 100}%`;

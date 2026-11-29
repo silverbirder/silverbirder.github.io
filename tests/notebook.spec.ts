@@ -594,3 +594,54 @@ test('記事末尾のタグから該当する記事一覧を開ける', async ({
   await page.goto('/samples/notebook/');
   await expect(tags).toHaveCount(0);
 });
+
+test.describe('記事のいいね', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('保存中の2回目のタップもすぐに反映する', async ({ page }) => {
+    const article = '/blog/contents/20261101/';
+    await page.route('**' + article, async (route) => {
+      const response = await route.fetch();
+      const origin = new URL(route.request().url()).origin;
+      const body = (await response.text())
+        .replace(/ data-like-origin="[^"]*"/u, '')
+        .replace(/ data-endpoint="[^"]*"/u, ` data-endpoint="${origin}/api/likes"`);
+      await route.fulfill({ response, body });
+    });
+
+    let releaseFirstSave!: () => void;
+    const firstSave = new Promise<void>((resolve) => {
+      releaseFirstSave = resolve;
+    });
+    let posts = 0;
+    await page.route('**/api/likes*', async (route) => {
+      const write = route.request().method() === 'POST';
+      const liked = write && ++posts === 1;
+      if (liked) await firstSave;
+      await route.fulfill({ json: { liked, count: liked ? 3 : 2 } });
+    });
+
+    const like = page.getByRole('button', { name: /^いいね、/u });
+    try {
+      await page.goto(article);
+      await expect(like).toHaveAccessibleName('いいね、2件');
+
+      await like.tap();
+      await expect(like).toHaveAccessibleName('いいね、3件');
+      await expect.poll(() => posts).toBe(1);
+
+      await like.tap();
+      await expect(like).toHaveAccessibleName('いいね、2件');
+      await expect(like).toHaveAttribute('aria-pressed', 'false');
+      expect(posts).toBe(1);
+
+      releaseFirstSave();
+      await expect.poll(() => posts).toBe(2);
+      await expect(like).not.toHaveAttribute('aria-busy', 'true');
+      await expect(like).toHaveAccessibleName('いいね、2件');
+      await expect(like).toHaveAttribute('aria-pressed', 'false');
+    } finally {
+      releaseFirstSave();
+    }
+  });
+});

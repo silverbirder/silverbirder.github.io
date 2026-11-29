@@ -1,0 +1,22 @@
+---
+type Props = {
+  label: string;
+};
+
+const { label } = Astro.props;
+---
+
+<div class="article-action-message" aria-hidden="true">
+  <span class="article-action-hint">{label}</span>
+  <span data-action-feedback></span>
+</div>
+
+<style is:global>
+  .article-action-message:has([data-visible]) .article-action-hint {
+    visibility: hidden;
+  }
+
+  .article-action-message [data-visible] {
+    opacity: var(--primitive-opacity-100);
+  }
+</style>

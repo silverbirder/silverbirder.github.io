@@ -21,7 +21,10 @@ export function connectArticleGlassMotion(root: HTMLElement, button: HTMLButtonE
 
   if (canRefract) {
     const refractionFilter = getComputedStyle(button).getPropertyValue('--glass-refraction-filter');
-    button.style.setProperty('--glass-filter', refractionFilter.replace(/url\([^)]*\)/u, filterUrl));
+    button.style.setProperty(
+      '--glass-filter',
+      refractionFilter.replace(/url\([^)]*\)/u, filterUrl),
+    );
   }
 
   const lightX = spring(0.32);

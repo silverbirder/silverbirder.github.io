@@ -78,6 +78,11 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     --comment-button-height: 2.75rem;
     --comment-delete-height: 1.5rem;
     --comment-disabled-opacity: 0.54;
+    --comment-submit-background: hsl(206.45161 55.68862% 32.7451%);
+    --comment-submit-border: hsl(206.49351 58.77863% 25.68627%);
+    --comment-submit-foreground: hsl(0 0% 100%);
+    --comment-submit-edge: hsl(204.375 32.65306% 80.78431%);
+    --comment-submit-edge-offset: 3px;
     --comment-date-width: 5.75rem;
     --comment-submit-label-offset: -0.125em;
     --comment-delete-label-offset: -0.15em;
@@ -190,6 +195,18 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
       var(--semantic-color-background-muted),
       var(--semantic-color-border-subtle) var(--comment-hover-weight)
     );
+  }
+
+  .comment-submit button:enabled {
+    color: var(--comment-submit-foreground);
+    background-color: var(--comment-submit-background);
+    border-color: var(--comment-submit-border);
+    box-shadow: var(--comment-submit-edge-offset) var(--comment-submit-edge-offset)
+      var(--comment-submit-edge);
+  }
+
+  .comment-submit button:enabled:is(:hover, :focus-visible) {
+    background-color: var(--comment-submit-border);
   }
 
   button > span {

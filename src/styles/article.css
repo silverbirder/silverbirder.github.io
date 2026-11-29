@@ -156,11 +156,6 @@
   content: var(--action-message-end);
 }
 
-.article-action-message:has([data-visible]) .article-action-hint {
-  visibility: hidden;
-}
-
-.article-action-message [data-visible],
 .glass-button:focus-visible + .article-action-message .article-action-hint {
   opacity: var(--primitive-opacity-100);
 }

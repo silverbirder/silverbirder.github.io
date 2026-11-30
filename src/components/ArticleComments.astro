@@ -43,15 +43,11 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
       placeholder="短い感想でもお気軽にどうぞ！"
       maxlength="255"
       rows="3"
-      aria-describedby="article-comment-limits"
       required
     ></textarea>
-    <div class="comment-submit">
-      <p id="article-comment-limits">ご自身のコメントは、投稿に使ったブラウザで削除できます。</p>
-      <button class="primary-button" type="submit" disabled>
-        <span>投稿する</span>
-      </button>
-    </div>
+    <button class="primary-button comment-submit" type="submit" disabled>
+      <span>投稿する</span>
+    </button>
     <p class="comment-status" data-comment-status role="status"></p>
   </form>
   <template>
@@ -90,7 +86,7 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     font-size: var(--semantic-font-size-heading);
   }
 
-  :is(time, #article-comment-limits, .comment-count, .comment-status) {
+  :is(time, .comment-count, .comment-status) {
     color: var(--semantic-color-text-link);
     font-size: var(--semantic-font-size-label);
   }
@@ -161,10 +157,7 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
   }
 
   .comment-submit {
-    display: grid;
-    grid-template-columns: minmax(var(--primitive-space-none), 1fr) auto;
-    align-items: start;
-    gap: var(--semantic-space-control-block);
+    justify-self: end;
   }
 
   button {

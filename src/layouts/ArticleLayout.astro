@@ -2,6 +2,7 @@
 import ArticleAdjacent from '../components/ArticleAdjacent.astro';
 import ArticleComments from '../components/ArticleComments.astro';
 import ArticleLike from '../components/ArticleLike.astro';
+import ArticlePromotions from '../components/ArticlePromotions.astro';
 import ArticleRelated from '../components/ArticleRelated.astro';
 import ArticleShare from '../components/ArticleShare.astro';
 import ArticleSubscription from '../components/ArticleSubscription.astro';
@@ -143,6 +144,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
         })}
       </div>
       <div class="notebook-bottom" aria-hidden="true"></div>
+      {canonicalPath && <ArticlePromotions />}
       {articleNavigation && (
         <ArticleAdjacent previous={articleNavigation.previous} next={articleNavigation.next} />
       )}

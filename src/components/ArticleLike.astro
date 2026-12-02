@@ -14,8 +14,9 @@ const endpoint = new URL(
   '/api/likes',
   configuredApi || 'https://silverbirder-githubio-api.vercel.app',
 ).href;
-const likeOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
 const previewCount = import.meta.env.DEV && !configuredApi ? 2 : undefined;
+const likeOrigin =
+  configuredApi || previewCount !== undefined ? undefined : new URL(siteUrl()).origin;
 ---
 
 <div

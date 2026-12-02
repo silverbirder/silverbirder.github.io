@@ -38,9 +38,7 @@ function isLikeState(value: unknown): value is LikeState {
 
 function connectLike(root: HTMLElement) {
   const { slug, title, endpoint, likeOrigin } = root.dataset;
-  const previewCount = import.meta.env.DEV ? Number(root.dataset.likePreviewCount) : NaN;
-  const preview = import.meta.env.DEV && Number.isSafeInteger(previewCount);
-  if (!preview && likeOrigin && location.origin !== likeOrigin) return;
+  if (likeOrigin && location.origin !== likeOrigin) return;
   const button = root.querySelector('button');
   const count = root.querySelector('[data-like-count]');
   const status = root.querySelector<HTMLElement>('[data-like-status]');
@@ -65,8 +63,11 @@ function connectLike(root: HTMLElement) {
   };
 
   const request = async () => {
-    if (preview) {
-      return { count: previewCount + Number(desiredLiked), liked: desiredLiked };
+    if (import.meta.env.DEV) {
+      const previewCount = Number(root.dataset.likePreviewCount);
+      if (Number.isSafeInteger(previewCount)) {
+        return { count: previewCount + Number(desiredLiked), liked: desiredLiked };
+      }
     }
 
     const response = confirmed

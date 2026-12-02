@@ -25,7 +25,13 @@
 
 .article-actions {
   --glass-thumb-size: 1.375rem;
-  --glass-count-size: 0.8125rem;
+  --glass-count-size: 0.6875rem;
+  --glass-count-box-size: var(--primitive-space-4);
+  --glass-count-corner-radius: calc(var(--glass-diameter) * var(--primitive-ratio-half));
+  --glass-count-rim-ratio: 0.296875;
+  --glass-count-inline-padding: var(--primitive-space-1);
+  --glass-label-size: 0.5625rem;
+  --glass-icon-gap: 0.125rem;
   --glass-rim-width: 1.25px;
   --glass-cyan: var(--primitive-palette-cyan-200);
   --glass-white: var(--semantic-color-background-page);
@@ -95,7 +101,6 @@
     inset 0 0 0 0.5px var(--glass-edge), inset 0 0.75px 1.5px var(--glass-highlight),
     inset -1px -1.5px 2.5px var(--glass-shadow), 0 2px 9px var(--glass-shadow);
   --glass-icon-halo: drop-shadow(0 0 0.9px var(--glass-highlight));
-  --glass-count-halo: 0 0 2px var(--glass-highlight);
 
   position: fixed;
   display: flex;
@@ -262,9 +267,10 @@
   position: absolute;
   inset: var(--primitive-space-none);
   display: grid;
+  grid-template-columns: minmax(var(--primitive-space-none), 1fr);
   place-content: center;
   justify-items: center;
-  row-gap: var(--primitive-size-css-pixel);
+  row-gap: var(--glass-icon-gap);
   border-radius: inherit;
   scale: var(--glass-scale, none);
   pointer-events: none;
@@ -351,6 +357,7 @@
 
 .article-like-button[aria-pressed='true'] {
   --glass-liked-radius: 1rem;
+  --glass-count-corner-radius: var(--glass-liked-radius);
 
   border-radius: var(--glass-liked-radius);
   color: var(--semantic-color-text-link);
@@ -360,10 +367,19 @@
 }
 
 .glass-icon,
-.glass-count {
+.glass-caption {
   position: relative;
   z-index: var(--glass-foreground);
 }
+
+.glass-caption {
+  font-family: var(--semantic-font-family-body);
+  font-size: var(--glass-label-size);
+  font-weight: var(--primitive-font-weight-bold);
+  line-height: var(--glass-label-size);
+  white-space: nowrap;
+}
+
 .glass-icon {
   inline-size: var(--glass-thumb-size);
   block-size: var(--glass-thumb-size);
@@ -379,12 +395,43 @@
   fill: var(--glass-active-surface);
 }
 .glass-count {
-  min-block-size: var(--glass-count-size);
+  --glass-count-rim-inset: calc(var(--glass-count-corner-radius) * var(--glass-count-rim-ratio));
+  --glass-count-center-offset: calc(var(--primitive-size-full) * var(--primitive-ratio-half));
+  --glass-count-line-height: 1;
+
+  position: absolute;
+  z-index: var(--glass-foreground);
+  inset-inline-start: calc(var(--primitive-size-full) - var(--glass-count-rim-inset));
+  inset-block-start: var(--glass-count-rim-inset);
+  translate: calc(var(--glass-count-center-offset) * var(--primitive-scale-negative))
+    calc(var(--glass-count-center-offset) * var(--primitive-scale-negative));
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--glass-count-box-size);
+  min-block-size: var(--glass-count-box-size);
+  inline-size: max-content;
+  max-inline-size: calc(var(--glass-diameter) - var(--glass-count-box-size));
+  padding-inline: var(--glass-count-inline-padding);
+  border-radius: var(--glass-count-box-size);
+  background: var(--semantic-color-text-link);
+  color: var(--semantic-color-background-page);
+  font-family: var(--semantic-font-family-body);
   font-size: var(--glass-count-size);
-  line-height: var(--glass-count-size);
+  line-height: var(--glass-count-line-height);
   font-weight: var(--primitive-font-weight-bold);
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--glass-count-halo);
+  white-space: nowrap;
+}
+
+.glass-count [data-like-count] {
+  max-inline-size: var(--primitive-size-full);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-box: trim-both cap alphabetic;
+}
+
+.glass-count:has([data-like-count]:empty) {
+  display: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {

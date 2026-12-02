@@ -13,7 +13,7 @@ function connectShare(root: HTMLElement) {
   connectArticleGlassMotion(root, button);
 
   button.addEventListener('click', () => {
-    showArticleActionFeedback(root, 'ｼｪｱ');
+    showArticleActionFeedback(root, 'ｻﾝｷｭｰ!');
     void navigator.share(data).catch(() => undefined);
   });
 }

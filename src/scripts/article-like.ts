@@ -57,12 +57,19 @@ function connectLike(root: HTMLElement) {
     const change = pressed ? 1 : -1;
     const visibleCount =
       pressed === liked ? total : Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, total + change));
-    count.textContent = String(visibleCount);
+    count.textContent = visibleCount > 0 ? String(visibleCount) : '';
     button.setAttribute('aria-label', 'いいね、' + visibleCount + '件');
     button.setAttribute('aria-pressed', String(pressed));
   };
 
   const request = async () => {
+    if (import.meta.env.DEV) {
+      const previewCount = Number(root.dataset.likePreviewCount);
+      if (Number.isSafeInteger(previewCount)) {
+        return { count: previewCount + Number(desiredLiked), liked: desiredLiked };
+      }
+    }
+
     const response = confirmed
       ? await fetch(endpoint, {
           method: 'POST',

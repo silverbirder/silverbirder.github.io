@@ -11,7 +11,7 @@ const { title, url } = Astro.props;
 
 <div data-article-share data-title={title} data-url={url} hidden>
   <ArticleGlassLens id="article-share-glass-lens" />
-  <button type="button" class="glass-button" aria-label="この記事を共有">
+  <button type="button" class="glass-button" aria-label="シェア">
     <span class="glass-shell" aria-hidden="true">
       <span class="glass-surface"></span>
       <span class="glass-reflection"></span>
@@ -22,10 +22,11 @@ const { title, url } = Astro.props;
         <circle cx="24" cy="7" r="3.5" />
         <circle cx="24" cy="25" r="3.5" />
       </svg>
+      <span class="glass-caption">シェア</span>
     </span>
     <span class="glass-ripple" aria-hidden="true"></span>
   </button>
-  <ArticleActionMessage label="ｼｪｱ" />
+  <ArticleActionMessage />
 </div>
 
 <script src="../scripts/article-share.ts"></script>

@@ -618,27 +618,33 @@ test.describe('記事のいいね', () => {
       const write = route.request().method() === 'POST';
       const liked = write && ++posts === 1;
       if (liked) await firstSave;
-      await route.fulfill({ json: { liked, count: liked ? 3 : 2 } });
+      await route.fulfill({ json: { liked, count: Number(liked) } });
     });
 
     const like = page.getByRole('button', { name: /^いいね、/u });
+    const badge = like.locator('.glass-count');
     try {
       await page.goto(article);
-      await expect(like).toHaveAccessibleName('いいね、2件');
+      await expect(like).toHaveAccessibleName('いいね、0件');
+      await expect(badge).toBeHidden();
 
       await like.tap();
-      await expect(like).toHaveAccessibleName('いいね、3件');
+      await expect(like).toHaveAccessibleName('いいね、1件');
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText('1');
       await expect.poll(() => posts).toBe(1);
 
       await like.tap();
-      await expect(like).toHaveAccessibleName('いいね、2件');
+      await expect(like).toHaveAccessibleName('いいね、0件');
+      await expect(badge).toBeHidden();
       await expect(like).toHaveAttribute('aria-pressed', 'false');
       expect(posts).toBe(1);
 
       releaseFirstSave();
       await expect.poll(() => posts).toBe(2);
       await expect(like).not.toHaveAttribute('aria-busy', 'true');
-      await expect(like).toHaveAccessibleName('いいね、2件');
+      await expect(like).toHaveAccessibleName('いいね、0件');
+      await expect(badge).toBeHidden();
       await expect(like).toHaveAttribute('aria-pressed', 'false');
     } finally {
       releaseFirstSave();

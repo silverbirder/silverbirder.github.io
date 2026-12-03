@@ -119,7 +119,7 @@ const profileTools = profileToolNames
       <h2 id="me-career-heading">職歴</h2>
       <ol class="me-career">
         {career.map(([industry, employment, role]) => (
-          <li data-employment={employment}>
+          <li class:list={{ 'me-career-contract': employment === '業務委託' }}>
             <h3>
               {industry}
               <span>{employment}</span>

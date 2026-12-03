@@ -322,11 +322,11 @@
   background: var(--career-employment-color);
 }
 
-.me-career li[data-employment='業務委託'] {
+.me-career .me-career-contract {
   --career-employment-color: var(--semantic-color-accent);
 }
 
-.me-career li[data-employment='業務委託']::after {
+.me-career .me-career-contract::after {
   --career-contract-marker-angle: 45deg;
   --career-contract-marker-scale: 0.72;
 
@@ -367,7 +367,7 @@
   line-height: var(--career-tag-line-height);
 }
 
-.me-career li[data-employment='業務委託'] h3 span {
+.me-career .me-career-contract h3 span {
   border-radius: var(--primitive-space-none);
 }
 

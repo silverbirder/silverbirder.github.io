@@ -169,5 +169,6 @@ const content = addExternalLinkIcons(await Astro.slots.render('default'), Astro.
         <Fragment set:html={content} />
       }
     </main>
+    {import.meta.env.PROD && <script is:inline type="module" src={`${base}site-pwa.js`}></script>}
   </body>
 </html>

@@ -1,0 +1,46 @@
+---
+import tools from '../lib/me-tools.json';
+import '../styles/me-tool-bricks.css';
+
+interface Props {
+  excludeIcons?: readonly string[];
+}
+
+const { excludeIcons = [] } = Astro.props;
+const excludedIcons = new Set(excludeIcons);
+
+function seededRandom(initialSeed: number) {
+  let seed = initialSeed;
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+const random = seededRandom(71357);
+const chips = tools
+  .filter(({ icon }) => !excludedIcons.has(icon))
+  .map(({ icon }) => ({
+    icon,
+    scale: 0.8 + random() * 0.37,
+    angle: (random() - 0.5) * 55,
+    x: (random() - 0.5) * 9,
+    y: (random() - 0.5) * 9,
+  }));
+---
+
+<ul class="tool-chip-surface">
+  {chips.map(({ icon, scale, angle, x, y }) => (
+    <li
+      class="tool-chip"
+      style={{
+        '--chip-x': `${x.toFixed(1)}px`,
+        '--chip-y': `${y.toFixed(1)}px`,
+        '--chip-angle': `${angle.toFixed(1)}deg`,
+        '--chip-scale': scale.toFixed(2),
+      }}
+    >
+      <img src={icon} alt="" decoding="async" loading="lazy" />
+    </li>
+  ))}
+</ul>

@@ -64,29 +64,28 @@ const profileTools = profileToolNames
           <h1 lang="en">silverbirder</h1>
           <div class="me-profile-roles">
             <p class="me-role">Webソフトウェアエンジニア</p>
-            <a class="me-blogger" href={`${import.meta.env.BASE_URL}blog/`}>
+            <a
+              target="_blank"
+              rel="noopener"
+              class="me-blogger"
+              href={`${import.meta.env.BASE_URL}blog/`}
+            >
               ブロガー
             </a>
           </div>
           <ul class="me-profile-social" aria-label="SNS">
             {profiles.slice(0, 3).map(([label, href]) => (
               <li>
-                <a href={href} aria-label={label} title={label}>
-                  <img
-                    src={`https://icons.duckduckgo.com/ip3/${new URL(href).hostname}.ico`}
-                    alt=""
-                    width="24"
-                    height="24"
-                    decoding="async"
-                    referrerpolicy="no-referrer"
-                  />
+                <a target="_blank" rel="noopener" href={href} aria-label={label} title={label}>
                   <span lang="en">{label}</span>
                 </a>
               </li>
             ))}
           </ul>
           <p class="me-profile-photo-link">
-            <a href="https://silverbirder-cork-board.vercel.app/">写真帖</a>
+            <a target="_blank" rel="noopener" href="https://silverbirder-cork-board.vercel.app/">
+              写真帖
+            </a>
           </p>
           <ul class="me-profile-tools" aria-label="技術スタック">
             {profileTools.map(({ icon, name }) => (
@@ -98,7 +97,7 @@ const profileTools = profileToolNames
         </div>
       </header>
 
-      <div id="tools" class="me-tools" aria-hidden="true">
+      <div id="tools" class="me-tools">
         <MeToolBricks excludeIcons={profileTools.map(({ icon }) => icon)} />
       </div>
     </div>
@@ -142,7 +141,9 @@ const profileTools = profileToolNames
               <p>{book.description}</p>
               <ul class="me-links me-card-links">
                 <li>
-                  <a href={book.amazon}>amazon で見る</a>
+                  <a target="_blank" rel="noopener" href={book.amazon}>
+                    amazon で見る
+                  </a>
                 </li>
               </ul>
             </div>
@@ -159,7 +160,7 @@ const profileTools = profileToolNames
               <p>{description}</p>
               <ul class="me-links me-card-links">
                 <li>
-                  <a href={href} data-link-favicon={linkFavicon}>
+                  <a target="_blank" rel="noopener" href={href} data-link-favicon={linkFavicon}>
                     サイトを見る
                   </a>
                 </li>
@@ -175,7 +176,9 @@ const profileTools = profileToolNames
       <ul class="me-links">
         {profiles.slice(3).map(([label, href]) => (
           <li>
-            <a href={href}>{label}</a>
+            <a target="_blank" rel="noopener" href={href}>
+              {label}
+            </a>
           </li>
         ))}
       </ul>

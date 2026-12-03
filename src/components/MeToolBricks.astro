@@ -29,18 +29,31 @@ const chips = tools
   }));
 ---
 
-<ul class="tool-chip-surface">
-  {chips.map(({ icon, scale, angle, x, y }) => (
-    <li
-      class="tool-chip"
-      style={{
-        '--chip-x': `${x.toFixed(1)}px`,
-        '--chip-y': `${y.toFixed(1)}px`,
-        '--chip-angle': `${angle.toFixed(1)}deg`,
-        '--chip-scale': scale.toFixed(2),
-      }}
-    >
-      <img src={icon} alt="" decoding="async" loading="lazy" />
-    </li>
-  ))}
-</ul>
+<div class="tool-chip-surface">
+  <div class="tool-chip-track" aria-hidden="true">
+    <ul class="tool-chip-strip">
+      {chips.map(({ icon, scale, angle, x, y }) => (
+        <li
+          class="tool-chip"
+          style={{
+            '--chip-x': `${x.toFixed(1)}px`,
+            '--chip-y': `${y.toFixed(1)}px`,
+            '--chip-angle': `${angle.toFixed(1)}deg`,
+            '--chip-scale': scale.toFixed(2),
+          }}
+        >
+          <img src={icon} alt="" decoding="async" loading="lazy" />
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button
+    type="button"
+    class="tool-chip-control"
+    aria-label="ロゴ帯の自動回転を止める"
+    aria-pressed="false"
+    hidden
+  ></button>
+</div>
+
+<script is:inline type="module" src={`${import.meta.env.BASE_URL}me-tool-belt.js`}></script>

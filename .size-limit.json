@@ -1,5 +1,11 @@
 [
-  { "name": "CSS total", "path": "dist/_astro/*.css", "limit": "17.65 kB", "gzip": true },
+  {
+    "name": "CSS outside the About page bundle",
+    "path": ["dist/_astro/*.css", "!dist/_astro/me.*.css"],
+    "limit": "17.65 kB",
+    "gzip": true
+  },
+  { "name": "About page CSS", "path": "dist/_astro/me.*.css", "limit": "3.2 kB", "gzip": true },
   { "name": "Home HTML", "path": "dist/index.html", "limit": "40 kB", "gzip": true },
   { "name": "Blog HTML", "path": "dist/blog/index.html", "limit": "40 kB", "gzip": true },
   {

@@ -51,6 +51,15 @@ function iconMarkup(link: Html.Element, favicon: string) {
     : { start: favicon, end: externalMark };
 }
 
+function faviconMarkup(link: Html.Element, hostname: string) {
+  const preferred = URL.parse(attribute(link, 'data-link-favicon') ?? '');
+  const src =
+    preferred?.protocol === 'https:'
+      ? preferred.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+      : `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`;
+  return `<img class="external-link-favicon" src="${src}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+}
+
 export function addExternalLinkIcons(markup: string, page: URL) {
   const inserts: { offset: number; content: string }[] = [];
   const fragment = parseFragment(markup, { sourceCodeLocationInfo: true });
@@ -62,9 +71,7 @@ export function addExternalLinkIcons(markup: string, page: URL) {
     const location = labelLocation(link);
     if (!location?.startTag || !location.endTag) continue;
 
-    const src = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`;
-    const favicon = `<img class="external-link-favicon" src="${src}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-    const icons = iconMarkup(link, favicon);
+    const icons = iconMarkup(link, faviconMarkup(link, hostname));
     inserts.push(
       { offset: location.startTag.endOffset, content: icons.start },
       { offset: location.endTag.startOffset, content: icons.end },

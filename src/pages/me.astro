@@ -1,54 +1,184 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { books, career, profileDetails, profiles, services } from '../lib/me-content';
+import tools from '../lib/me-tools.json';
+import MeToolBricks from '../components/MeToolBricks.astro';
 import '../styles/site-page.css';
+import '../styles/me.css';
+
+const greeting = 'はじめまして、よろしくね。';
+const profileToolNames = [
+  'React',
+  'Web Components',
+  'TypeScript',
+  'Cucumber',
+  'Playwright',
+  'Storybook',
+  'Testcontainers',
+  'SonarQube',
+  'Sentry',
+  'GitHub Actions',
+  'Node.js',
+  'Python',
+  'Ruby',
+  'GraphQL',
+  'OpenAPI',
+  'MySQL',
+  'Docker',
+  'Kubernetes',
+  'Jenkins',
+  'Google Cloud',
+  'Terraform',
+  'BigQuery',
+  'Digdag',
+  'Ansible',
+];
+const profileTools = profileToolNames
+  .map((name) => tools.find((tool) => tool.name === name))
+  .filter((tool) => tool !== undefined);
 ---
 
 <Layout title="自己紹介" currentPage="me">
-  <article class="site-page">
-    <div class="profile">
-      <h2 lang="en">silverbirder</h2>
-      <p>Webソフトウェアエンジニア</p>
-      <p>
-        個人ブログキュレーション <a href="https://kobliy.vercel.app/about">こぶりー</a> 運営
-      </p>
-      <ul>
-        <li>
-          <a href="https://github.com/silverbirder">GitHub</a>
-        </li>
-        <li>
-          <a href="https://x.com/silverbirder">X</a>
-        </li>
-        <li>
-          <a href="https://bsky.app/profile/silverbirder.bsky.social">Bluesky</a>
-        </li>
-        <li>
-          <a href="https://forms.gle/rWL2YyVjpcRRjusT9">問い合わせ</a>
-        </li>
-        <li>
-          <a href="https://fequest.vercel.app/9">機能要望</a>
-        </li>
-      </ul>
+  <article class="site-page me-page">
+    <div class="me-profile-card">
+      <header class="me-hero">
+        <div class="me-profile-identity">
+          <span class="me-avatar">
+            <img
+              src={`${import.meta.env.BASE_URL}silverbirder-avatar.png`}
+              alt=""
+              width="64"
+              height="64"
+            />
+            <svg class="me-greeting" viewBox="-52 -54 104 108" role="img" aria-label={greeting}>
+              <defs>
+                <path id="me-greeting-arc" d="M -40.944 2.146 A 41 41 0 1 1 40.944 2.146" />
+              </defs>
+              <text text-anchor="middle">
+                <textPath href="#me-greeting-arc" startOffset="50%">
+                  {greeting}
+                </textPath>
+              </text>
+            </svg>
+          </span>
+          <h1 lang="en">silverbirder</h1>
+          <div class="me-profile-roles">
+            <p class="me-role">Webソフトウェアエンジニア</p>
+            <a class="me-blogger" href={`${import.meta.env.BASE_URL}blog/`}>
+              ブロガー
+            </a>
+          </div>
+          <ul class="me-profile-social" aria-label="SNS">
+            {profiles.slice(0, 3).map(([label, href]) => (
+              <li>
+                <a href={href} aria-label={label} title={label}>
+                  <img
+                    src={`https://icons.duckduckgo.com/ip3/${new URL(href).hostname}.ico`}
+                    alt=""
+                    width="24"
+                    height="24"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                  />
+                  <span lang="en">{label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="me-profile-photo-link">
+            <a href="https://silverbirder-cork-board.vercel.app/">写真帖</a>
+          </p>
+          <ul class="me-profile-tools" aria-label="技術スタック">
+            {profileTools.map(({ icon, name }) => (
+              <li>
+                <img src={icon} alt={name} title={name} width="30" height="26" decoding="async" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </header>
+
+      <div id="tools" class="me-tools" aria-hidden="true">
+        <MeToolBricks excludeIcons={profileTools.map(({ icon }) => icon)} />
+      </div>
     </div>
+
+    <section class="me-section" aria-labelledby="me-profile-heading">
+      <h2 id="me-profile-heading">プロフィール</h2>
+      <dl class="me-profile-details">
+        {profileDetails.map(([label, detail]) => (
+          <>
+            <dt>{label}</dt>
+            <dd>{detail}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+
+    <section id="career" class="me-section" aria-labelledby="me-career-heading">
+      <h2 id="me-career-heading">職歴</h2>
+      <ol class="me-career">
+        {career.map(([industry, employment, role]) => (
+          <li class:list={{ 'me-career-contract': employment === '業務委託' }}>
+            <h3>
+              {industry}
+              <span>{employment}</span>
+            </h3>
+            <p>{role}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="works" class="me-section" aria-labelledby="me-works-heading">
+      <h2 id="me-works-heading">成果物</h2>
+      <h3>書籍</h3>
+      <div class="me-cards">
+        {books.map((book) => (
+          <article class="me-card">
+            <img src={book.cover} alt="" width="72" height="100" loading="lazy" decoding="async" />
+            <div>
+              <h4>{book.title}</h4>
+              <p>{book.description}</p>
+              <ul class="me-links me-card-links">
+                <li>
+                  <a href={book.amazon}>amazon で見る</a>
+                </li>
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+      <h3>Webサービス</h3>
+      <div class="me-cards">
+        {services.map(({ name, image, description, href, linkFavicon }) => (
+          <article class="me-card">
+            <img src={image} alt="" width="72" height="100" loading="lazy" decoding="async" />
+            <div>
+              <h4>{name}</h4>
+              <p>{description}</p>
+              <ul class="me-links me-card-links">
+                <li>
+                  <a href={href} data-link-favicon={linkFavicon}>
+                    サイトを見る
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="me-section" aria-labelledby="me-contact-heading">
+      <h2 id="me-contact-heading">仕事の相談・お問い合わせ</h2>
+      <ul class="me-links">
+        {profiles.slice(3).map(([label, href]) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </article>
 </Layout>
-
-<style>
-  .profile {
-    --profile-width: 30rem;
-
-    max-inline-size: var(--profile-width);
-    padding-block: var(--primitive-space-6);
-    border-block-start: var(--semantic-border-width-hairline) solid
-      var(--semantic-color-border-subtle);
-    line-height: var(--semantic-line-height-body);
-  }
-
-  .profile h2 {
-    margin: var(--primitive-space-none);
-    font-size: var(--semantic-font-size-heading);
-  }
-
-  .profile p {
-    margin-block: var(--primitive-space-2) var(--primitive-space-6);
-  }
-</style>

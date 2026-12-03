@@ -8,6 +8,8 @@ export function GET() {
       name: siteName,
       short_name: 'ノート',
       description: siteDescription,
+      id: base,
+      lang: 'ja',
       display: 'standalone',
       start_url: base,
       scope: base,

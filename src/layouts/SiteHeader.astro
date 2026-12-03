@@ -20,6 +20,31 @@ const path = Astro.url.pathname;
       <a href={blog} aria-current={path === blog ? 'page' : undefined}>
         ブログ
       </a>
+      <button
+        type="button"
+        class="site-install"
+        data-pwa-install
+        hidden
+        aria-label="インストール"
+        title="インストール"
+      >
+        <svg
+          class="site-install-icon"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <circle class="site-install-hover" cx="12" cy="12" r="9.5" />
+          <path
+            fill-rule="evenodd"
+            d="M12 1.875a10.125 10.125 0 1 0 0 20.25 10.125 10.125 0 0 0 0-20.25Zm0 1.25a8.875 8.875 0 1 1 0 17.75 8.875 8.875 0 0 1 0-17.75Z"
+          />
+          <path d="M12 6.375a.625.625 0 0 1 .625.625v5.49l1.433-1.432a.625.625 0 0 1 .884.884l-2.5 2.5a.625.625 0 0 1-.884 0l-2.5-2.5a.625.625 0 0 1 .884-.884l1.433 1.433V7a.625.625 0 0 1 .625-.625Z" />
+          <path d="M8 13.375a.625.625 0 0 1 .625.625v2c0 .207.168.375.375.375h6c.207 0 .375-.168.375-.375v-2a.625.625 0 1 1 1.25 0v2A1.625 1.625 0 0 1 15 17.625H9A1.625 1.625 0 0 1 7.375 16v-2A.625.625 0 0 1 8 13.375Z" />
+        </svg>
+      </button>
     </nav>
   </div>
 </header>
@@ -65,16 +90,27 @@ const path = Astro.url.pathname;
 
   nav {
     display: flex;
+    align-items: center;
     flex: none;
     gap: var(--semantic-space-page-gutter);
     font-size: var(--semantic-font-size-label);
   }
 
-  nav a {
+  nav a,
+  .site-install {
     padding-block: var(--semantic-space-control-block);
     color: var(--semantic-color-text-link);
     text-decoration: none;
     text-underline-offset: var(--semantic-text-link-underline-offset);
+  }
+
+  .site-install {
+    flex: none;
+    padding-inline: var(--primitive-space-none);
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
 
   nav a:hover:not([aria-current='page']) {
@@ -83,5 +119,42 @@ const path = Astro.url.pathname;
 
   nav a[aria-current='page'] {
     font-weight: var(--semantic-font-weight-heading);
+  }
+
+  .site-install-icon {
+    --site-install-icon-offset: 1.5px;
+
+    display: block;
+    inline-size: var(--primitive-space-6);
+    block-size: var(--primitive-space-6);
+    translate: var(--primitive-space-none) var(--site-install-icon-offset);
+  }
+
+  .site-install-hover {
+    fill: var(--semantic-color-background-muted);
+    opacity: var(--primitive-space-none);
+  }
+
+  .site-install:focus-visible .site-install-hover {
+    opacity: var(--primitive-opacity-100);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-install:hover .site-install-hover {
+      opacity: var(--primitive-opacity-100);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-install-hover {
+      transition: opacity var(--semantic-motion-control-timing);
+    }
+  }
+
+  @media (width <= 23rem) {
+    .site-header-inner:has(.site-install:not([hidden])),
+    nav:has(.site-install:not([hidden])) {
+      gap: var(--semantic-space-control-block);
+    }
   }
 </style>

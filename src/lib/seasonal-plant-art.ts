@@ -262,7 +262,7 @@ function bambooWishes() {
   return (
     sprig(
       line(
-        'M-6 35 Q-2 11 3 -10 Q6 -27 12 -39 M-4 11 L-15 -1 L-25 -8 M0 0 Q11 -10 23 -16 M3 -13 L-5 -24 L-12 -29 M6 -20 L17 -27 L26 -33',
+        'M-6 35 Q-2 11 3 -10 Q6 -27 12 -39 M-1 11 L-15 -1 L-25 -8 M0 0 Q11 -10 23 -16 M3 -13 L-5 -24 L-12 -29 M6 -20 L17 -27 L26 -33',
       ) +
         line('M-7 18 L-3 18 M-3 8 L0 9 M2 -7 L5 -7 M6 -23 L9 -22') +
         draw('M-17 34 H7 L4 47 H-14 Z', '#b59e82') +
@@ -404,7 +404,7 @@ function decoratedFir() {
     sprig(
       draw('M-2 18 H3 V35 H-2 Z', '#a88b76') +
         draw('M-15 33 H15 L11 45 H-11 Z', '#c5a38e') +
-        line('M-14 37 H14'),
+        line('M-14 37 H14 M0 -29 Q-1 -23 1 -14'),
     ) +
     at(0, 21, 1.02, whorl('#899a78')) +
     at(-1, 13, 0.89, whorl('#8b9e7c'), -4) +
@@ -412,7 +412,7 @@ function decoratedFir() {
     at(-1, -3, 0.55, whorl('#8f9f78'), -3) +
     at(1, -11, 0.43, whorl('#9eab87'), 3) +
     at(0, -21, 0.31, whorl('#9eae85')) +
-    at(0, -34, 0.83, star) +
+    at(0, -32, 0.83, star) +
     sprig(
       line('M-13 2 Q1 8 12 4 M-20 16 Q0 23 20 16') +
         balls.map(([x, y, r, tone]) => circle(x, y, r, paint(tone))).join(''),

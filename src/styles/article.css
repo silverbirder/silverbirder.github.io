@@ -171,7 +171,7 @@
   }
 }
 
-@container page (width >= 60rem) {
+@media (width >= 60rem) {
   .article-action-message {
     --action-message-start: none;
     --action-message-end: '';
@@ -214,7 +214,7 @@
   }
 }
 
-@container page (width >= 64rem) {
+@media (width >= 64rem) {
   .article-action-message {
     --action-message-start: '';
     --action-message-end: none;
@@ -454,7 +454,7 @@
   }
 }
 
-@container page (width < 60rem) {
+@media (width < 60rem) {
   .article-frame:has(.article-actions) + .article-after {
     padding-block-end: calc(
       var(--glass-diameter) + var(--semantic-space-control-block) + env(safe-area-inset-bottom)
@@ -462,7 +462,7 @@
   }
 }
 
-@container page (width >= 60rem) {
+@media (width >= 60rem) {
   .article-frame {
     --article-side: 6rem;
 
@@ -618,15 +618,15 @@ time .notebook-meta-parts {
 .notebook-heading .notebook-tags {
   float: inline-end;
   max-inline-size: var(--primitive-size-full);
-  --notebook-tag-block-offset: clamp(
-    var(--primitive-space-none),
-    5cqw - 1.75rem,
-    var(--primitive-space-2)
-  );
-
-  margin-block-start: var(--notebook-tag-block-offset);
+  margin-block-start: var(--primitive-space-2);
   margin-inline-start: var(--semantic-space-control-block);
   line-height: normal;
+}
+
+@media (width < 40rem) {
+  .notebook-heading .notebook-tags {
+    margin-block-start: var(--primitive-space-none);
+  }
 }
 
 .notebook-header h1 {

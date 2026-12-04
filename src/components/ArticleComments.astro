@@ -209,7 +209,7 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     translate: var(--primitive-space-none) var(--comment-delete-label-offset);
   }
 
-  @container page (width <= 48rem) {
+  @media (width <= 48rem) {
     section {
       --comment-bottom-room: calc(5.5rem + env(safe-area-inset-bottom));
 

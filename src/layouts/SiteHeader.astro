@@ -40,7 +40,10 @@ const path = Astro.url.pathname;
         </svg>
       </button>
     </div>
-    <nav aria-label="メインナビゲーション">
+    <nav
+      aria-label="メインナビゲーション"
+      style="--header-nav-gap: clamp(var(--semantic-space-control-block), 4vw - 0.4rem, var(--semantic-space-page-gutter)); gap: var(--header-nav-gap)"
+    >
       <a href={me} aria-current={path === me ? 'page' : undefined}>
         自己紹介
       </a>
@@ -100,7 +103,6 @@ const path = Astro.url.pathname;
     display: flex;
     align-items: center;
     flex: none;
-    gap: var(--semantic-space-page-gutter);
     font-size: var(--semantic-font-size-label);
   }
 
@@ -156,12 +158,6 @@ const path = Astro.url.pathname;
   @media (prefers-reduced-motion: no-preference) {
     .site-install-hover {
       transition: opacity var(--semantic-motion-control-timing);
-    }
-  }
-
-  @media (width <= 23rem) {
-    nav {
-      gap: var(--semantic-space-control-block);
     }
   }
 </style>

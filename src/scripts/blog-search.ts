@@ -53,12 +53,18 @@ function setupFindDialogs() {
       dialog.querySelector('input')?.focus();
       dialog.querySelector('[data-active-tag]')?.scrollIntoView({ block: 'nearest' });
     });
-
-    const mobile = window.matchMedia('(width <= 48rem)');
-    mobile.addEventListener('change', ({ matches }) => {
-      if (!matches && dialog.open) dialog.close();
-    });
   }
+}
+
+function setupArchiveSidebar() {
+  const sidebar = document.querySelector<HTMLElement>('.archive-sidebar');
+  if (!sidebar) return;
+
+  const update = () => {
+    sidebar.inert = Number(getComputedStyle(sidebar).opacity) < 0.75;
+  };
+  update();
+  new ResizeObserver(update).observe(sidebar);
 }
 
 function updateYears(years: NodeListOf<HTMLElement>) {
@@ -338,5 +344,6 @@ function setupPostingStreak() {
 setupPostingStreak();
 setupDialogDismissFallback();
 setupFindDialogs();
+setupArchiveSidebar();
 const status = document.querySelector<HTMLElement>('[data-search-status]');
 if (status) setupSearch(status);

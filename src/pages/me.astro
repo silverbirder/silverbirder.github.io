@@ -48,8 +48,11 @@ const profileTools = profileToolNames
         inset-block-end: calc(var(--career-return-offset) * var(--primitive-scale-negative));
         inset-inline-end: var(--primitive-space-none);
         inline-size: calc(
-          (var(--career-columns) * var(--career-step-width) - var(--career-gap) -
-            var(--career-track-offset)) * var(--career-return-link)
+          (
+              var(--career-columns) * var(--career-step-width) - var(--career-gap) -
+                var(--career-track-offset)
+            ) *
+            var(--career-return-link)
         );
         border-inline-end: var(--semantic-border-width-hairline) solid
           var(--semantic-color-text-link);

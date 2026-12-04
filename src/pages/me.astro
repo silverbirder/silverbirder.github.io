@@ -106,10 +106,14 @@ const profileTools = profileToolNames
       <h2 id="me-profile-heading">プロフィール</h2>
       <dl class="me-profile-details">
         {profileDetails.map(([label, detail]) => (
-          <>
+          <div>
             <dt>{label}</dt>
-            <dd>{detail}</dd>
-          </>
+            <dd>
+              {detail.split(/(?<=、)/u).map((phrase) => (
+                <span class="me-profile-phrase">{phrase}</span>
+              ))}
+            </dd>
+          </div>
         ))}
       </dl>
     </section>

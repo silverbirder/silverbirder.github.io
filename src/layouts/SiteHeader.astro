@@ -9,16 +9,10 @@ const path = Astro.url.pathname;
 
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="site-logo" href={base} aria-label="ジブンノート トップ">
-      <img src={`${base}silverbirder-avatar.png`} width="24" height="24" alt="" />
-      <SiteWordmark />
-    </a>
-    <nav aria-label="メインナビゲーション">
-      <a href={me} aria-current={path === me ? 'page' : undefined}>
-        自己紹介
-      </a>
-      <a href={blog} aria-current={path === blog ? 'page' : undefined}>
-        ブログ
+    <div class="site-header-brand">
+      <a class="site-logo" href={base} aria-label="ジブンノート トップ">
+        <img src={`${base}silverbirder-avatar.png`} width="24" height="24" alt="" />
+        <SiteWordmark />
       </a>
       <button
         type="button"
@@ -45,6 +39,14 @@ const path = Astro.url.pathname;
           <path d="M8 13.375a.625.625 0 0 1 .625.625v2c0 .207.168.375.375.375h6c.207 0 .375-.168.375-.375v-2a.625.625 0 1 1 1.25 0v2A1.625 1.625 0 0 1 15 17.625H9A1.625 1.625 0 0 1 7.375 16v-2A.625.625 0 0 1 8 13.375Z" />
         </svg>
       </button>
+    </div>
+    <nav aria-label="メインナビゲーション">
+      <a href={me} aria-current={path === me ? 'page' : undefined}>
+        自己紹介
+      </a>
+      <a href={blog} aria-current={path === blog ? 'page' : undefined}>
+        ブログ
+      </a>
     </nav>
   </div>
 </header>
@@ -68,11 +70,17 @@ const path = Astro.url.pathname;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--semantic-space-control-inline);
+    gap: var(--primitive-space-1);
     max-inline-size: var(--header-width);
     min-block-size: var(--component-site-header-height);
     margin-inline: auto;
     padding-inline: var(--semantic-space-page-gutter);
+  }
+
+  .site-header-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-2);
   }
 
   .site-logo {
@@ -152,8 +160,7 @@ const path = Astro.url.pathname;
   }
 
   @media (width <= 23rem) {
-    .site-header-inner:has(.site-install:not([hidden])),
-    nav:has(.site-install:not([hidden])) {
+    nav {
       gap: var(--semantic-space-control-block);
     }
   }

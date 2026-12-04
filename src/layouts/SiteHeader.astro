@@ -45,10 +45,10 @@ const path = Astro.url.pathname;
       style="--header-nav-gap: clamp(var(--semantic-space-control-block), 4vw - 0.4rem, var(--semantic-space-page-gutter)); gap: var(--header-nav-gap)"
     >
       <a href={me} aria-current={path === me ? 'page' : undefined}>
-        自己紹介
+        <span class="link-underline">自己紹介</span>
       </a>
       <a href={blog} aria-current={path === blog ? 'page' : undefined}>
-        ブログ
+        <span class="link-underline">ブログ</span>
       </a>
     </nav>
   </div>
@@ -110,8 +110,6 @@ const path = Astro.url.pathname;
   .site-install {
     padding-block: var(--semantic-space-control-block);
     color: var(--semantic-color-text-link);
-    text-decoration: none;
-    text-underline-offset: var(--semantic-text-link-underline-offset);
   }
 
   .site-install {
@@ -121,10 +119,6 @@ const path = Astro.url.pathname;
     background: none;
     font: inherit;
     cursor: pointer;
-  }
-
-  nav a:hover:not([aria-current='page']) {
-    text-decoration: underline var(--semantic-border-width-hairline);
   }
 
   nav a[aria-current='page'] {

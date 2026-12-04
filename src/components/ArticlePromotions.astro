@@ -14,9 +14,11 @@ import { articlePromotions } from '../lib/article-promotions';
           {description && <p>{description}</p>}
           {href && (
             <a href={href}>
-              {new URL(href).hostname.replace(/^www\./u, '') === 'amazon.co.jp'
-                ? 'amazon で見る'
-                : '詳しく見る'}
+              <span class="link-underline">
+                {new URL(href).hostname.replace(/^www\./u, '') === 'amazon.co.jp'
+                  ? 'amazon で見る'
+                  : '詳しく見る'}
+              </span>
             </a>
           )}
         </div>

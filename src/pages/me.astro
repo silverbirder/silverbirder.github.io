@@ -132,21 +132,23 @@ const profileTools = profileToolNames
               class="me-blogger"
               href={`${import.meta.env.BASE_URL}blog/`}
             >
-              ブロガー
+              <span class="link-underline">ブロガー</span>
             </a>
           </div>
           <ul class="me-profile-social" aria-label="SNS">
             {profiles.slice(0, 3).map(([label, href]) => (
               <li>
                 <a target="_blank" rel="noopener" href={href} aria-label={label} title={label}>
-                  <span lang="en">{label}</span>
+                  <span class="link-underline" lang="en">
+                    {label}
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
           <p class="me-profile-photo-link">
             <a target="_blank" rel="noopener" href="https://silverbirder-cork-board.vercel.app/">
-              写真帖
+              <span class="link-underline">写真帖</span>
             </a>
           </p>
           <ul class="me-profile-tools" aria-label="技術スタック">
@@ -212,7 +214,7 @@ const profileTools = profileToolNames
               <ul class="me-links me-card-links">
                 <li>
                   <a target="_blank" rel="noopener" href={book.amazon}>
-                    amazon で見る
+                    <span class="link-underline">amazon で見る</span>
                   </a>
                 </li>
               </ul>
@@ -231,7 +233,7 @@ const profileTools = profileToolNames
               <ul class="me-links me-card-links">
                 <li>
                   <a target="_blank" rel="noopener" href={href} data-link-favicon={linkFavicon}>
-                    サイトを見る
+                    <span class="link-underline">サイトを見る</span>
                   </a>
                 </li>
               </ul>
@@ -247,7 +249,7 @@ const profileTools = profileToolNames
         {profiles.slice(3).map(([label, href]) => (
           <li>
             <a target="_blank" rel="noopener" href={href}>
-              {label}
+              <span class="link-underline">{label}</span>
             </a>
           </li>
         ))}

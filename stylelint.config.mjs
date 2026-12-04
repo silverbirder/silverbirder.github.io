@@ -25,9 +25,10 @@ export default {
       'text-decoration-thickness': [hairline],
       'stroke-width': [
         hairline,
+        'var(--component-home-illustration-stroke-width)',
         noLine,
         'var(--window-stroke-width-fallback)',
-        '/^calc\\(\\s*var\\(--semantic-border-width-hairline\\)\\s*\\*/',
+        '/^calc\\(\\s*var\\(--(?:semantic-border-width-hairline|component-home-illustration-stroke-width)\\)\\s*\\*/',
       ],
     },
   },

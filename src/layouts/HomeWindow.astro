@@ -17,6 +17,7 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
       <path
         class="home-window-line"
         d={homeWindowOutline}
+        vector-effect="non-scaling-stroke"
         pathLength="1"
         stroke-dasharray="1.02 1.02"
         stroke-dashoffset="1.02"
@@ -64,13 +65,6 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
   }
 
   .home-window-outline {
-    --window-view-box-width: 100px;
-    --window-container-width: 100cqw;
-    --window-stroke-scale-fallback: 0.38;
-    --window-stroke-width-fallback: calc(
-      var(--component-home-illustration-stroke-width) * var(--window-stroke-scale-fallback)
-    );
-
     position: absolute;
     inset: var(--primitive-space-none);
     inline-size: var(--primitive-size-full);
@@ -78,11 +72,8 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     overflow: visible;
     fill: none;
     stroke: var(--semantic-color-text-link);
-    stroke-width: var(--window-stroke-width-fallback);
-    stroke-width: calc(
-      var(--component-home-illustration-stroke-width) *
-        (var(--window-view-box-width) / var(--window-container-width))
-    );
+    /* stylelint-disable-next-line no-unknown-custom-properties -- Set by the home page. */
+    stroke-width: var(--home-illustration-stroke-width);
     stroke-linecap: round;
     pointer-events: none;
   }

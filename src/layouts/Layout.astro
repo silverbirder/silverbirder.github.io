@@ -163,7 +163,7 @@ const content = addExternalLinkIcons(await Astro.slots.render('default'), Astro.
   </head>
   <body>
     {currentPage !== 'home' && <SiteHeader />}
-    <main>
+    <main style="container: page / inline-size">
       {
         // eslint-disable-next-line astro/no-set-html-directive -- Reuses the already-rendered Astro slot.
         <Fragment set:html={content} />

@@ -1,7 +1,7 @@
 const hairline = 'var(--semantic-border-width-hairline)';
 const noLine = 'var(--primitive-space-none)';
 const borderSide = '^border(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?';
-const withHairline = '/(?:^|\\s)var\\(--semantic-border-width-hairline\\)(?:\\s|$)/';
+const withHairline = String.raw`/(?:^|\s)var\(--semantic-border-width-hairline\)(?:\s|$)/`;
 
 export default {
   extends: ['stylelint-config-recommended'],
@@ -28,7 +28,7 @@ export default {
         'var(--component-home-illustration-stroke-width)',
         noLine,
         'var(--window-stroke-width-fallback)',
-        '/^calc\\(\\s*var\\(--(?:semantic-border-width-hairline|component-home-illustration-stroke-width)\\)\\s*\\*/',
+        String.raw`/^calc\(\s*var\(--(?:semantic-border-width-hairline|component-home-illustration-stroke-width)\)\s*\*/`,
       ],
     },
   },

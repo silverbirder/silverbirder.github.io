@@ -26,7 +26,8 @@ export default {
       'stroke-width': [
         hairline,
         'var(--home-illustration-stroke-width)',
-        String.raw`/^calc\(\s*var\(--semantic-border-width-hairline\)\s*\*/`,
+        'var(--window-stroke-width-fallback)',
+        String.raw`/^calc\(\s*var\(--(?:semantic-border-width-hairline|window-screen-stroke-width)\)\s*\*/`,
         noLine,
       ],
     },

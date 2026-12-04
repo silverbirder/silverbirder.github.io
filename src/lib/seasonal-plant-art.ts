@@ -21,15 +21,14 @@ const draw = (d: string, color: string) => path(d, paint(color));
 const line = (d: string) => path(d);
 const sprig = (shapes: string, width = 0.95) => outline(shapes, blue, width);
 const foliage = ['#72866b', '#8c9c77', '#a4af86'];
-const rest = (y: number) => line('M-10 ' + y + ' Q1 ' + (y + 1) + ' 14 ' + y);
 
 function lanternPumpkin() {
   return sprig(
-    draw(
-      'M-26 17 C-36 11 -36 -7 -29 -14 C-23 -21 -14 -21 -7 -19 C-2 -22 7 -21 12 -18 C21 -21 32 -14 34 -4 C37 10 27 21 16 23 C3 26 -16 24 -26 17 Z',
-      '#e3a06b',
-    ) +
-      draw('M-7 -19 C-4 -23 -5 -30 -2 -33 L4 -34 Q1 -26 5 -20', '#889671') +
+    draw('M-7 -18 C-4 -23 -5 -30 -2 -33 L4 -34 Q1 -26 5 -18 Z', '#889671') +
+      draw(
+        'M-26 17 C-36 11 -36 -7 -29 -14 C-23 -21 -14 -21 -7 -19 C-2 -22 7 -21 12 -18 C21 -21 32 -14 34 -4 C37 10 27 21 16 23 C3 26 -16 24 -26 17 Z',
+        '#e3a06b',
+      ) +
       line(
         'M-13 -18 C-24 -9 -23 11 -13 20 M13 -17 C24 -9 24 10 14 21 M-22 -16 C-31 -8 -30 8 -24 14 M23 -15 Q35 -6 27 11',
       ) +
@@ -70,9 +69,9 @@ function bonsaiPine() {
           ),
           0.8,
         ) +
-          at(-7, 1, 0.62, needleFan, -20) +
-          at(0, -1, 0.75, needleFan, 10) +
-          at(7, 1, 0.65, needleFan, 28),
+          at(-6, 2, 0.53, needleFan, -10) +
+          at(0, -1, 0.6, needleFan, 10) +
+          at(7, 2, 0.55, needleFan, 22),
       ),
     )
     .join('');
@@ -85,9 +84,9 @@ function bonsaiPine() {
         line(
           'M-7 0 Q-13 -7 -25 -5 M-8 -10 Q-15 -15 -19 -16 M-5 -15 Q6 -16 17 -18 M2 4 Q14 -4 29 -8 M-1 12 Q5 8 6 5',
         ) +
+        draw('M-17 25 H-12 V30 H-17 Z M12 25 H17 V30 H12 Z', '#ad8e76') +
         draw('M-25 17 Q0 15 25 17 L20 27 H-20 Z', '#ad8e76') +
-        draw('M-25 17 Q0 15 25 17 L24 20 Q0 19 -24 20 Z', '#d4bba1') +
-        line('M-17 27 V30 H-12 M17 27 V30 H12'),
+        draw('M-25 17 Q0 15 25 17 L24 20 Q0 19 -24 20 Z', '#d4bba1'),
     ) + branchPads
   );
 }
@@ -136,7 +135,7 @@ function japaneseHolly() {
     },
   ];
   return (
-    sprig(line('M-19 25 Q-15 12 -5 0 Q4 -10 13 -22 L19 -28'), 1.35) +
+    sprig(line('M-19 25 Q-15 12 -5 0 Q4 -10 13 -22'), 1.35) +
     pairs
       .map(({ x, y, leaves }) =>
         leaves
@@ -147,12 +146,14 @@ function japaneseHolly() {
   );
 }
 
-const cherryPetal = 'M0 1 C-5 -3 -7 -12 -3 -15 Q-1 -15 0 -12 Q2 -16 5 -14 C9 -10 5 -3 0 1 Z';
 function cherryBloom(color: string) {
   return sprig(
-    Array.from({ length: 5 }, (_, i) => at(0, 0, 1, draw(cherryPetal, color), i * 72)).join('') +
-      line('M0 1 L4 -5 M0 1 L-5 -3 M0 1 L-2 6 M0 1 L6 4') +
-      circle(0, 1, 1.4, paint('#caa580')),
+    draw(
+      'M0 -11 C5 -17 10 -12 8 -6 C15 -8 18 -2 13 2 L15 5 Q10 10 6 6 C7 14 0 17 -3 12 L-6 13 Q-10 11 -7 5 C-14 9 -17 2 -13 -1 L-15 -4 Q-13 -10 -7 -6 C-10 -13 -5 -17 0 -11 Z',
+      color,
+    ) +
+      line('M0 -2 V-6 M2 -1 L6 -3 M2 2 L5 6 M-2 2 L-4 6 M-2 -1 L-6 -3') +
+      circle(0, 0, 1.45, paint('#caa580')),
     0.65,
   );
 }
@@ -178,7 +179,7 @@ function blossomingCherry() {
         '#ae8c75',
       ) +
         line(
-          'M-1 12 Q-9 1 -24 -12 M-10 -5 Q-13 -18 -20 -22 M6 -8 Q4 -22 0 -34 M15 -11 Q29 -11 31 -15 M-1 25 L2 8 M-10 34 Q1 36 13 34',
+          'M-1 12 Q-9 1 -24 -12 M-10 -5 Q-13 -18 -20 -22 M6 -8 Q4 -22 0 -34 M15 -11 Q29 -11 31 -15 M-1 25 L2 8',
         ),
     ) +
     blossomGroups
@@ -198,9 +199,10 @@ function pottedHydrangea() {
     );
   const sepal = (color: string) =>
     sprig(
-      Array.from({ length: 4 }, (_, i) =>
-        at(0, 0, 1, draw('M0 1 C-3 0 -4 -4 -2 -7 Q0 -10 3 -7 C5 -5 3 -1 0 1 Z', color), i * 90),
-      ).join('') + circle(0, 0, 1.15, paint('#c0b6bd')),
+      draw(
+        'M-2 -2 C-7 -5 -5 -9 -1 -8 Q3 -8 2 -3 C7 -7 10 -1 7 2 Q5 4 2 2 C5 7 1 10 -2 7 Q-4 5 -2 2 C-7 6 -10 0 -7 -3 Q-5 -4 -2 -2 Z',
+        color,
+      ) + circle(0, 0, 1.15, paint('#c0b6bd')),
       0.52,
     );
   const florets = [
@@ -225,7 +227,8 @@ function pottedHydrangea() {
     sprig(
       line('M0 21 Q-2 4 0 -17 M-2 13 Q-8 6 -12 4 M1 11 Q9 3 13 3') +
         draw('M-13 20 H13 L10 38 H-10 Z', '#caa993') +
-        line('M-13 24 H13 M-7 36 H8'),
+        draw('M-14 20 H14 V24 H-14 Z', '#d4bba7') +
+        line('M-7 35 H7'),
     ) +
     at(-4, 17, 0.86, leaf('#a1a986'), -58) +
     at(4, 14, 0.78, leaf('#97a681'), 49) +
@@ -253,20 +256,21 @@ function bambooWishes() {
     0.72,
   );
   const ties: [number, number, number, string][] = [
-    [-17, -8, -6, '#a7b5ca'],
-    [10, -9, 6, '#d2a7a5'],
-    [-4, -21, 12, '#e0c99f'],
+    [-18, -3.1, -6, '#a7b5ca'],
+    [11.25, -9, 6, '#d2a7a5'],
+    [-1, -18.5, 12, '#e0c99f'],
   ];
   const hangTag = (tone: string) =>
-    sprig(line('M0 -9 V-5') + draw('M-3 -5 H3 L3 11 H-3 Z', tone) + line('M0 -2 V4 M0 6 V8'), 0.76);
+    sprig(line('M0 0 V4') + draw('M-3 4 H3 V20 H-3 Z', tone) + line('M0 7 V13 M0 15 V17'), 0.76);
   return (
     sprig(
       line(
-        'M-6 35 Q-2 11 3 -10 Q6 -27 12 -39 M-1 11 L-15 -1 L-25 -8 M0 0 Q11 -10 23 -16 M3 -13 L-5 -24 L-12 -29 M6 -20 L17 -27 L26 -33',
+        'M-1 11 L-15 -1 L-25 -8 M0 0 Q11 -10 23 -16 M3 -13 L-5 -24 L-12 -29 M6 -20 L17 -27 L26 -33',
       ) +
-        line('M-7 18 L-3 18 M-3 8 L0 9 M2 -7 L5 -7 M6 -23 L9 -22') +
+        draw('M-7 35 Q-3 11 2 -10 Q5 -27 11 -39 L13 -39 Q7 -27 4 -10 Q-1 11 -4 35 Z', '#91a281') +
+        line('M-4 18 H-1 M-2 8 L0.5 8.5 M1.5 -7 H3.5 M5.5 -23 L7.5 -22.5') +
         draw('M-17 34 H7 L4 47 H-14 Z', '#b59e82') +
-        line('M-16 39 H5 M-12 42 H3'),
+        line('M-15.5 38.5 H5.5 M-12 42 H3'),
     ) +
     [
       [-25, -8, 0.8, -20],
@@ -294,19 +298,20 @@ function morningGloryVine() {
   const trumpet = (tone: string) =>
     sprig(
       draw(
-        'M-1 13 Q-5 5 -12 2 C-18 -3 -15 -11 -8 -15 Q-2 -18 3 -14 Q10 -19 15 -11 Q21 -5 14 1 Q9 5 4 6 L0 13 Z',
+        'M-1 13 Q-5 5 -12 2 C-17 -1 -18 -8 -12 -13 Q-9 -16 -5 -14 Q0 -18 5 -14 Q11 -17 15 -11 Q20 -7 16 -2 Q14 1 10 2 Q5 4 1 13 Z',
         tone,
       ) +
-        draw('M-2 6 Q2 1 2 -6 Q7 -2 12 -5 Q9 1 5 1 Q5 5 -2 6 Z', '#eee6eb') +
-        line('M2 0 L-7 -10 M3 -1 L10 -11 M3 1 L12 0 M-1 3 L-11 -1'),
+        draw('M-1 8 Q-1 3 -5 0 Q0 1 1 -3 Q4 0 8 -2 Q6 2 3 3 Q2 5 -1 8 Z', '#eee6eb') +
+        line('M-4 -1 L-9 -8 M1 -3 L0 -10 M6 -2 L11 -8'),
       0.86,
     );
   return (
     sprig(
-      line('M-13 19 L-16 -31 M13 19 L16 -31 M-16 -28 Q0 -33 16 -28 M-15 -8 Q0 -12 15 -8') +
+      line('M-13 20 L-16 -28 Q0 -33 16 -28 L13 20 M-14.75 -8 Q0 -12 14.75 -8') +
         line('M-6 23 Q9 8 -4 1 C-16 -6 -7 -16 2 -15 C14 -16 10 -29 4 -27 Q-4 -26 1 -20') +
         draw('M-16 20 H16 L12 38 H-12 Z', '#bf9b86') +
-        line('M-15 24 H15 M-9 36 H9'),
+        draw('M-17 20 H17 V24 H-17 Z', '#cfaf97') +
+        line('M-9 35 H9'),
     ) +
     at(-7, 13, 0.58, leaf('#93a281'), -52) +
     at(6, 1, 0.66, leaf('#91a27e'), 48) +
@@ -319,10 +324,9 @@ function silverGrass() {
   const plume = (tone: string) =>
     sprig(
       draw(
-        'M0 7 C-2 -2 -3 -12 -9 -24 C-5 -22 -1 -17 0 -12 Q3 -15 5 -24 Q7 -18 5 -12 Q7 -13 10 -17 Q10 -8 4 -2 Q2 1 0 7 Z',
+        'M0 0 C-2 -9 -3 -19 -9 -31 C-5 -29 -1 -24 0 -19 Q3 -22 5 -31 Q7 -25 5 -19 Q7 -20 10 -24 Q10 -15 4 -9 Q2 -6 0 0 Z',
         tone,
-      ) +
-        line('M0 6 Q2 -6 4 -18 M1 -2 L-5 -16 M2 -4 L8 -12 M0 -4 L-3 -15 M2 -9 L6 -14 M1 -1 L5 -8'),
+      ) + line('M0 -1 Q2 -13 4 -25 M1 -9 L-5 -23 M2 -11 L7 -19 M0 -11 L-3 -22 M2 -16 L6 -21'),
       0.69,
     );
   return (
@@ -333,9 +337,9 @@ function silverGrass() {
         draw('M-10 29 H9 L11 34 L8 45 H-8 L-11 34 Z', '#c3a88d') +
         line('M-9 34 Q0 37 10 34'),
     ) +
-    at(-15, -15, 0.89, plume('#d6c6a7'), -18) +
-    at(5, -25, 0.95, plume('#ded0b3'), 8) +
-    at(19, -9, 0.81, plume('#d8c4a3'), 25)
+    at(-15, -12, 0.89, plume('#d6c6a7'), -18) +
+    at(5, -22, 0.95, plume('#ded0b3'), 8) +
+    at(18, -7, 0.81, plume('#d8c4a3'), 25)
   );
 }
 
@@ -343,7 +347,7 @@ function autumnRedwood() {
   const paired = (tone: string) =>
     sprig(
       draw('M0 2 C3 -4 12 -10 24 -10 Q21 -4 17 -2 L16 0 L12 0 Q6 3 0 2 Z', tone) +
-        line('M0 2 Q10 -2 22 -9 M5 0 L8 -4 M8 -1 L11 -6 M12 -3 L15 -8 M15 -5 L19 -9'),
+        line('M2 1 Q10 -2 20 -8 M6 0 L9 -3 M11 -2 L14 -6 M15 -5 L18 -8'),
       0.68,
     );
   const layers = [
@@ -356,7 +360,7 @@ function autumnRedwood() {
     [20, 0.92, 0.83],
   ];
   return (
-    sprig(draw('M-3 40 L-1 -44 Q0 -49 1 -44 L4 40 Z', '#b28d74') + rest(40), 1.0) +
+    sprig(draw('M-3 40 L-1 -40 L1 -40 L4 40 Z', '#b28d74'), 1) +
     layers
       .map(
         ([y, left, right], i) =>
@@ -374,19 +378,11 @@ function autumnRedwood() {
           at(0, y - 2, right, paired(['#d4a178', '#cd8e60', '#bf805c'][i % 3]), i < 4 ? 4 : 10),
       )
       .join('') +
-    at(0, -41, 0.47, paired('#d0a079'), -61)
+    at(0, -40, 0.47, paired('#d0a079'), -61)
   );
 }
 
 function decoratedFir() {
-  const whorl = (tone: string) =>
-    sprig(
-      draw(
-        'M-30 5 Q-22 -1 -17 -2 Q-12 -4 -9 -9 Q-4 -8 0 -18 Q3 -10 9 -10 Q18 -2 24 -2 L30 5 Q24 7 19 6 L17 8 Q9 6 5 7 Q0 9 -5 7 L-14 8 L-17 6 Q-25 8 -30 5 Z',
-        tone,
-      ) + line('M-21 4 Q-10 1 -5 -7 M-4 5 L1 -7 M8 3 Q14 2 20 4'),
-      0.78,
-    );
   const star = sprig(
     draw('M0 -9 L2.4 -3 L8 -2 L4 2 L5.5 7 L0 4 L-5 7 L-4 1 L-8 -2 L-2.3 -3 Z', '#dfc17f'),
     0.78,
@@ -402,22 +398,17 @@ function decoratedFir() {
   ];
   return (
     sprig(
-      draw('M-2 18 H3 V35 H-2 Z', '#a88b76') +
+      draw('M-2 24 H3 V35 H-2 Z', '#a88b76') +
         draw('M-15 33 H15 L11 45 H-11 Z', '#c5a38e') +
-        line('M-14 37 H14 M0 -29 Q-1 -23 1 -14'),
-    ) +
-    at(0, 21, 1.02, whorl('#899a78')) +
-    at(-1, 13, 0.89, whorl('#8b9e7c'), -4) +
-    at(1, 5, 0.72, whorl('#96a782'), 3) +
-    at(-1, -3, 0.55, whorl('#8f9f78'), -3) +
-    at(1, -11, 0.43, whorl('#9eab87'), 3) +
-    at(0, -21, 0.31, whorl('#9eae85')) +
-    at(0, -32, 0.83, star) +
-    sprig(
-      line('M-13 2 Q1 8 12 4 M-20 16 Q0 23 20 16') +
+        draw('M-16 33 H16 V37 H-16 Z', '#d4b59d') +
+        draw(
+          'M0 -29 C-2 -23 -6 -20 -9 -17 Q-7 -16 -4 -17 C-7 -12 -11 -10 -15 -7 Q-12 -6 -9 -7 C-13 -1 -17 2 -21 5 Q-18 6 -14 5 C-18 11 -23 14 -27 16 Q-23 18 -19 16 C-23 22 -28 25 -32 26 Q-28 30 -23 27 Q-20 32 -15 29 Q-11 33 -6 30 Q-1 34 3 30 Q8 33 12 29 Q17 32 20 28 Q25 31 31 26 Q24 23 19 16 Q23 18 26 16 Q19 10 14 4 Q17 6 20 4 Q13 -1 9 -7 Q12 -6 15 -8 Q8 -12 5 -17 Q7 -16 10 -18 Q4 -21 0 -29 Z',
+          '#94a683',
+        ) +
+        line('M-5 -15 Q-1 -12 5 -14 M-9 -6 Q0 -2 8 -6 M-15 5 Q-1 11 13 5 M-22 16 Q0 24 21 16') +
         balls.map(([x, y, r, tone]) => circle(x, y, r, paint(tone))).join(''),
-      0.65,
-    )
+      0.8,
+    ) + at(0, -32, 0.83, star)
   );
 }
 
@@ -471,7 +462,7 @@ type PlantBounds = { x: number; y: number; width: number; height: number };
 const measuredPlants = new Map<Season, Promise<PlantBounds>>();
 
 async function measurePlant(artwork: string): Promise<PlantBounds> {
-  const edge = 64;
+  const edge = 72;
   const ratio = 4;
   const size = 2 * edge * ratio;
   const svg = `<svg xmlns="${svgNamespace}" width="${size}" height="${size}" viewBox="-${edge} -${edge} ${edge * 2} ${edge * 2}">${artwork}</svg>`;
@@ -480,10 +471,10 @@ async function measurePlant(artwork: string): Promise<PlantBounds> {
     .png()
     .toBuffer({ resolveWithObject: true });
   return {
-    x: -edge - (info.trimOffsetLeft ?? 0) / ratio,
-    y: -edge - (info.trimOffsetTop ?? 0) / ratio,
-    width: info.width / ratio,
-    height: info.height / ratio,
+    x: -edge - (info.trimOffsetLeft ?? 0) / ratio - 1,
+    y: -edge - (info.trimOffsetTop ?? 0) / ratio - 1,
+    width: info.width / ratio + 2,
+    height: info.height / ratio + 2,
   };
 }
 

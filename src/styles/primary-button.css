@@ -6,7 +6,6 @@ button.primary-button {
   --primary-button-foreground: hsl(0 0% 100%);
   --primary-button-edge: hsl(204.375 32.65306% 80.78431%);
   --primary-button-edge-offset: 3px;
-  --primary-button-label-offset: -0.125em;
 
   min-block-size: var(--primary-button-height);
   padding-inline: var(--semantic-space-control-inline);
@@ -29,7 +28,9 @@ button.primary-button:enabled:is(:hover, :focus-visible) {
   background-color: var(--primary-button-border);
 }
 
-button.primary-button > span {
+:is(.primary-button, .archive-search-button) > span {
+  --button-label-offset: -0.125em;
+
   display: inline-block;
-  translate: var(--primitive-space-none) var(--primary-button-label-offset);
+  translate: var(--primitive-space-none) var(--button-label-offset);
 }

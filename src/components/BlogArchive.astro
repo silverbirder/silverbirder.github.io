@@ -204,7 +204,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
 
   .site-page.blog-archive {
     --archive-bar-size: 2.5rem;
-    --archive-header-layer: 1;
     --archive-actions-layer: 2;
     --archive-anchor-offset: var(--archive-bar-size);
     --archive-sticky-top: calc(var(--component-site-header-offset) + var(--archive-bar-size));
@@ -273,9 +272,24 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     block-size: var(--archive-bar-size);
     padding: var(--primitive-space-none);
     border: none;
+    border-radius: var(--primitive-radius-full);
     background: none;
     color: var(--semantic-color-text-link);
     cursor: pointer;
+  }
+
+  :is(.archive-action, .archive-search-button, .archive-entry-link) {
+    transition: background-color var(--semantic-motion-control-timing);
+  }
+
+  :is(.archive-action, .archive-search-button, .archive-entry-link):is(:active, :focus-visible) {
+    background-color: var(--semantic-color-background-muted);
+  }
+
+  @media (hover: hover) {
+    :is(.archive-action, .archive-search-button, .archive-entry-link):hover {
+      background-color: var(--semantic-color-background-muted);
+    }
   }
 
   .archive-month-button[inert] {
@@ -293,7 +307,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   .archive-entry {
     border-block-end: var(--semantic-border-width-hairline) solid
       var(--semantic-color-border-subtle);
-    padding-block: var(--archive-row-spacing);
     scroll-margin-block-start: var(--archive-anchor-offset);
   }
 
@@ -332,12 +345,14 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   .archive-year-header {
     grid-area: year;
     position: sticky;
-    z-index: var(--archive-header-layer);
+    z-index: var(--archive-actions-layer);
     align-self: start;
-    inset-block-start: var(--archive-sticky-top);
+    inset-block-start: calc(
+      var(--component-site-header-offset) +
+        min(var(--archive-bar-size), var(--archive-year-spacing-inline))
+    );
     min-block-size: var(--archive-year-spacing-block);
     align-content: center;
-    background-color: var(--semantic-color-background-page);
   }
 
   .archive-year-header h2 {
@@ -384,13 +399,8 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     grid-auto-flow: column;
     grid-template-columns: var(--archive-date-width) minmax(var(--primitive-space-none), 1fr);
     gap: var(--archive-row-spacing);
-    padding-inline: var(--archive-row-spacing);
+    padding: var(--archive-row-spacing);
     line-height: var(--semantic-line-height-body);
-    text-decoration: none;
-  }
-
-  .archive-entry-link:is(:hover, :focus-visible) > span {
-    text-decoration: underline var(--semantic-border-width-hairline);
   }
 
   .archive-year time {

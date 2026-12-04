@@ -30,6 +30,17 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
 ---
 
 <Layout title={tag ? `${tag}の記事` : 'ブログ'} currentPage="blog">
+  <Fragment slot="head">
+    <style is:inline>
+      .site-page.blog-archive {
+        --page-top-space: clamp(
+          var(--semantic-space-control-block),
+          5cqw - 1.75rem,
+          var(--semantic-space-control-inline)
+        );
+      }
+    </style>
+  </Fragment>
   <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
     {!tag && (
       <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
@@ -192,17 +203,27 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   .site-page.blog-archive {
-    --page-top-space: var(--semantic-space-control-inline);
-    --archive-anchor-offset: 1.25rem;
-    --archive-year-width: 6rem;
-    --archive-sticky-top: calc(var(--component-site-header-offset) + var(--page-top-space));
+    --archive-bar-size: 2.5rem;
+    --archive-header-layer: 1;
+    --archive-actions-layer: 2;
+    --archive-anchor-offset: var(--archive-bar-size);
+    --archive-sticky-top: calc(var(--component-site-header-offset) + var(--archive-bar-size));
+    --archive-sidebar-width: clamp(0px, 52cqw - 26rem, var(--archive-nav-width));
+    --archive-sidebar-gap: clamp(
+      0px,
+      (var(--archive-sidebar-width) - 5rem) / 2,
+      var(--archive-nav-gap)
+    );
+    --archive-year-width: clamp(6rem, min(24cqw - 5.5rem, 30rem - 30cqw), 9rem);
+    --archive-year-spacing-inline: clamp(0px, 65cqw - 28rem, var(--archive-year-width));
+    --archive-year-spacing-block: clamp(0px, 23rem - 38cqw, var(--archive-bar-size));
 
     display: grid;
     isolation: isolate;
-    grid-template-columns: minmax(var(--primitive-space-none), 1fr) var(--archive-nav-width);
-    column-gap: var(--archive-nav-gap);
-    grid-template-areas: 'intro sidebar' 'pinned sidebar' 'entries sidebar';
-    grid-template-rows: auto auto minmax(var(--primitive-space-none), 1fr);
+    grid-template-columns: minmax(var(--primitive-space-none), 1fr) var(--archive-sidebar-width);
+    column-gap: var(--archive-sidebar-gap);
+    grid-template-areas: 'intro sidebar' 'actions sidebar' 'pinned sidebar' 'entries sidebar';
+    grid-template-rows: auto auto auto minmax(var(--primitive-space-none), 1fr);
     max-inline-size: var(--archive-layout-width);
   }
 
@@ -210,6 +231,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     --archive-sidebar-available-height: calc(
       100dvh - var(--archive-sticky-top) - var(--semantic-space-control-block)
     );
+    --archive-sidebar-opacity: clamp(0, (var(--archive-sidebar-width) - 9rem) / 2rem, 1);
 
     position: sticky;
     inset-block-start: var(--archive-sticky-top);
@@ -219,7 +241,11 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     flex-direction: column;
     justify-content: safe end;
     block-size: var(--archive-sidebar-available-height);
+    min-inline-size: var(--primitive-space-none);
     gap: var(--semantic-space-control-block);
+    padding-block-start: var(--semantic-space-control-block);
+    overflow: clip;
+    opacity: var(--archive-sidebar-opacity);
   }
 
   .archive-sidebar > .month-nav {
@@ -229,7 +255,35 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   .archive-actions {
-    display: none;
+    grid-area: actions;
+    position: sticky;
+    inset-block-start: var(--component-site-header-offset);
+    z-index: var(--archive-actions-layer);
+    align-self: start;
+    display: flex;
+    justify-content: flex-end;
+    background-color: var(--semantic-color-background-page);
+  }
+
+  .archive-action {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--archive-bar-size);
+    block-size: var(--archive-bar-size);
+    padding: var(--primitive-space-none);
+    border: none;
+    background: none;
+    color: var(--semantic-color-text-link);
+    cursor: pointer;
+  }
+
+  .archive-month-button[inert] {
+    visibility: hidden;
+  }
+
+  .posting-streak[data-behind-toolbar] {
+    visibility: hidden;
   }
 
   .archive-entries {
@@ -257,11 +311,11 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     --archive-year-spacing: 2.5rem;
 
     display: grid;
-    grid-template-columns: var(--archive-year-width) [articles] minmax(
+    grid-template-columns: var(--archive-year-spacing-inline) minmax(
         var(--primitive-space-none),
         1fr
       );
-    gap: var(--semantic-space-control-inline);
+    grid-template-areas: 'year articles';
     margin-block-end: var(--archive-year-spacing);
   }
 
@@ -276,10 +330,24 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   .archive-year-header {
+    grid-area: year;
     position: sticky;
+    z-index: var(--archive-header-layer);
     align-self: start;
     inset-block-start: var(--archive-sticky-top);
+    min-block-size: var(--archive-year-spacing-block);
+    align-content: center;
     background-color: var(--semantic-color-background-page);
+  }
+
+  .archive-year-header h2 {
+    inline-size: max-content;
+    padding-inline-end: var(--semantic-space-control-block);
+    background-color: var(--semantic-color-background-page);
+  }
+
+  .archive-year > :is(ul, .archive-year-list) {
+    grid-area: articles;
   }
 
   .archive-year h2 {
@@ -289,14 +357,12 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     text-box: trim-start cap alphabetic;
   }
 
-  @media (width > 48rem) {
-    .archive-year > :is(ul, .archive-year-list) {
-      grid-column: articles;
-    }
-  }
-
   .archive-year-list {
     position: relative;
+  }
+
+  .archive-year:not(.archive-pinned) > :is(ul, .archive-year-list) {
+    margin-block-start: var(--archive-year-spacing-block);
   }
 
   .archive-year ul {
@@ -331,91 +397,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     font-size: var(--semantic-font-size-label);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  @media (48rem < width < 79rem) {
-    .site-page.blog-archive {
-      --archive-year-width: 9rem;
-    }
-  }
-
-  @media (width <= 48rem) {
-    .site-page.blog-archive,
-    .archive-year {
-      grid-template-columns: minmax(var(--primitive-space-none), 1fr);
-      gap: var(--primitive-space-none);
-    }
-
-    .site-page.blog-archive {
-      --page-top-space: var(--semantic-space-control-block);
-      --archive-anchor-offset: 3rem;
-      --archive-header-layer: 1;
-      --archive-actions-layer: 2;
-      --archive-calendar-button-size: 2.5rem;
-      --archive-year-label-room: 5.25rem;
-
-      grid-template-areas: 'intro' 'pinned' 'entries';
-    }
-
-    .archive-sidebar {
-      display: contents;
-    }
-
-    .posting-streak {
-      z-index: var(--archive-actions-layer);
-    }
-
-    .posting-streak[data-behind-toolbar] {
-      visibility: hidden;
-    }
-
-    .archive-year-header,
-    .archive-actions {
-      inset-block-start: var(--component-site-header-offset);
-      z-index: var(--archive-header-layer);
-    }
-
-    .archive-year-header {
-      align-content: center;
-      min-block-size: var(--archive-calendar-button-size);
-      margin-inline: calc(
-        var(--semantic-space-page-gutter) - var(--semantic-space-page-gutter) *
-          var(--primitive-ratio-double)
-      );
-      padding: var(--primitive-space-none) var(--semantic-space-page-gutter);
-    }
-
-    .archive-year h2 {
-      text-box: normal;
-    }
-
-    .archive-actions {
-      grid-area: entries;
-      position: sticky;
-      z-index: var(--archive-actions-layer);
-      align-self: start;
-      justify-self: end;
-      display: flex;
-      max-inline-size: calc(var(--primitive-size-full) - var(--archive-year-label-room));
-      background-color: var(--semantic-color-background-page);
-    }
-
-    .archive-action {
-      flex: none;
-      display: grid;
-      place-items: center;
-      inline-size: var(--archive-calendar-button-size);
-      block-size: var(--archive-calendar-button-size);
-      padding: var(--primitive-space-none);
-      border: none;
-      background: none;
-      color: var(--semantic-color-text-link);
-      cursor: pointer;
-    }
-
-    .archive-month-button[inert] {
-      visibility: hidden;
-    }
   }
 
   .archive-search-skeleton {

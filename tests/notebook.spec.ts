@@ -11,6 +11,40 @@ test.use({
   },
 });
 
+test('トップの窓枠が一本の線で徐々に描かれる', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('https://**/*', (request) => request.abort());
+  await page.goto('/');
+  await page.addStyleTag({
+    content: '.home-window-photo, .home-window-avatar { visibility: hidden; }',
+  });
+  const outline = page.locator('.home-window-outline');
+  const line = outline.locator('path');
+
+  async function paintedPixels(progress: number) {
+    await line.evaluate(async (element, fraction) => {
+      const [animation] = element.getAnimations();
+      animation.pause();
+      await animation.ready;
+      animation.currentTime = Number(animation.effect!.getComputedTiming().duration) * fraction;
+    }, progress);
+    const { data } = PNG.sync.read(await outline.screenshot());
+    let pixels = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (data[index] < 175 && data[index + 1] < 205) pixels++;
+    }
+    return pixels;
+  }
+
+  const start = await paintedPixels(0);
+  const middle = await paintedPixels(0.5);
+  const finish = await paintedPixels(1);
+  expect(finish).toBeGreaterThan(100);
+  expect(start).toBeLessThan(finish * 0.05);
+  expect(middle).toBeGreaterThan(finish * 0.3);
+  expect(middle).toBeLessThan(finish * 0.65);
+});
+
 async function auditText(page: Page) {
   return page.evaluate(async () => {
     const body = document.querySelector<HTMLElement>('.notebook-body')!;

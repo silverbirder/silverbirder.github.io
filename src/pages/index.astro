@@ -26,7 +26,13 @@ const plushTexture =
         --home-nav-link-padding: 0.35em;
         --home-window-width: min(60vw, 22rem);
         --furniture-gap: clamp(0.5rem, 2.25vw, 2rem);
-        --furniture-floor: calc(var(--home-vertical-space) + var(--home-window-width) * 1.25);
+        --furniture-wide-floor: calc(var(--home-vertical-space) + var(--home-window-width) * 1.25);
+        --room-drop: clamp(0, (860px - 100vw) / 160px, 1);
+        --room-slide: clamp(0, (700px - 100vw) / 260px, 1);
+        --furniture-floor: calc(
+          var(--furniture-wide-floor) +
+            (100% - var(--home-vertical-space) - var(--furniture-wide-floor)) * var(--room-drop)
+        );
         --furniture-baseline-offset: 0 -100%;
         --room-edge: clamp(0.375rem, 1.3vw, 1rem);
         --room-spacing: clamp(0.25rem, 1.25vw, 1rem);
@@ -43,22 +49,51 @@ const plushTexture =
           (100vw - var(--home-window-width)) / 2 - var(--furniture-gap) - var(--room-edge) -
             var(--room-spacing)
         );
-        --furniture-unit: min(
-          1.15px,
-          calc(var(--furniture-side-space) / var(--furniture-side-width))
+        --furniture-wide-unit: clamp(
+          0.54px,
+          var(--furniture-side-space) / var(--furniture-side-width),
+          1.15px
         );
+        --furniture-compact-unit: clamp(0.54px, 0.17vw, 0.7px);
+        --furniture-unit: calc(
+          var(--furniture-wide-unit) +
+            (var(--furniture-compact-unit) - var(--furniture-wide-unit)) * var(--room-drop)
+        );
+        --room-compact-height: calc(var(--furniture-unit) * 215);
+        --room-compact-gap: clamp(1rem, 6vw, 2.5rem);
         --desk-width: calc(var(--furniture-unit) * var(--desk-reference-width));
         --display-shelf-width: calc(var(--furniture-unit) * var(--display-shelf-reference-width));
         --sofa-width: calc(var(--furniture-unit) * var(--sofa-reference-width));
-        --desk-left: calc((100% + var(--home-window-width)) / 2 + var(--furniture-gap));
+        --room-wide-desk-left: calc((100% + var(--home-window-width)) / 2 + var(--furniture-gap));
+        --room-wide-sofa-right: calc(var(--room-wide-desk-left) + var(--room-spacing));
+        --room-compact-width: calc(
+          var(--sofa-width) + var(--room-compact-gap) + var(--desk-width) + var(--room-spacing) +
+            var(--display-shelf-width)
+        );
+        --room-compact-left: calc((100% - var(--room-compact-width)) * var(--primitive-ratio-half));
+        --room-compact-desk-left: calc(
+          var(--room-compact-left) + var(--sofa-width) + var(--room-compact-gap)
+        );
+        --room-compact-sofa-right: calc(100% - var(--room-compact-left) - var(--sofa-width));
+        --desk-left: calc(
+          var(--room-wide-desk-left) +
+            (var(--room-compact-desk-left) - var(--room-wide-desk-left)) * var(--room-slide)
+        );
         --display-shelf-left: calc(var(--desk-left) + var(--desk-width) + var(--room-spacing));
-        --sofa-right: calc(var(--desk-left) + var(--room-spacing));
+        --sofa-right: calc(
+          var(--room-wide-sofa-right) +
+            (var(--room-compact-sofa-right) - var(--room-wide-sofa-right)) * var(--room-slide)
+        );
 
         position: relative;
         display: grid;
         justify-items: center;
         gap: var(--home-gap);
         padding: var(--home-vertical-space) var(--semantic-space-page-gutter);
+        padding-block-end: calc(
+          var(--home-vertical-space) + (var(--room-compact-height) + var(--home-gap)) *
+            var(--room-drop)
+        );
         color: var(--semantic-color-text-primary);
         text-align: center;
       }
@@ -204,62 +239,6 @@ const plushTexture =
       .home-display-shelf :is(path, rect, circle),
       .home-living-room path {
         vector-effect: non-scaling-stroke;
-      }
-
-      @media (max-width: 37.5rem) {
-        .home {
-          --furniture-unit: clamp(0.54px, 0.17vw, 0.7px);
-          --mobile-room-height: calc(var(--furniture-unit) * 215);
-          --mobile-room-gap: clamp(1rem, 6vw, 2.5rem);
-        }
-
-        .home-room {
-          display: flex;
-          align-items: end;
-          min-block-size: var(--mobile-room-height);
-          gap: var(--mobile-room-gap);
-        }
-
-        .home-living-room,
-        .home-work-room {
-          position: relative;
-        }
-
-        .home-living-room {
-          inset: auto;
-          translate: none;
-        }
-
-        .home-work-room {
-          display: grid;
-          grid-template-columns: var(--desk-width) var(--display-shelf-width);
-          grid-template-areas: 'desk shelf';
-          align-items: end;
-          column-gap: var(--room-spacing);
-        }
-
-        .home-computer-desk,
-        .home-display-shelf {
-          position: static;
-          translate: none;
-        }
-
-        .home-computer-desk {
-          grid-area: desk;
-        }
-
-        .home-display-shelf {
-          grid-area: shelf;
-        }
-
-        .home-cuckoo-clock {
-          --clock-mobile-right: calc((var(--display-shelf-width) - var(--clock-width)) / 2);
-          --clock-mobile-bottom: calc(var(--display-shelf-height) + var(--clock-shelf-gap));
-
-          inset-block: auto var(--clock-mobile-bottom);
-          inset-inline: auto var(--clock-mobile-right);
-          translate: none;
-        }
       }
 
       .home-intro h1 {

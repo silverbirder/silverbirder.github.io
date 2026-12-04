@@ -1,6 +1,8 @@
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { articleSlug } from '../../../../lib/article-slug';
 import { getBlogArticles } from '../../../../lib/blog-articles';
+import { articlePlantArtwork } from '../../../../lib/seasonal-plant-art';
+import { seasonForDate } from '../../../../lib/seasonal-calendar';
 import { wrapOgTitle } from '../../../../lib/og-title-lines';
 import {
   centerOgText,
@@ -13,7 +15,10 @@ export const getStaticPaths = (async () => {
   const articles = await getBlogArticles();
   return articles.map(({ article }) => ({
     params: { slug: articleSlug(article.id) },
-    props: { title: article.data.title },
+    props: {
+      title: article.data.title,
+      season: seasonForDate(new Date(article.data.publishedAt)) ?? null,
+    },
   }));
 }) satisfies GetStaticPaths;
 
@@ -38,10 +43,13 @@ export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = asy
     ),
   );
 
-  return renderOpenGraphImage(text, {
-    top: avatarTop,
-    diameter: avatarDiameter,
-    padding: 15,
-    border: 4,
-  });
+  const titleBottom = Math.max(...text.map((line) => line.top + line.height));
+  const decoration = props.season
+    ? await articlePlantArtwork(props.season, titleBottom)
+    : undefined;
+  return renderOpenGraphImage(
+    text,
+    { top: avatarTop, diameter: avatarDiameter, padding: 15, border: 4 },
+    decoration,
+  );
 };

@@ -14,7 +14,7 @@ const thumbnail = card.image && import.meta.env.BASE_URL + 'link-card/' + card.i
       <span></span>
     </span>
     <span class="link-card-copy">
-      <strong class="link-card-title">{card.title}</strong>
+      <strong class="link-card-title link-underline">{card.title}</strong>
       {card.description && <span class="link-card-description">{card.description}</span>}
       <span class="link-card-domain" data-link-label>
         {card.domain}
@@ -81,7 +81,6 @@ const thumbnail = card.image && import.meta.env.BASE_URL + 'link-card/' + card.i
     box-shadow: var(--notebook-paper-shadow);
     line-height: var(--card-line-height);
     color: var(--semantic-color-text-primary);
-    text-decoration: none;
   }
 
   .link-card:focus-visible {
@@ -119,10 +118,6 @@ const thumbnail = card.image && import.meta.env.BASE_URL + 'link-card/' + card.i
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--card-line-limit);
-  }
-
-  .link-card:hover .link-card-title {
-    text-decoration: underline var(--semantic-border-width-hairline);
   }
 
   .link-card-description,

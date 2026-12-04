@@ -159,6 +159,22 @@ const content = addExternalLinkIcons(await Astro.slots.render('default'), Astro.
         font-family: var(--semantic-font-family-body);
         font-synthesis: none;
       }
+
+      a:has(.link-underline) {
+        text-decoration: none;
+      }
+
+      .link-underline {
+        --underline-color: transparent;
+
+        text-decoration: underline var(--semantic-border-width-hairline) var(--underline-color);
+        text-underline-offset: var(--semantic-text-link-underline-offset);
+        transition: text-decoration-color var(--semantic-motion-control-timing);
+      }
+
+      a:is(:hover, :focus-visible) .link-underline {
+        --underline-color: currentColor;
+      }
     </style>
   </head>
   <body>

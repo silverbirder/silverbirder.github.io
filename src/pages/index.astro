@@ -2,9 +2,13 @@
 import HomeWindow from '../layouts/HomeWindow.astro';
 import Layout from '../layouts/Layout.astro';
 import SiteWordmark from '../components/SiteWordmark.astro';
+import { homePlantLayout, plantSeasons } from '../lib/seasonal-plant-art';
 
 const base = import.meta.env.BASE_URL;
 const title = 'ジブンノート';
+const layouts = Object.fromEntries(
+  await Promise.all(plantSeasons.map(async (season) => [season, await homePlantLayout(season)])),
+);
 const plushOutline =
   'M37.6 119 Q34.8 119.4 33.9 117.8 Q31.4 117.7 31.5 115.5 Q29.5 114.5 30.5 112.6 Q29.5 110.7 31 109.4 Q30.8 107.6 33 106.9 Q34.1 104.9 36.2 105 Q37.4 103.4 39.6 103.5 Q41 101.8 43.1 102 Q45.1 100.9 46 98.7 Q47 96.3 48.8 97 Q50 94.4 51.7 95.7 Q53.4 96.3 53.1 98.2 Q53.5 100.5 55.9 101.8 Q57.8 101.9 58.8 103.6 Q61.2 103.8 62.1 105.6 Q64.2 105.9 64.7 108 Q66.8 108.8 66.1 110.9 Q67.2 112.5 65.9 114.3 Q66.1 116.1 64.2 117 Q63.6 119 59.4 119';
 const plushTexture =
@@ -197,6 +201,29 @@ const plushTexture =
         inline-size: var(--sofa-width);
       }
 
+      .home-seasonal-plant {
+        --plant-display: none;
+        --plant-height: 0;
+        --plant-ratio: 1;
+        --plant-right: calc(var(--sofa-right) + var(--sofa-width) + var(--room-spacing));
+        --plant-space: calc(100% - var(--plant-right) - var(--room-edge));
+        --plant-width: calc(var(--furniture-unit) * var(--plant-height) * var(--plant-ratio));
+
+        display: var(--plant-display);
+        position: absolute;
+        inset-block-start: var(--furniture-floor);
+        inset-inline-end: var(--plant-right);
+        inline-size: min(var(--plant-width), max(var(--primitive-space-none), var(--plant-space)));
+        block-size: auto;
+        aspect-ratio: var(--plant-ratio);
+        translate: var(--furniture-baseline-offset);
+        overflow: visible;
+        fill: none;
+        stroke: var(--semantic-color-text-link);
+        stroke-width: var(--home-illustration-stroke-width);
+        pointer-events: none;
+      }
+
       .home-sofa-drawing {
         --sofa-drawing-width: 100%;
 
@@ -279,6 +306,14 @@ const plushTexture =
       </nav>
     </div>
     <div class="home-room" aria-hidden="true">
+      <svg
+        class="home-seasonal-plant"
+        data-plant-base={`${base}seasonal-plant/`}
+        data-plant-layouts={JSON.stringify(layouts)}
+        aria-hidden="true"
+      >
+        <use></use>
+      </svg>
       <div class="home-living-room" aria-hidden="true">
         <svg class="home-favorite-jacket" viewBox="0 0 116 136" aria-hidden="true">
           <path d="M52 10 Q52 7 55 7 H61 Q64 7 64 10 Q64 13 61 13 H55 Q52 13 52 10 Z M57 10 H60" />
@@ -479,4 +514,5 @@ const plushTexture =
     </div>
   </section>
   <script src="../scripts/home-clock.ts"></script>
+  <script src="../scripts/home-seasonal-plant.ts"></script>
 </Layout>

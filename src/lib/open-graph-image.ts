@@ -139,7 +139,7 @@ export async function centerOgText(text: string, size: number, centerY: number):
   };
 }
 
-export async function renderOpenGraphImage(text: Overlay[], avatar: Avatar) {
+export async function renderOpenGraphImage(text: Overlay[], avatar: Avatar, decoration = '') {
   const { width, height } = ogImageSize;
   const centerX = width / 2;
   const radius = avatar.diameter / 2;
@@ -186,6 +186,7 @@ export async function renderOpenGraphImage(text: Overlay[], avatar: Avatar) {
         C115 78 151 63 161 80 C173 105 131 116 104 103 C124 116 116 138 135 164"
         stroke="${blue}" stroke-width="5"/>
     </svg>
+    ${decoration}
     <circle cx="${centerX}" cy="${avatar.top + radius}" r="${radius}"
       fill="${paper}" stroke="${blue}" stroke-width="${avatar.border}"/>
   </svg>`;

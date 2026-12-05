@@ -746,7 +746,7 @@ time .notebook-meta-parts {
     height: calc-size(auto, round(nearest, size, var(--component-notebook-rule-spacing)));
   }
 
-  .notebook-body p:where(:has(img)) {
+  .notebook-body p:where(:has(img:not(.external-link-favicon))) {
     height: calc-size(auto, round(up, size, var(--component-notebook-rule-spacing)));
   }
 }
@@ -842,7 +842,7 @@ time .notebook-meta-parts {
   text-underline-offset: var(--semantic-text-link-underline-offset);
 }
 
-.notebook-body :is(img, video, iframe) {
+.notebook-body :is(img, video, iframe):where(:not(.external-link-favicon)) {
   display: block;
   max-width: var(--primitive-size-full);
   min-height: var(--primitive-space-none);
@@ -929,7 +929,7 @@ time .notebook-meta-parts {
   overflow-wrap: anywhere;
 }
 
-.notebook-body :is(img, video) {
+.notebook-body :is(img, video):where(:not(.external-link-favicon)) {
   height: auto;
 }
 

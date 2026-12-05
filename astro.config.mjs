@@ -7,7 +7,10 @@ const notebookTestFixture = {
   name: 'notebook-test-fixture',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      injectRoute({ pattern: '/samples/notebook', entrypoint: './tests/fixtures/NotebookFixture.astro' });
+      injectRoute({
+        pattern: '/samples/notebook',
+        entrypoint: './tests/fixtures/NotebookFixture.astro',
+      });
     },
   },
 };

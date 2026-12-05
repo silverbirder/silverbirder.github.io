@@ -1,5 +1,10 @@
 import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 import type { BlogLinkCard } from './blog-link-card-source';
+import { jibunNoteCardPath } from './jibun-note-card-image.ts';
+import { siteUrl } from './site.ts';
+
+export type SiteCards = ReadonlyMap<string, Omit<BlogLinkCard, 'url' | 'domain'>>;
+const site = new URL(siteUrl());
 
 type PlayerEmbed = { provider: 'youtube' | 'codepen'; url: string; src: string };
 type SocialEmbed = { provider: 'x' | 'instagram'; url: string };
@@ -114,21 +119,32 @@ function linkedEmbed(link: DefaultTreeAdapterTypes.Element) {
 
 function paragraphBlock(
   paragraph: DefaultTreeAdapterTypes.Element,
-  links: Map<string, BlogLinkCard>,
+  cardFor: (url: string) => BlogLinkCard | undefined,
 ) {
   const child = soleChild(paragraph.childNodes);
   if (!child) return;
   if ('value' in child) {
     const url = child.value.trim();
-    return articleEmbed(url) ?? links.get(url);
+    return articleEmbed(url) ?? cardFor(url);
   }
   if (!isElement(child, 'a')) return;
   const cardUrl = unlabelledUrl(child);
-  return linkedEmbed(child) ?? (cardUrl ? links.get(cardUrl) : undefined);
+  return linkedEmbed(child) ?? (cardUrl ? cardFor(cardUrl) : undefined);
 }
 
-export function insertArticleBlocks(html: string, cards: BlogLinkCard[] = []) {
+export function insertArticleBlocks(
+  html: string,
+  cards: BlogLinkCard[] = [],
+  siteCards?: SiteCards,
+) {
   const links = new Map(cards.map((card) => [card.url, card]));
+  function cardFor(url: string) {
+    const cached = links.get(url);
+    if (cached) return cached;
+    const path = jibunNoteCardPath(url, site.origin);
+    const local = path && siteCards?.get(path);
+    if (local) return { url, domain: site.hostname, ...local };
+  }
   const fragment = parseFragment(html, { sourceCodeLocationInfo: true });
   const blocks: (string | BlogLinkCard | ArticleEmbed)[] = [];
   let offset = 0;
@@ -142,7 +158,7 @@ export function insertArticleBlocks(html: string, cards: BlogLinkCard[] = []) {
       );
       offset = endOffset;
     } else if (isElement(node, 'p') && node.attrs.length === 0) {
-      const block = paragraphBlock(node, links);
+      const block = paragraphBlock(node, cardFor);
       if (!block) continue;
       blocks.push(html.slice(offset, startOffset), block);
       offset = endOffset;

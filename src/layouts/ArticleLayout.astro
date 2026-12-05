@@ -13,7 +13,7 @@ import { authorName, siteName, siteUrl } from '../lib/site';
 import ArticleEmbed from './ArticleEmbed.astro';
 import Layout from './Layout.astro';
 import LinkCard from './LinkCard.astro';
-import { insertArticleBlocks } from '../lib/insert-link-cards';
+import { insertArticleBlocks, type SiteCards } from '../lib/insert-link-cards';
 import type { ArticleNavigation } from '../lib/article-navigation';
 import type { BlogLinkCard } from '../lib/blog-link-card-source';
 import '../styles/tokens.css';
@@ -25,6 +25,7 @@ type Props = {
   noindex?: boolean;
   sharedFont?: boolean;
   linkCards?: BlogLinkCard[];
+  siteCards?: SiteCards;
   articleNavigation?: ArticleNavigation;
   frontmatter: {
     title: string;
@@ -36,9 +37,9 @@ type Props = {
     keywords?: string[] | null;
   };
 };
-const { canonicalPath, frontmatter, noindex, sharedFont, linkCards, articleNavigation } =
+const { canonicalPath, frontmatter, noindex, sharedFont, linkCards, siteCards, articleNavigation } =
   Astro.props;
-const blocks = insertArticleBlocks(await Astro.slots.render('default'), linkCards);
+const blocks = insertArticleBlocks(await Astro.slots.render('default'), linkCards, siteCards);
 const ruleImage = `${import.meta.env.BASE_URL}notebook-rule.svg`;
 const tickImage = `${import.meta.env.BASE_URL}notebook-ticks.svg`;
 const [year, month, day] = frontmatter.publishedAt.slice(0, 10).split('-');

@@ -57,7 +57,11 @@ const blockIndexing = noindex || base !== '/' || canonical === undefined;
 const fontName = currentPage === 'home' ? 'home' : 'site';
 const deferFont = sharedFont || (currentPage === 'blog' && !article);
 const fontStylesheet = `${base}fonts/${fontName}.css`;
-const content = addExternalLinkIcons(await Astro.slots.render('default'), Astro.url);
+const content = addExternalLinkIcons(
+  await Astro.slots.render('default'),
+  Astro.url,
+  article ? base + 'silverbirder-avatar.png' : undefined,
+);
 ---
 
 <!doctype html>

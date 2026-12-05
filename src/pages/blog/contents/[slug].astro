@@ -4,6 +4,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getArticleRelated } from '../../../lib/article-navigation';
 import { articleSlug } from '../../../lib/article-slug';
 import { articlePath, siteUrl } from '../../../lib/site';
+import { articleOpenGraphPath } from '../../../lib/site-open-graph';
 import { jibunNoteCardImage } from '../../../lib/jibun-note-card-image';
 import { getBlogArticles } from '../../../lib/blog-articles';
 import { loadLinkCards } from '../../../lib/blog-link-card-source';
@@ -17,7 +18,20 @@ export const getStaticPaths = (async () => {
       a.article.id.localeCompare(b.article.id),
   );
   const navigation = getArticleRelated(articles);
-  const articlePaths = new Set(articles.map(({ article }) => articlePath(article.id)));
+  const siteCards = new Map(
+    articles.map(({ article }) => {
+      const path = articlePath(article.id);
+      return [
+        path,
+        {
+          title: article.data.title,
+          description: article.data.summary?.trim(),
+          siteImagePath: articleOpenGraphPath(path),
+        },
+      ];
+    }),
+  );
+  const articlePaths = new Set(siteCards.keys());
   const linkCards = loadLinkCards().articles;
   const siteOrigin = new URL(siteUrl()).origin;
   const existing = import.meta.glob('./*.md');
@@ -37,6 +51,7 @@ export const getStaticPaths = (async () => {
         sharedFont,
         redirect: false,
         articleNavigation: navigation.get(article.id),
+        siteCards,
         linkCards: linkCards.get(article.id)?.map((card) => ({
           ...card,
           siteImagePath: jibunNoteCardImage(card.url, articlePaths, siteOrigin),
@@ -57,7 +72,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { article, number, noindex, sharedFont, redirect, articleNavigation, linkCards } =
+const { article, number, noindex, sharedFont, redirect, articleNavigation, linkCards, siteCards } =
   Astro.props;
 if (redirect) {
   return Astro.redirect(
@@ -74,6 +89,7 @@ const { Content } = await render(article);
   {noindex}
   sharedFont={sharedFont}
   {linkCards}
+  {siteCards}
   {articleNavigation}
 >
   <Content />

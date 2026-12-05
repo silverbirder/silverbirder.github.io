@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { After, Given, Then, When } from '@cucumber/cucumber';
 import { jibunNoteCardImage } from '../src/lib/jibun-note-card-image.ts';
 import { loadLinkCards } from '../src/lib/blog-link-card-source.ts';
+import { addExternalLinkIcons } from '../src/lib/external-link-icons.ts';
 import { insertArticleBlocks } from '../src/lib/insert-link-cards.ts';
 
 const url = String.raw`https://example.com/photo#day=1\&view=2`;
@@ -137,4 +138,26 @@ Then('公開済みの記事と主要ページにだけ現在のOGPを使う', fu
     undefined,
     undefined,
   ]);
+});
+
+Then('同じブログのURLにfaviconとカードを表示できる', function () {
+  const base = 'https://silverbirder.github.io';
+  const target = base + '/blog/contents/20261204/';
+  const inline = '<p>ブログリンクは <a href="' + base + '">' + base + '</a> です。</p>';
+  const standalone = '<p><a href="' + target + '">' + target + '</a></p>';
+  const article = {
+    title: 'はてなブックマーク卒業',
+    siteImagePath: 'blog/contents/20261204/opengraph-image.png',
+  };
+  const siteCards = new Map([['blog/contents/20261204/', article]]);
+  const blocks = insertArticleBlocks(inline + standalone, [], siteCards);
+  assert.equal(blocks[0], inline);
+  assert.deepEqual(blocks[1], { ...article, url: target, domain: 'silverbirder.github.io' });
+  const decorated = addExternalLinkIcons(
+    '<div class="notebook-body">' + inline + '</div>' + inline,
+    new URL(target),
+    '/silverbirder-avatar.png',
+  );
+  assert.equal(decorated.match(/src="\/silverbirder-avatar\.png"/gu)?.length, 1);
+  assert.ok(!decorated.includes('external-link-mark'));
 });

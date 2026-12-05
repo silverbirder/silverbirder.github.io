@@ -1,0 +1,8 @@
+---
+import ArticleLayout from '../../src/layouts/ArticleLayout.astro';
+import { Content, frontmatter } from './notebook.md';
+---
+
+<ArticleLayout {frontmatter} noindex>
+  <Content />
+</ArticleLayout>

@@ -79,7 +79,7 @@ type Edit = { from: number; to: number; content: string };
 function attributeEdit(link: Html.Element, name: string, value: string): Edit[] {
   const start = link.sourceCodeLocation?.startTag;
   if (!start || attribute(link, name) === value) return [];
-  const existing = start.attrs?.[name];
+  const existing = link.sourceCodeLocation?.attrs?.[name];
   const content = name + '="' + value.replaceAll('&', '&amp;').replaceAll('"', '&quot;') + '"';
   if (existing) return [{ from: existing.startOffset, to: existing.endOffset, content }];
   const offset = start.endOffset - 1;

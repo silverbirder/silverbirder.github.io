@@ -1,4 +1,7 @@
 import { siteDescription, siteName } from '../lib/site';
+import { primitive } from '../styles/design-tokens.json';
+
+const pageBackground = `hsl(${primitive['palette-neutral-0-hue'].value}, ${primitive['palette-neutral-0-saturation'].value}, ${primitive['palette-neutral-0-lightness'].value})`;
 
 export function GET() {
   const base = import.meta.env.BASE_URL;
@@ -13,8 +16,8 @@ export function GET() {
       display: 'standalone',
       start_url: base,
       scope: base,
-      background_color: '#f4f4f5',
-      theme_color: '#116932',
+      background_color: pageBackground,
+      theme_color: pageBackground,
       icons: iconSizes.map((size) => ({
         src: `${base}icon/${size}`,
         sizes: `${size}x${size}`,

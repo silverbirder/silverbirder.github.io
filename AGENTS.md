@@ -1,111 +1,30 @@
 # AGENTS.md
 
-## プロジェクト概要
+## 基本方針
 
-- Turborepo + pnpm の monorepo。Next.js アプリが `apps/`、共有パッケージが `packages/` にあります。
-- 主要アプリ: `apps/user` (公開サイト, static export) と `apps/admin` (管理画面, auth + tRPC)。
-- UI コンポーネントは `packages/ui`、Storybook は `packages/storybook`。
+簡単簡潔端的明快に、完全完璧シンプルに、余計なく冗長なく
 
-## 主要ディレクトリ
+- 日本語で結論を先に書き、必要な内容に絞る。
+- このブログサイトの作業で出力する日本語はチャットの返答・進捗報告・資料・PR説明も含め、出力前に[yomiyasu](https://github.com/nanaism/yomiyasu/blob/db78b9bc5e868549b517a037df7a4d1c93edac23/skills/yomiyasu/SKILL.md)で推敲する。
+- スキルが未導入なら、プロジェクト内の `.agents/skills/yomiyasu/` に導入する。スキル本体と検査記録はPRに含めない。
+- 変更・生成するファイルは依頼されたプロジェクト内に置く。
+- mainへ直接pushしない。変更は作業ブランチからmain向けのPRにし、ユーザーの確認・マージを待つ。PRの作成・更新を依頼された場合、作業ブランチへのpushは許可されているものとする。
+- 要件は非公開CMSリポジトリの `docs/requirements.md` を基準とし、確定事項と候補・未決定事項を区別する。
+- 既存機能は原則維持する。ホームのタイムラインとZenn・はてなへの外部投稿連携は削除対象とする。
+- new-2とcmsの両リポジトリを含むCodex Cloud環境で開発・検証する。
+- 現行実装とOSSを利用し、自作の範囲と継続費用を抑える。
+- 成果物の確認には操作動画・画面図・構成図・UML・Cucumberを使う。
+- PRに画像や動画を添付するときは `gh pr edit <PR番号> --attach <ファイル>` を使う。本文も更新する場合は `--body-file` を併用する。
+- PRの「動作確認」には画面・動画・UML・図などの視覚資料だけを載せる。コマンドの結果、技術的な検査結果、確認事項などの文章は一切記載しない。
+- 確認用の画像を `docs/images/` に保存・コミットしない。既存の画像も削除する。
+- 表示の調整はCSSで行う。JavaScriptで要素の高さや文字の選択範囲を操作しない。
+- 色はHSLの各成分と不透明度を個別のCSS変数で管理する。文字サイズ・太さ・寸法・余白・倍率・重なり順などの数値もCSS変数にまとめ、各スタイルに直接書かない。`0`、`100%`、`-1`も対象とする。
+- デザイントークンは共通の基本値、用途を表すセマンティックトークン、部品固有の調整値を分ける。汎用の値に部品名を付けず、意味のない数値の別名を増やさない。
+- 利用者向けの説明・確認資料は動画や画像、UMLなどの図、読みやすい日本語の説明だけで内容・操作・結果を判断できる形にする。コードや実装詳細を読むことを求めない。
+- 操作動画には字幕や装飾を付けず、slowMoなどで入力・クリック・スクロールを自然な速さにする。確認に必要な間も取る。
+- 提出前に動画を通常速度で再生し、人が操作と結果を追えることを確認する。
 
-- `apps/user`: Next.js (port 3000), next-intl, static export (`output: "export"`)
-- `apps/admin`: Next.js (port 3001), next-intl, tRPC, better-auth
-- `packages/message`: next-intl 用のメッセージ管理（原則、表示テキストはここに集約）
-- `packages/ui`: 共有 UI コンポーネント (Storybook 連携あり)
-- `packages/storybook`: Storybook 設定/テスト
-- `packages/*-config`: ESLint / TypeScript / Vitest の共有設定
-- `turbo/`: turbo gen のテンプレート
+## PRの規模
 
-## セットアップ
-
-- 依存関係: `pnpm install`
-- Node: `>=24.x` (ルート `package.json` の engines を優先)
-
-## よく使うコマンド
-
-- 開発: `pnpm dev` (全体)
-- ビルド: `pnpm build`
-- 型チェック: `pnpm check-types`
-- Lint: `pnpm lint`
-- Lint 修正: `pnpm lint:fix`
-- フォーマット: `pnpm format`
-- テスト: `pnpm test`
-- テスト更新: `pnpm test:fix`
-
-## パッケージ単位の実行
-
-- turbo 経由: `pnpm turbo run <task> --filter <package>`
-- 例: `pnpm turbo run test --filter admin`
-
-## Storybook
-
-- 開発: `pnpm --filter @repo/storybook dev`
-- テスト: `pnpm --filter @repo/storybook test`
-
-## 環境変数
-
-- `apps/admin/.env.example` を `.env` にコピーして設定。
-- `apps/admin/src/env.js` のスキーマに合わせる。
-- `SKIP_ENV_VALIDATION=1` で Next.js の env 検証をスキップ可能。
-- `apps/user` は `NEXT_PUBLIC_GITHUB_PAGES_BASE_PATH` で `basePath/assetPrefix` を設定。
-- 追加/変更する env は `turbo.json` の `globalEnv` も更新する。
-
-## テスト方針
-
-- 変更したパッケージの `test` と `lint` は優先して実行。
-- UI コンポーネント変更時は Storybook テストも検討。
-- テストガイドラインは「Unit Test Writing Guidelines」を必ず遵守: `https://silverbirder.github.io/blog/contents/unit-test-writing-guidelines/`
-- プロダクトコードを追加/変更したら対応する `*.spec.ts(x)` を必ず作成。
-- ガイドライン要約:
-  - AAA（Arrange→Act→Assert）を徹底。1ケース1サイクルで複数 Act/Assert を混在させない。
-  - テストは仕様ドキュメントとして読みやすく。自然文のテスト名/変数名、肯定形を優先。
-  - 期待値の算出に本番と同じロジックを使わない。モック値は本番に近い値を使う。
-  - describe のネストは浅く（目安2階層）。条件はテスト名に織り込む。
-  - 正常→準異常→異常の順で並べる。状態遷移は状態ごとに分割して検証。
-  - 境界値/同値分割を網羅し、必要なら parameterized test を使う。
-  - アサートは細かく明示（戻り値/DOM/モック呼び出し回数・引数まで）。
-  - it.fails / it.todo / it.skip で意図を残す。完了後は除去。警告やフレークは放置しない。
-
-## コードスタイル
-
-- ESLint / Prettier を使用。自動整形は `pnpm format`。
-- TypeScript は strict (共有 tsconfig を利用)。
-
-## 文言（メッセージ）管理
-
-- 画面に表示するテキスト（ボタン/見出し/説明/エラーメッセージ等）は、原則 `packages/message`（next-intl）で一元管理する。
-- アプリや UI コンポーネント内に表示文字列を直書きしない（例外: テスト内の説明文字、ログ用途などユーザー向けでないもの）。
-- 新しい文言を追加する場合は、まず `packages/message` にキーを追加し、各アプリからは next-intl 経由で参照する。
-
-## 追加メモ
-
-- ルートの `pnpm generate:feature` で新規 feature パッケージ生成。
-- 汎用的なものは `packages/util` に入れる。
-
-## コンポーネント規約
-
-- props 型は `type Props = { };` で定義し、関数コンポーネントで受け取る。
-- 例:
-  type Props = { };
-
-  export const Button = ({}: Props) => {
-  }
-
-- コンポーネント作成時は Storybook も必ず作成する。
-- Story は UI stack ごとに分け、以下の状態を用意する:
-  - Ideal（理想ステート）
-  - Empty（エンプティステート）
-  - Error（エラーステート）
-  - Partial（パーシャルステート）
-  - Loading（ローディングステート）
-
-## MCP活用
-
-本リポジトリでは、開発効率向上のため MCP（Model Context Protocol）を積極的に活用します。
-
-### 利用時の注意
-
-- Playwright / Storybook MCP を使う場合は、事前にサーバーを起動する
-  - アプリ: `pnpm dev`
-  - Storybook（必要な場合）: `pnpm --filter @repo/storybook dev`
-- MCP で生成したコードも、本リポジトリのテスト方針・コーディング規約に従うこと
+- 1 PRで変更するファイルは追加・削除・リネームを含めて10ファイル以下とする。超える場合はPRを分割する。
+- PRの作成・更新前に変更ファイル数を確認し、例外なく上限を守る。

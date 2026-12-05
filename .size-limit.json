@@ -1,0 +1,76 @@
+[
+  {
+    "name": "CSS outside the About page bundle",
+    "path": ["dist/_astro/*.css", "!dist/_astro/me.*.css"],
+    "limit": "17.85 kB",
+    "gzip": true
+  },
+  { "name": "About page CSS", "path": "dist/_astro/me.*.css", "limit": "3.6 kB", "gzip": true },
+  { "name": "Home HTML", "path": "dist/index.html", "limit": "40 kB", "gzip": true },
+  { "name": "Blog HTML", "path": "dist/blog/index.html", "limit": "40 kB", "gzip": true },
+  {
+    "name": "Article HTML",
+    "path": "dist/blog/contents/20261101/index.html",
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "Client JavaScript",
+    "path": [
+      "dist/**/*.js",
+      "!dist/pagefind/*.js",
+      "!dist/site-analytics.js",
+      "!dist/service-worker.js",
+      "!dist/site-pwa.js",
+      "!dist/me-tool-belt.js",
+      "!dist/_astro/BlogArchive.astro_astro_type_script_index_*_lang.*.js",
+      "!dist/_astro/ArticleLike.astro_astro_type_script_index_*_lang.*.js",
+      "!dist/_astro/ArticleShare.astro_astro_type_script_index_*_lang.*.js",
+      "!dist/_astro/article-action-feedback.*.js",
+      "!dist/_astro/article-glass-motion.*.js"
+    ],
+    "limit": "0 B",
+    "brotli": false
+  },
+  {
+    "name": "Blog archive controls",
+    "path": "dist/_astro/BlogArchive.astro_astro_type_script_index_*_lang.*.js",
+    "limit": "12 kB",
+    "brotli": false
+  },
+  {
+    "name": "Article actions",
+    "path": [
+      "dist/_astro/ArticleLike.astro_astro_type_script_index_*_lang.*.js",
+      "dist/_astro/ArticleShare.astro_astro_type_script_index_*_lang.*.js",
+      "dist/_astro/article-action-feedback.*.js",
+      "dist/_astro/article-glass-motion.*.js"
+    ],
+    "limit": "5.25 kB",
+    "brotli": false
+  },
+  {
+    "name": "Pagefind search runtime",
+    "path": ["dist/pagefind/pagefind.js", "dist/pagefind/pagefind-worker.js"],
+    "limit": "100 kB",
+    "brotli": false
+  },
+  {
+    "name": "Production analytics loader",
+    "path": "dist/site-analytics.js",
+    "limit": "1 kB",
+    "brotli": false
+  },
+  {
+    "name": "PWA scripts",
+    "path": ["dist/service-worker.js", "dist/site-pwa.js"],
+    "limit": "4.5 kB",
+    "brotli": false
+  },
+  {
+    "name": "About page ribbon controls",
+    "path": "dist/me-tool-belt.js",
+    "limit": "4.8 kB",
+    "brotli": false
+  }
+]

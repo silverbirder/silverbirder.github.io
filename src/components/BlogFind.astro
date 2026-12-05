@@ -1,0 +1,193 @@
+---
+import '../styles/primary-button.css';
+import { getTaggedBlogArchive } from '../lib/blog-articles';
+import BlogActiveFilter from './BlogActiveFilter.astro';
+import BlogTagList from './BlogTagList.astro';
+
+interface Props {
+  tag?: string;
+}
+const { tag } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const taggedArchive = await getTaggedBlogArchive();
+const tags = [...taggedArchive]
+  .toSorted(
+    ([left, leftEntries], [right, rightEntries]) =>
+      rightEntries.length - leftEntries.length || left.localeCompare(right, 'ja'),
+  )
+  .map(([name]) => name);
+const tagMonths = new Map(
+  [...taggedArchive].map(([name, entries]) => [
+    name,
+    [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))].join(' '),
+  ]),
+);
+const panels = [
+  { name: 'search', title: '記事を検索' },
+  { name: 'tags', title: 'タグ一覧' },
+];
+---
+
+{[false, true].map((modal) => {
+  const Group = modal ? 'div' : 'section';
+  return (
+    <Group
+      class={modal ? 'archive-find-dialogs' : 'archive-find-panel'}
+      aria-label={modal ? undefined : '記事を絞り込む'}
+    >
+      {!modal && <BlogActiveFilter {tag} />}
+      {panels.map(({ name, title }) => {
+        const Panel = modal ? 'dialog' : 'div';
+        const id = `archive-${name}-${modal ? 'dialog' : 'panel'}`;
+        const headingId = `${id}-title`;
+        return (
+          <Panel
+            id={id}
+            class={modal ? 'archive-find-dialog' : undefined}
+            closedby={modal ? 'any' : undefined}
+            aria-labelledby={modal ? headingId : undefined}
+          >
+            {modal && (
+              <header>
+                <h2 id={headingId}>{title}</h2>
+                <form method="dialog">
+                  <button type="submit" aria-label="閉じる" class="archive-find-close">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="0.6"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                </form>
+              </header>
+            )}
+            {name === 'search' && (
+              <form
+                action={`${base}blog/`}
+                method="get"
+                class="archive-search-form"
+                role="search"
+                data-blog-search
+              >
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="例）デザイン、旅行"
+                  aria-label="タイトル・本文を検索"
+                />
+                <button class={modal ? 'primary-button' : 'archive-search-button'} type="submit">
+                  <span>検索</span>
+                </button>
+              </form>
+            )}
+            {name === 'tags' && tags.length > 0 && (
+              <BlogTagList {tags} activeTag={tag} tagMonths={modal ? undefined : tagMonths} />
+            )}
+            {name === 'tags' && tags.length === 0 && <p>タグ付きの記事はまだありません。</p>}
+          </Panel>
+        );
+      })}
+    </Group>
+  );
+})}
+
+<style is:global>
+  .archive-find-panel {
+    display: flex;
+    flex-direction: column;
+    min-block-size: var(--primitive-space-none);
+    gap: var(--semantic-space-control-block);
+  }
+
+  .archive-find-dialogs {
+    display: contents;
+  }
+
+  .archive-find-panel > :is(.archive-current-filter, #archive-search-panel) {
+    flex: none;
+  }
+
+  .archive-find-panel > #archive-tags-panel {
+    min-block-size: var(--primitive-space-none);
+    overflow-y: auto;
+  }
+
+  .archive-search-form {
+    display: flex;
+    gap: var(--primitive-space-1);
+  }
+
+  .archive-search-form input {
+    flex: auto;
+    min-inline-size: var(--primitive-space-none);
+  }
+
+  #archive-search-panel input::placeholder {
+    font-size: var(--primitive-font-size-xs);
+  }
+
+  .archive-search-form :is(input, .archive-search-button) {
+    padding: var(--primitive-space-1) var(--primitive-space-2);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--primitive-space-1);
+    background: var(--semantic-color-background-page);
+    font-size: var(--semantic-font-size-label);
+  }
+
+  .archive-search-button {
+    flex: none;
+    color: var(--semantic-color-text-link);
+    cursor: pointer;
+  }
+
+  .archive-find-dialog header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--semantic-space-control-block);
+  }
+
+  .archive-find-dialog h2 {
+    margin: var(--primitive-space-none);
+    font-size: var(--semantic-font-size-heading);
+  }
+
+  .archive-find-close {
+    display: grid;
+    place-items: center;
+    padding: var(--semantic-space-control-block);
+    border: none;
+    background: none;
+    color: var(--semantic-color-text-link);
+    cursor: pointer;
+  }
+
+  .archive-find-dialog .archive-search-form {
+    display: grid;
+    gap: var(--semantic-space-control-block);
+  }
+
+  .archive-find-dialog .primary-button {
+    justify-self: end;
+  }
+
+  .archive-find-dialog .archive-search-form input {
+    padding-block: var(--primitive-space-2);
+    font-size: var(--semantic-font-size-body);
+  }
+
+  .archive-find-dialog .archive-find-tags {
+    --tag-list-height: 52svh;
+
+    max-block-size: var(--tag-list-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+</style>

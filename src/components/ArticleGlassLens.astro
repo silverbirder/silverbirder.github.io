@@ -1,0 +1,32 @@
+---
+import lensImage from '../assets/article-like-lens.png?inline';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<svg aria-hidden="true" class="glass-filter-defs" width="0" height="0">
+  <defs>
+    <filter
+      id={id}
+      x="0"
+      y="0"
+      width="100%"
+      height="100%"
+      primitiveUnits="userSpaceOnUse"
+      color-interpolation-filters="sRGB"
+    >
+      <feImage href={lensImage} x="0" y="0" width="64" height="64" result="lens" />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="lens"
+        scale="16"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+</svg>

@@ -1,0 +1,58 @@
+---
+import ArticleActionMessage from './ArticleActionMessage.astro';
+import ArticleGlassLens from './ArticleGlassLens.astro';
+import { siteUrl } from '../lib/site';
+
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const configuredApi = import.meta.env.PUBLIC_LIKES_API_URL;
+const endpoint = new URL(
+  '/api/likes',
+  configuredApi || 'https://silverbirder-githubio-api.vercel.app',
+).href;
+const previewCount = import.meta.env.DEV && !configuredApi ? 2 : undefined;
+const likeOrigin =
+  configuredApi || previewCount !== undefined ? undefined : new URL(siteUrl()).origin;
+---
+
+<div
+  data-article-like
+  data-slug={slug}
+  data-title={title}
+  data-endpoint={endpoint}
+  data-like-origin={likeOrigin}
+  data-like-preview-count={previewCount}
+>
+  <ArticleGlassLens id="article-glass-lens" />
+  <button
+    class="glass-button article-like-button"
+    type="button"
+    aria-label="いいね"
+    disabled
+    aria-pressed="false"
+  >
+    <span class="glass-shell" aria-hidden="true">
+      <span class="glass-surface"></span>
+      <span class="glass-reflection"></span>
+      <span class="glass-rim"></span>
+      <svg viewBox="0 0 32 32" class="glass-icon glass-thumb" aria-hidden="true">
+        <path d="M8.9 17.3v7.9c0 1.2-.8 2.1-2 2.1H4.3c-1.1 0-1.9-.8-1.9-2v-8.8c0-1.1.8-1.9 2-1.9H7c1 0 2.2-.6 3.1-1.3 2.4-1.8 4.3-5.3 5-9.2.3-1.5 2-2.4 3.2-1.2 1.9 2 1.4 5.5.1 10.7l6.8-.2c2.2 0 3.5 1.8 2.9 3.5l-2.4 7.7c-.5 1.5-1.9 2.4-3.7 2.4H11.3" />
+      </svg>
+      <span class="glass-caption">いいね</span>
+      <span class="glass-count">
+        <span data-like-count></span>
+      </span>
+    </span>
+    <span class="glass-ripple" aria-hidden="true"></span>
+  </button>
+  <ArticleActionMessage />
+  <p data-like-status role="status" hidden>
+    いいねを確認できませんでした。
+  </p>
+</div>
+
+<script src="../scripts/article-like.ts"></script>

@@ -45,7 +45,13 @@ const title = names[embed.provider];
     </p>
     <template>
       <section class="x-post-card">
-        <a class="x-post-source" href={embed.url} aria-label="Xで投稿を開く">
+        <a
+          class="x-post-source"
+          href={embed.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Xで投稿を開く"
+        >
           <span class="x-post-author">
             <strong data-x-author></strong>
             <span data-x-handle></span>

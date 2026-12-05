@@ -74,35 +74,59 @@ function faviconMarkup(link: Html.Element, hostname: string, local?: string) {
   return `<img class="external-link-favicon" src="${src}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 }
 
-function iconsForLink(link: Html.Element, page: URL, articleFavicon?: string) {
-  const hostname = externalHostname(link, page);
-  const local = articleFavicon && isSameSiteArticleLink(link) ? articleFavicon : undefined;
-  if (!hostname && !local) return;
+type Edit = { from: number; to: number; content: string };
+
+function attributeEdit(link: Html.Element, name: string, value: string): Edit[] {
+  const start = link.sourceCodeLocation?.startTag;
+  if (!start || attribute(link, name) === value) return [];
+  const existing = start.attrs?.[name];
+  const content = name + '="' + value.replaceAll('&', '&amp;').replaceAll('"', '&quot;') + '"';
+  if (existing) return [{ from: existing.startOffset, to: existing.endOffset, content }];
+  const offset = start.endOffset - 1;
+  return [{ from: offset, to: offset, content: ' ' + content }];
+}
+
+function externalTabEdits(link: Html.Element) {
+  const rel = (attribute(link, 'rel') ?? '').split(/\s+/u).filter(Boolean);
+  const tokens = new Map(rel.map((token) => [token.toLowerCase(), token]));
+  tokens.delete('opener');
+  tokens.set('noopener', 'noopener');
+  tokens.set('noreferrer', 'noreferrer');
+  return [
+    ...attributeEdit(link, 'target', '_blank'),
+    ...attributeEdit(link, 'rel', [...tokens.values()].join(' ')),
+  ];
+}
+
+function iconEdits(link: Html.Element, hostname?: string, local?: string): Edit[] {
+  if (link.childNodes.length === 0 || (!hostname && !local)) return [];
+  const location = labelLocation(link);
+  if (!location?.startTag || !location.endTag) return [];
   const favicon = faviconMarkup(link, hostname ?? siteHostname, local);
-  return iconMarkup(link, favicon, hostname ? externalMark : '');
+  const icons = iconMarkup(link, favicon, hostname ? externalMark : '');
+  return [
+    { from: location.startTag.endOffset, to: location.startTag.endOffset, content: icons.start },
+    { from: location.endTag.startOffset, to: location.endTag.startOffset, content: icons.end },
+  ];
 }
 
 export function addExternalLinkIcons(markup: string, page: URL, articleFavicon?: string) {
-  const inserts: { offset: number; content: string }[] = [];
+  const edits: Edit[] = [];
   const fragment = parseFragment(markup, { sourceCodeLocationInfo: true });
   for (const link of elements(fragment)) {
-    if (link.tagName !== 'a' || link.childNodes.length === 0) continue;
-    const icons = iconsForLink(link, page, articleFavicon);
-    if (!icons) continue;
-    const location = labelLocation(link);
-    if (!location?.startTag || !location.endTag) continue;
-    inserts.push(
-      { offset: location.startTag.endOffset, content: icons.start },
-      { offset: location.endTag.startOffset, content: icons.end },
-    );
+    if (link.tagName !== 'a') continue;
+    const hostname = externalHostname(link, page);
+    if (hostname) edits.push(...externalTabEdits(link));
+    const local = articleFavicon && isSameSiteArticleLink(link) ? articleFavicon : undefined;
+    edits.push(...iconEdits(link, hostname, local));
   }
 
   // Keep rendered markup intact, including scripts and whitespace around inline links.
   let position = 0;
   let result = '';
-  for (const { offset, content } of inserts) {
-    result += markup.slice(position, offset) + content;
-    position = offset;
+  for (const { from, to, content } of edits.toSorted((a, b) => a.from - b.from)) {
+    result += markup.slice(position, from) + content;
+    position = to;
   }
   return result + markup.slice(position);
 }

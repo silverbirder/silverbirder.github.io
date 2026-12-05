@@ -45,10 +45,12 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
       rows="3"
       required
     ></textarea>
-    <button class="primary-button comment-submit" type="submit" disabled>
-      <span>投稿する</span>
-    </button>
-    <p class="comment-status" data-comment-status role="status"></p>
+    <div class="comment-form-actions">
+      <p class="comment-status" data-comment-status role="status"></p>
+      <button class="primary-button comment-submit" type="submit" disabled>
+        <span>投稿する</span>
+      </button>
+    </div>
   </form>
   <template>
     <li>
@@ -91,7 +93,7 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     font-size: var(--semantic-font-size-label);
   }
 
-  .comment-status:empty {
+  [data-comment-load-status]:empty {
     display: none;
   }
 
@@ -156,8 +158,12 @@ const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
     font: inherit;
   }
 
-  .comment-submit {
-    justify-self: end;
+  .comment-form-actions {
+    display: grid;
+    grid-template-columns: minmax(var(--primitive-space-none), 1fr) auto;
+    align-items: center;
+    gap: var(--semantic-space-control-block);
+    overflow-wrap: anywhere;
   }
 
   button {

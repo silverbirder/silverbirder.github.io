@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ジブンノート</title><meta name="description" content="silverbirder のホームページ。ブログ記事や自己紹介などを掲載しています。"><meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"><script defer src="/site-analytics.js" data-analytics-origin="https://silverbirder.github.io" data-ga-id="G-V6PXKPV3CQ" data-clarity-id="vo93yh7d6a"></script><link rel="canonical" href="https://silverbirder.github.io/"><meta name="author" content="silverbirder"><meta property="og:site_name" content="ジブンノート"><meta property="og:locale" content="ja_JP"><meta property="og:type" content="website"><meta property="og:title" content="ジブンノート"><meta property="og:description" content="silverbirder のホームページ。ブログ記事や自己紹介などを掲載しています。"><meta property="og:url" content="https://silverbirder.github.io/"><meta property="og:image" content="https://silverbirder.github.io/opengraph-image.png"><meta property="og:image:alt" content="ジブンノート"><meta name="twitter:image" content="https://silverbirder.github.io/opengraph-image.png"><meta name="twitter:image:alt" content="ジブンノート"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@silverbirder"><meta name="twitter:title" content="ジブンノート"><meta name="twitter:description" content="silverbirder のホームページ。ブログ記事や自己紹介などを掲載しています。"><link rel="icon" type="image/png" sizes="32x32" href="/icon/32"><link rel="apple-touch-icon" href="/apple-icon"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="ジブンノート" href="/rss.xml"><link rel="me" href="https://github.com/silverbirder"><link rel="webmention" href="https://webmention.io/silverbirder.github.io/webmention"><link rel="stylesheet" href="/fonts/home.css"><style>
+      .home {
+        --home-illustration-stroke-width: clamp(
+          var(--semantic-border-width-hairline),
+          var(--semantic-border-width-hairline) + (100vw - 480px) / (1024 - 480) *
+            var(--primitive-ratio-half),
+          var(--primitive-size-css-pixel)
+        );
+        --home-vertical-space: clamp(3.5rem, 9vh, 5.5rem);
+        --home-gap: clamp(1.5rem, 4vw, 2.5rem);
+        --home-nav-link-padding: 0.35em;
+        --home-window-width: min(60vw, 22rem);
+        --furniture-gap: clamp(0.5rem, 2.25vw, 2rem);
+        --furniture-wide-floor: calc(var(--home-vertical-space) + var(--home-window-width) * 1.25);
+        --room-drop: clamp(0, (860px - 100vw) / 160px, 1);
+        --room-slide: clamp(0, (700px - 100vw) / 260px, 1);
+        --furniture-floor: calc(
+          var(--furniture-wide-floor) +
+            (100% - var(--home-vertical-space) - var(--furniture-wide-floor)) * var(--room-drop)
+        );
+        --furniture-baseline-offset: 0 -100%;
+        --room-edge: clamp(0.375rem, 1.3vw, 1rem);
+        --room-spacing: clamp(0.25rem, 1.25vw, 1rem);
+        /* Approximate dimensions in centimeters, scaled together beside the window. */
+        --sofa-reference-width: 152;
+        --desk-reference-width: 124;
+        --display-shelf-reference-width: 50;
+        --display-shelf-reference-height: 158;
+        --furniture-side-width: max(
+          var(--sofa-reference-width),
+          var(--desk-reference-width) + var(--display-shelf-reference-width)
+        );
+        --furniture-side-space: calc(
+          (100vw - var(--home-window-width)) / 2 - var(--furniture-gap) - var(--room-edge) -
+            var(--room-spacing)
+        );
+        --furniture-wide-unit: clamp(
+          0.54px,
+          var(--furniture-side-space) / var(--furniture-side-width),
+          1.15px
+        );
+        --furniture-compact-unit: clamp(0.54px, 0.17vw, 0.7px);
+        --furniture-unit: calc(
+          var(--furniture-wide-unit) +
+            (var(--furniture-compact-unit) - var(--furniture-wide-unit)) * var(--room-drop)
+        );
+        --room-compact-height: calc(var(--furniture-unit) * 215);
+        --room-compact-gap: clamp(1rem, 6vw, 2.5rem);
+        --desk-width: calc(var(--furniture-unit) * var(--desk-reference-width));
+        --display-shelf-width: calc(var(--furniture-unit) * var(--display-shelf-reference-width));
+        --sofa-width: calc(var(--furniture-unit) * var(--sofa-reference-width));
+        --room-wide-desk-left: calc((100% + var(--home-window-width)) / 2 + var(--furniture-gap));
+        --room-wide-sofa-right: calc(var(--room-wide-desk-left) + var(--room-spacing));
+        --room-compact-width: calc(
+          var(--sofa-width) + var(--room-compact-gap) + var(--desk-width) + var(--room-spacing) +
+            var(--display-shelf-width)
+        );
+        --room-compact-left: calc((100% - var(--room-compact-width)) * var(--primitive-ratio-half));
+        --room-compact-desk-left: calc(
+          var(--room-compact-left) + var(--sofa-width) + var(--room-compact-gap)
+        );
+        --room-compact-sofa-right: calc(100% - var(--room-compact-left) - var(--sofa-width));
+        --desk-left: calc(
+          var(--room-wide-desk-left) +
+            (var(--room-compact-desk-left) - var(--room-wide-desk-left)) * var(--room-slide)
+        );
+        --display-shelf-left: calc(var(--desk-left) + var(--desk-width) + var(--room-spacing));
+        --sofa-right: calc(
+          var(--room-wide-sofa-right) +
+            (var(--room-compact-sofa-right) - var(--room-wide-sofa-right)) * var(--room-slide)
+        );
+
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: var(--home-gap);
+        padding: var(--home-vertical-space) var(--semantic-space-page-gutter);
+        padding-block-end: calc(
+          var(--home-vertical-space) + (var(--room-compact-height) + var(--home-gap)) *
+            var(--room-drop)
+        );
+        color: var(--semantic-color-text-primary);
+        text-align: center;
+      }
+
+      .home-favorite-jacket {
+        --jacket-width: calc(var(--furniture-unit) * 86);
+        --sofa-back-height: calc(var(--furniture-unit) * 78);
+        --jacket-collar-opacity: 0.34;
+        --jacket-cuffs-opacity: 0.29;
+        --jacket-texture-opacity: 0.72;
+
+        inset-block-end: var(--sofa-back-height);
+        justify-self: center;
+        inline-size: var(--jacket-width);
+      }
+
+      .home-jacket-collar,
+      .home-jacket-cuffs {
+        fill: var(--semantic-color-text-link);
+        stroke: none;
+      }
+
+      .home-jacket-collar {
+        fill-opacity: var(--jacket-collar-opacity);
+      }
+
+      .home-jacket-cuffs {
+        fill-opacity: var(--jacket-cuffs-opacity);
+      }
+
+      .home-jacket-texture {
+        stroke-opacity: var(--jacket-texture-opacity);
+      }
+
+      .home-cuckoo-clock {
+        --clock-width: calc(var(--furniture-unit) * 26);
+        --clock-left: calc(
+          var(--display-shelf-left) + (var(--display-shelf-width) - var(--clock-width)) / 2
+        );
+        --display-shelf-height: calc(var(--furniture-unit) * var(--display-shelf-reference-height));
+        --clock-shelf-gap: calc(var(--furniture-unit) * 16);
+        --clock-bottom: calc(
+          var(--furniture-floor) - var(--display-shelf-height) - var(--clock-shelf-gap)
+        );
+
+        inset-block-start: var(--clock-bottom);
+        inset-inline-start: var(--clock-left);
+        inline-size: var(--clock-width);
+      }
+
+      .home-clock-pendulum {
+        transform-box: fill-box;
+        transform-origin: center top;
+      }
+
+      @property --clock-pendulum-phase {
+        syntax: '<angle>';
+        inherits: false;
+        initial-value: 0deg;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .home-clock-pendulum {
+          /* A seconds pendulum takes one second between turning points. */
+          --pendulum-duration: 2s;
+          --pendulum-amplitude: 10deg;
+
+          rotate: calc(var(--pendulum-amplitude) * cos(var(--clock-pendulum-phase)));
+          animation: home-clock-swing var(--pendulum-duration) linear infinite;
+        }
+
+        @keyframes home-clock-swing {
+          to {
+            --clock-pendulum-phase: 1turn;
+          }
+        }
+      }
+
+      .home-computer-desk {
+        inset-inline-start: var(--desk-left);
+        inline-size: var(--desk-width);
+      }
+
+      .home-shelf-boards {
+        fill: var(--semantic-color-background-page);
+      }
+
+      .home-display-shelf {
+        inset-inline-start: var(--display-shelf-left);
+        inline-size: var(--display-shelf-width);
+      }
+
+      .home-room,
+      .home-work-room {
+        display: contents;
+      }
+
+      .home-living-room {
+        display: grid;
+        inset-inline-end: var(--sofa-right);
+        inline-size: var(--sofa-width);
+      }
+
+      .home-seasonal-plant {
+        --plant-display: none;
+        --plant-height: 0;
+        --plant-ratio: 1;
+        --plant-right: calc(var(--sofa-right) + var(--sofa-width) + var(--room-spacing));
+        --plant-space: calc(100% - var(--plant-right) - var(--room-edge));
+        --plant-width: calc(var(--furniture-unit) * var(--plant-height) * var(--plant-ratio));
+
+        display: var(--plant-display);
+        position: absolute;
+        inset-block-start: var(--furniture-floor);
+        inset-inline-end: var(--plant-right);
+        inline-size: min(var(--plant-width), var(--plant-space));
+        block-size: auto;
+        aspect-ratio: var(--plant-ratio);
+        translate: var(--furniture-baseline-offset);
+        overflow: visible;
+        fill: none;
+        stroke: var(--semantic-color-text-link);
+        stroke-width: var(--home-illustration-stroke-width);
+        pointer-events: none;
+      }
+
+      .home-sofa-drawing {
+        --sofa-drawing-width: 100%;
+
+        inline-size: var(--sofa-drawing-width);
+        block-size: auto;
+        overflow: visible;
+      }
+
+      .home-computer-desk,
+      .home-display-shelf,
+      .home-living-room {
+        inset-block-start: var(--furniture-floor);
+      }
+
+      .home-cuckoo-clock,
+      .home-computer-desk,
+      .home-display-shelf,
+      .home-living-room {
+        translate: var(--furniture-baseline-offset);
+      }
+
+      .home-favorite-jacket,
+      .home-cuckoo-clock,
+      .home-computer-desk,
+      .home-display-shelf,
+      .home-living-room {
+        position: absolute;
+        block-size: auto;
+        overflow: visible;
+        fill: none;
+        stroke: var(--semantic-color-text-link);
+        stroke-width: var(--home-illustration-stroke-width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+
+      .home-cuckoo-clock :is(path, rect, circle),
+      .home-computer-desk :is(path, rect),
+      .home-display-shelf :is(path, rect, circle),
+      .home-living-room path {
+        vector-effect: non-scaling-stroke;
+      }
+
+      .home-intro h1 {
+        --site-wordmark-size: clamp(2.5rem, 6vw, 3.5rem);
+
+        margin: var(--primitive-space-none) auto;
+      }
+
+      .home-intro nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--primitive-space-6);
+        margin-block-start: var(--primitive-space-6);
+      }
+
+      .home-intro nav a {
+        padding-block: var(--home-nav-link-padding);
+        border-block-end: var(--semantic-border-width-hairline) solid var(--semantic-color-accent);
+        color: var(--semantic-color-text-link);
+        text-decoration: none;
+      }
+
+      .home-intro nav a:hover {
+        color: var(--semantic-color-accent);
+      }
+    </style><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style><link rel="stylesheet" href="/_astro/Layout.DARxUAVq.css"><style>.home-window[data-astro-cid-dau75j5u]{--window-width:min(60vw, 22rem);--window-curve-width:50%;--window-photo-curve-depth:40%;--window-frame-ratio:4 / 5;--window-photo-position:38%;inline-size:var(--window-width);margin:var(--primitive-space-none);position:relative;container-type:inline-size}.home-window-frame[data-astro-cid-dau75j5u]{box-sizing:border-box;aspect-ratio:var(--window-frame-ratio);padding:calc(var(--semantic-space-control-block) + var(--primitive-size-css-pixel));position:relative}.home-window-outline[data-astro-cid-dau75j5u]{--window-view-box-width:100px;--window-container-width:100cqw;--window-stroke-scale-fallback:.38;--window-screen-stroke-width:var(--home-illustration-stroke-width);--window-stroke-width-fallback:calc(var(--window-screen-stroke-width) * var(--window-stroke-scale-fallback));inset:var(--primitive-space-none);inline-size:var(--primitive-size-full);block-size:var(--primitive-size-full);fill:none;stroke:var(--semantic-color-text-link);stroke-width:var(--window-stroke-width-fallback);stroke-width:calc(var(--window-screen-stroke-width) * (var(--window-view-box-width) / var(--window-container-width)));stroke-linecap:round;pointer-events:none;position:absolute;overflow:visible}.home-window-photo[data-astro-cid-dau75j5u]{inline-size:var(--primitive-size-full);block-size:var(--primitive-size-full);object-fit:cover;object-position:var(--window-photo-position) center;border-start-start-radius:var(--window-curve-width) var(--window-photo-curve-depth);border-start-end-radius:var(--window-curve-width) var(--window-photo-curve-depth);display:block}.home-window-avatar[data-astro-cid-dau75j5u]{--window-avatar-width:13%;--window-avatar-offset:-50% 9%;inline-size:var(--window-avatar-width);block-size:auto;translate:var(--window-avatar-offset);position:absolute;inset-block-end:var(--primitive-size-full);inset-inline-start:var(--primitive-radius-full)}@media (prefers-reduced-motion:no-preference){.home-window-line[data-astro-cid-dau75j5u]{--window-draw-duration:5.5s;animation:window-outline-draw var(--window-draw-duration) linear forwards}@keyframes window-outline-draw{to{stroke-dashoffset:var(--primitive-space-none)}}}@media (prefers-reduced-motion:reduce){.home-window-line[data-astro-cid-dau75j5u]{stroke-dasharray:none}}
+</style></head><body><main style="container: page / inline-size"><section class="home"><figure class="home-window" data-astro-cid-dau75j5u><div class="home-window-frame" data-astro-cid-dau75j5u><svg class="home-window-outline" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true" data-astro-cid-dau75j5u><path class="home-window-line" d="
+  M81.6 11.5 A50 51 0 0 0 66.02 2.69
+  C67.23 2.97 68.34 2.51 68.42 1.10 C68.49 0.08 68.03 -0.57 67.22 -1.58
+  C66.86 -2.21 67.20 -2.63 67.13 -3.17 C67.07 -3.71 66.19 -4.09 65.65 -3.73
+  C65.15 -3.48 64.77 -2.94 63.86 -2.81 C62.82 -2.59 61.43 -2.34 60.85 -1.07
+  C60.17 0.16 60.97 1.17 62.18 1.54 A50 51 0 0 0 0 51 V82.741
+
+  Q0 83.532 -0.867 83.532 C-1.352 83.532 -2.361 83.251 -2.678 83.098
+  A1.785 1.785 0 1 1 -1.78 83.088 C-2.219 83.44 -2.219 84.21 -1.78 84.562
+  A1.785 1.785 0 1 1 -2.678 84.552 C-2.361 84.399 -1.352 84.118 -0.867 84.118 Q0 84.118 0 84.909
+  V124 Q0 125 1 125 H67.1
+
+  C68.24 125 69.5 125.3115 70.2967 125.3115
+  A4.05 4.05 0 1 0 74.7551 127.7828
+  C74.3874 128.4385 73.5751 127.9853 73.4299 128.3244 Q73.1176 129.0417 72.5651 128.9674
+  A1.6 1.6 0 1 1 71.5472 127.7965
+  C71.6803 127.3937 71.7017 126.7279 72.0884 126.4429 Q72.4218 126.0251 73.2647 125.9424
+  A4.05 4.05 0 0 0 72.4514 125.5190 L72.22 125 H99
+  Q100 125 100 124 V87.184
+
+  Q100 86.75 101.429 85.959
+  C102.098 85.351 102.766 84.256 102.918 82.888 C103.101 81.551 103.010 80.031 102.888 79.210
+  C102.797 78.632 102.645 78.359 102.462 78.450 C101.976 78.632 101.854 79.514 101.733 80.244
+  C101.550 81.064 101.611 82.098 101.976 82.584 C102.371 83.253 103.192 83.375 104.013 82.949
+  C104.773 82.584 105.381 81.855 105.320 81.186 C105.290 80.426 104.590 79.970 103.982 79.940
+  C102.888 79.848 101.915 80.396 101.094 81.125 C100.486 81.672 100.030 82.493 99.970 83.101
+  C99.605 82.919 99.514 82.372 99.574 81.642 C99.666 80.912 99.939 80.152 100.000 79.696
+
+  V51 A50 51 0 0 0 88.7 18.7 C86.1 15.5 85.8 10.8 88.8 7.6
+" pathLength="1" stroke-dasharray="1.02 1.02" stroke-dashoffset="1.02" data-astro-cid-dau75j5u></path></svg><img class="home-window-photo" src="https://res.cloudinary.com/silverbirder/image/upload/f_auto,q_auto,c_limit,w_768/v1778412179/silver-birder.github.io/blog/x7je0vkto34mbvaof8k2.jpg" srcset="https://res.cloudinary.com/silverbirder/image/upload/f_auto,q_auto,c_limit,w_480/v1778412179/silver-birder.github.io/blog/x7je0vkto34mbvaof8k2.jpg 480w, https://res.cloudinary.com/silverbirder/image/upload/f_auto,q_auto,c_limit,w_768/v1778412179/silver-birder.github.io/blog/x7je0vkto34mbvaof8k2.jpg 768w, https://res.cloudinary.com/silverbirder/image/upload/f_auto,q_auto,c_limit,w_1024/v1778412179/silver-birder.github.io/blog/x7je0vkto34mbvaof8k2.jpg 1024w" sizes="min(60vw, 22rem)" width="1200" height="901" alt="琵琶湖が綺麗だ" fetchpriority="high" data-astro-cid-dau75j5u><img class="home-window-avatar" src="/silverbirder-avatar.png" width="500" height="500" alt="" data-astro-cid-dau75j5u></div></figure><div class="home-intro"><h1 aria-label="ジブンノート"><span class="site-wordmark" aria-hidden="true" data-astro-cid-sdkvgl5v><svg class="wordmark-wave" aria-hidden="true" focusable="false" data-astro-cid-sdkvgl5v><defs data-astro-cid-sdkvgl5v><path id="wordmark-water-0" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-0" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-0" style="--water-phase: 0.00s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-0" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-0" y=".015" style="--water-phase: 0.00s" data-astro-cid-sdkvgl5v></use></clipPath><path id="wordmark-water-1" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-1" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-1" style="--water-phase: -0.52s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-1" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-1" y=".015" style="--water-phase: -0.52s" data-astro-cid-sdkvgl5v></use></clipPath><path id="wordmark-water-2" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-2" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-2" style="--water-phase: -1.04s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-2" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-2" y=".015" style="--water-phase: -1.04s" data-astro-cid-sdkvgl5v></use></clipPath><path id="wordmark-water-3" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-3" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-3" style="--water-phase: -1.56s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-3" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-3" y=".015" style="--water-phase: -1.56s" data-astro-cid-sdkvgl5v></use></clipPath><path id="wordmark-water-4" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-4" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-4" style="--water-phase: -2.08s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-4" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-4" y=".015" style="--water-phase: -2.08s" data-astro-cid-sdkvgl5v></use></clipPath><path id="wordmark-water-5" d="
+  M -.24 .52
+  C -.04 .52 .07 .485 .26 .485
+  S .58 .55 .72 .55
+  S 1 .51 1.24 .51
+  V 1.25 H -.24 Z
+" data-astro-cid-sdkvgl5v></path><clipPath id="wordmark-seam-5" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-5" style="--water-phase: -2.60s" data-astro-cid-sdkvgl5v></use></clipPath><clipPath id="wordmark-blue-5" clipPathUnits="objectBoundingBox" data-astro-cid-sdkvgl5v><use class="wordmark-water" href="#wordmark-water-5" y=".015" style="--water-phase: -2.60s" data-astro-cid-sdkvgl5v></use></clipPath></defs></svg><span class="wordmark-letter" aria-hidden="true" data-letter="ジ" style="--letter-seam: url(#wordmark-seam-0); --letter-blue: url(#wordmark-blue-0)" data-astro-cid-sdkvgl5v>ジ</span><span class="wordmark-letter" aria-hidden="true" data-letter="ブ" style="--letter-seam: url(#wordmark-seam-1); --letter-blue: url(#wordmark-blue-1)" data-astro-cid-sdkvgl5v>ブ</span><span class="wordmark-letter" aria-hidden="true" data-letter="ン" style="--letter-seam: url(#wordmark-seam-2); --letter-blue: url(#wordmark-blue-2)" data-astro-cid-sdkvgl5v>ン</span><span class="wordmark-letter" aria-hidden="true" data-letter="ノ" style="--letter-seam: url(#wordmark-seam-3); --letter-blue: url(#wordmark-blue-3)" data-astro-cid-sdkvgl5v>ノ</span><span class="wordmark-letter" aria-hidden="true" data-letter="ー" style="--letter-seam: url(#wordmark-seam-4); --letter-blue: url(#wordmark-blue-4)" data-astro-cid-sdkvgl5v>ー</span><span class="wordmark-letter" aria-hidden="true" data-letter="ト" style="--letter-seam: url(#wordmark-seam-5); --letter-blue: url(#wordmark-blue-5)" data-astro-cid-sdkvgl5v>ト</span></span></h1><nav aria-label="サイト内のページ"><a href="/me/">自己紹介</a><a href="/blog/">ブログ</a></nav></div><div class="home-room" aria-hidden="true"><svg class="home-seasonal-plant" data-plant-base="/seasonal-plant/" data-plant-layouts="{&quot;new-year&quot;:{&quot;height&quot;:50,&quot;ratio&quot;:1.1951219512195121,&quot;viewBox&quot;:&quot;-42.5 -40.25 85.75 71.75&quot;},&quot;setsubun&quot;:{&quot;height&quot;:54,&quot;ratio&quot;:0.8201634877384196,&quot;viewBox&quot;:&quot;-47.25 -42.25 75.25 91.75&quot;},&quot;spring&quot;:{&quot;height&quot;:132,&quot;ratio&quot;:0.8486486486486486,&quot;viewBox&quot;:&quot;-36 -45.5 78.5 92.5&quot;},&quot;rain&quot;:{&quot;height&quot;:47,&quot;ratio&quot;:0.6751592356687898,&quot;viewBox&quot;:&quot;-26.75 -39 53 78.5&quot;},&quot;tanabata&quot;:{&quot;height&quot;:110,&quot;ratio&quot;:0.8240963855421687,&quot;viewBox&quot;:&quot;-44.25 -55.25 85.5 103.75&quot;},&quot;summer&quot;:{&quot;height&quot;:67,&quot;ratio&quot;:0.7027027027027027,&quot;viewBox&quot;:&quot;-23.75 -34.5 52 74&quot;},&quot;moon&quot;:{&quot;height&quot;:67,&quot;ratio&quot;:0.6733167082294265,&quot;viewBox&quot;:&quot;-32.5 -53.75 67.5 100.25&quot;},&quot;halloween&quot;:{&quot;height&quot;:32,&quot;ratio&quot;:1.055350553505535,&quot;viewBox&quot;:&quot;-35.5 -41.75 71.5 67.75&quot;},&quot;autumn&quot;:{&quot;height&quot;:138,&quot;ratio&quot;:0.5270588235294118,&quot;viewBox&quot;:&quot;-28.25 -53.25 56 106.25&quot;},&quot;christmas&quot;:{&quot;height&quot;:120,&quot;ratio&quot;:0.7542857142857143,&quot;viewBox&quot;:&quot;-33.5 -41 66 87.5&quot;}}" aria-hidden="true"><use></use></svg><div class="home-living-room" aria-hidden="true"><svg class="home-favorite-jacket" viewBox="0 0 116 136" aria-hidden="true"><path d="M52 10 Q52 7 55 7 H61 Q64 7 64 10 Q64 13 61 13 H55 Q52 13 52 10 Z M57 10 H60"></path><path d="M54 13 C54 6 65 7 65 14 C65 19 58 20 58 26 V28 M39 36 L54 29 Q58 27 62 29 L77 36"></path><path d="M46 54 Q58 55 70 54"></path><path class="home-jacket-collar" d="M33 40 Q35 33 41 35 Q41 48 48 65 L39 67 Q34 54 33 40 Z M75 35 Q82 33 83 40 Q80 56 77 67 L68 65 Q75 48 75 35 Z"></path><path class="home-jacket-cuffs" d="M14 116 Q21 120 28 117 L28 120 Q20 126 13 119 Z M89 117 Q96 120 103 115 L103 118 Q98 125 88 119 Z"></path><path d="
+              M41 35 Q36 31 34 36 Q28 34 28 41 Q22 39 23 46 Q16 44 19 51 Q13 52 17 56 C14 71 14 99 13 119 Q16 124 24 123 L28 120 L32 74 C32 87 29 106 31 121 Q37 128 44 125 C42 105 45 84 48 65 Q41 56 41 35 Z
+              M41 35 Q58 31 75 35
+              M75 35 Q75 55 68 65 C69 82 69 108 68 125 Q78 128 85 121 C87 107 84 88 84 74 L88 119 Q92 124 101 122 L103 118 C103 93 102 70 99 57 Q97 54 96 51 Q100 47 93 46 Q95 40 88 41 Q87 35 82 37 Q80 30 75 35 Z
+            "></path><path d="M33 40 Q36 53 39 67 L48 65 M83 40 Q80 54 77 67 L68 65"></path><path d="M77 72 Q79 72 79 74 L80 95 M76 74 H79 L79.5 78 H76.5 Z"></path><path d="M46 125 Q45 111 49 74 M66 123 Q67 103 67 72"></path><path d="M14 116 Q21 120 28 117 M89 117 Q96 120 103 115"></path><path d="M44 119 Q55 126 68 119"></path><path d="M43 41 Q58 36 73 41 M37 38 Q40 54 44 63 M79 38 Q77 53 72 63"></path><path class="home-jacket-texture" d="
+              M22 55 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M16 72 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M21 90 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M16 107 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M34 72 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M31 92 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M34 112 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M89 55 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M91 73 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M92 92 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M89 107 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+              M72 103 q2.1 -2.5 4.1 -.7 q1.6 -1.1 2.7 .9
+            "></path></svg><svg class="home-sofa-drawing" viewBox="145.5 -8 179.34 96" aria-hidden="true"><g class="home-sofa" transform="translate(324.84 88) scale(1.47) translate(-235 -88)"><path class="home-sofa-cushions" d="M122 55.9 V31.4 Q122 25.4 128 25.4 H165.8 Q171.8 25.4 171.8 31.4 V55.9 M176.2 55.9 V31.4 Q176.2 25.4 182.2 25.4 H220 Q226 25.4 226 31.4 V55.9"></path><path d="M113 61.9 Q113 55.9 120 55.9 H228 Q235 55.9 235 61.9 V71.6 Q235 77.6 228 77.6 H120 Q113 77.6 113 71.6 Z"></path><path d="M124 77.6 L123 88 H128 L130 77.6 M218 77.6 L220 88 H225 L224 77.6"></path><path d="M119 68.6 Q119.7 72.6 125 73.4 M229 68.6 Q228.3 72.6 223 73.4" stroke-opacity="0.65"></path><g class="home-sofa-plush" transform="translate(118.3 -13.12) scale(0.58)"><path d="M37.6 119 Q34.8 119.4 33.9 117.8 Q31.4 117.7 31.5 115.5 Q29.5 114.5 30.5 112.6 Q29.5 110.7 31 109.4 Q30.8 107.6 33 106.9 Q34.1 104.9 36.2 105 Q37.4 103.4 39.6 103.5 Q41 101.8 43.1 102 Q45.1 100.9 46 98.7 Q47 96.3 48.8 97 Q50 94.4 51.7 95.7 Q53.4 96.3 53.1 98.2 Q53.5 100.5 55.9 101.8 Q57.8 101.9 58.8 103.6 Q61.2 103.8 62.1 105.6 Q64.2 105.9 64.7 108 Q66.8 108.8 66.1 110.9 Q67.2 112.5 65.9 114.3 Q66.1 116.1 64.2 117 Q63.6 119 59.4 119"></path><path d="M34.8 112.1 q.85 -1.1 1.7 0 M38.1 114.2 q.9 -1.1 1.8 -.15 M42 110.8 q.8 -1.1 1.6 -.3 M57 111 q.75 -1.05 1.6 .1 M59 114.3 q.95 -.9 1.7 .1" stroke-opacity="0.63"></path></g></g></svg></div><div class="home-work-room"><svg class="home-display-shelf" viewBox="0 0 50 158" aria-hidden="true"><path d="M2 158 8 6 H10.8 L4.8 158 Z M45.2 158 39.2 6 H42 L48 158 Z"></path><g class="home-shelf-message"><rect x="12.5" y="2" width="25" height="24" rx="0.45"></rect><path d="M20 5.5 H30 M16.2 10.8 Q17.4 10 19 10.8 M23.8 10.8 Q25 12 26.2 10.8 M31 10.8 H34
+                     M16.2 17.8 H19.2 M23.8 17.8 H26.4 M31 17.8 Q32.3 16.6 34 17.8 M20 23 H30"></path><circle cx="17.7" cy="10.7" r="2.5"></circle><circle cx="25" cy="10.7" r="2.5"></circle><circle cx="32.3" cy="10.7" r="2.5"></circle><circle cx="17.7" cy="17.7" r="2.5"></circle><circle cx="25" cy="17.7" r="2.5"></circle><circle cx="32.3" cy="17.7" r="2.5"></circle></g><g class="home-shelf-featured-book"><path d="M16.8 52.7 17.9 32.8 H32.5 L33.5 52.7 Z
+                     M15.2 52.7 H35 V54.4 H15.2 Z M18 54.4 L17.5 56 M32.2 54.4 L32.7 56
+                     M20.3 39 H30 V43.2 H20.3 Z M21.6 39 V37.4 H23 V39 M24.6 39 V37.4 H26 V39 M27.7 39 V37.4 H29.1 V39
+                     M20.3 46 H30 M20.3 48.4 H27.8"></path></g><g class="home-shelf-book-spines"><path d="M12 87 V67 H16.3 V87 M16.3 67 H20.6 V87 M20.6 67 H24.9 V87
+                     M24.9 71 H29.2 V87 M29.2 71 H33.5 V87 M33.5 71 H37.8 V87
+                     M13.3 70 H15 M17.6 70 H19.3 M21.9 70 H23.6
+                     M26.2 74 H27.9 M30.5 74 H32.2 M34.8 74 H36.5"></path></g><path class="home-shelf-boards" stroke="none" d="M4.1 118 H45.9 L47.5 121.7 V123.5 H2.5 V121.7 Z"></path><path d="M17.8 118 H4.1 L2.5 121.7 V123.5 H47.5 V121.7 L45.9 118 H32 M2.5 121.7 H47.5"></path><g class="home-shelf-olaf" transform="translate(14.8 99.663) scale(0.2535)"><path d="M29.2 6.3 C24.9 6.8 22.1 9.9 20.8 14.2 Q17.7 20.5 17.7 27.3
+                 C17.7 32.4 20.9 36.5 26.8 38.6 C31.5 40.3 42.5 41.7 49 41.6
+                 C54.2 41.8 59.4 39.6 62.4 36.6 C65 33.7 65 28.8 63.8 23
+                 C62.8 16.9 62.1 11.7 56.6 9.4
+                 M26.3 7.4 C20.5 7.1 15.5 11.3 12.9 17.8
+                 C10.1 23.4 8.8 29.1 9.5 33.2 Q10 36.1 13.7 35.8 Q16.4 35.3 18.4 31.5
+                 M57.7 10.3 C63.3 10 69.1 15 71.6 20.6
+                 C74.1 26.3 74.7 31.2 73.7 34.1 Q72.7 36.8 69.4 36.1 Q66.4 35.4 64.4 32.4"></path><path d="M29.2 6.3 C30.5 2.9 33.2 0.5 37.8 0.6 Q42.7 0.6 47.7 1.7
+                 C52.2 2.3 54.5 4.3 55.7 6.7
+                 M29.2 6.3 C34.6 5.6 40.3 4.8 45.8 5.3 C51 5.7 56.5 6.2 58.1 7.9
+                 Q59.3 9.3 56.6 9.4 C47.6 10.1 38.3 9.2 29.2 6.3 Z"></path><path class="home-olaf-eyes" transform="translate(0 4.3)" d="M28.5 15.6 C28 10 31.8 7.1 36.2 6.8 Q39.7 6.6 41.2 10.7
+                 Q40.8 14.8 36.9 16.5 Q32.8 18.2 28.5 15.6 Z
+                 M43.7 10.5 Q45.6 6.6 49 7.8 C53.6 8.8 56.2 12.1 55.2 16.6
+                 Q54.4 19.4 51.1 18.3 Q45.1 16.8 43.7 10.5 Z
+                 M27.1 16.2 L41.4 10.8 M43.7 10.8 L57.2 18.1
+                 M35.5 13.8 Q36.4 16.2 38.5 14.2 M45.1 11.9 Q45 14.1 47.3 15.2"></path><path transform="translate(0 4.3)" d="M36.5 15.7 C37.4 13.9 40.8 13.3 43.2 14.8
+                 C46.6 16.3 46 20.4 43.4 21.8 C40.9 22.9 37.6 22.4 36.7 20.1
+                 Q35.6 18.2 36.5 15.7 Z
+                 M34.7 24 Q36.4 27.4 40.5 24.1 Q43.6 27.7 46.8 25.6
+                 M38.6 25.5 Q39.1 28.3 41.3 28.1 Q43.3 27.2 42 25.8"></path><path d="M27.3 39 Q27.3 41.1 30.2 42 Q42.2 44.8 53.3 43.3 L54.1 41.1"></path><path d="M27.7 41.6 Q22.5 43.8 17.9 47.5 C13.4 51.5 10.8 56.8 13.6 59.5
+                 Q16.3 61.8 21.6 57.8 M22.7 54.1 Q20.5 60.4 20.3 66.9
+                 M53 43.3 Q59.3 45.3 63.9 51 C67.2 55.3 68 60.2 65 62.2
+                 Q62.2 64.1 57.7 59.7 M56.2 55.3 Q58 60.2 58.8 66.9
+                 M34.7 77.3 Q40.1 79.3 45.9 77.6"></path><path d="M23.2 65.8 C17.1 65.8 12.1 68.5 11.6 73.7
+                 C10.9 78.8 15.8 82 22.9 82 C29.4 82 35.3 79.8 35.7 75.2
+                 C36.3 69.7 30.3 66.3 23.2 65.8 Z
+                 M55.9 66.1 C49.3 66.1 43.9 69.7 44.4 75
+                 C44.8 79.9 50.4 82 57 82 C64.1 82 69 79.4 68.2 74.4
+                 C67.2 69.4 62.6 66.3 55.9 66.1 Z
+                 M18.3 77.7 Q18.3 75.8 19.9 74.2 M23.2 79.2 Q23.7 76.8 25.5 75.6
+                 M53.7 78.5 Q52.9 76.3 51.2 75.3 M59.1 77.8 Q58.3 76 56.8 74.7"></path></g><path class="home-shelf-boards" d="M8 26 H42 L43 28 V29.8 H7 V28 Z M7 28 H43
+               M6.7 56 H43.3 L44.6 58.6 V60.4 H5.4 V58.6 Z M5.4 58.6 H44.6
+               M5.5 87 H44.5 L46 90.1 V91.9 H4 V90.1 Z M4 90.1 H46
+               M2.9 149 H47.1 L49 153.3 V155.1 H1 V153.3 Z M1 153.3 H49"></path></svg><svg class="home-cuckoo-clock" viewBox="2 2 20 29.55" aria-hidden="true"><path d="M2 10.6 12 2 22 10.6 H19.9 L12 3.9 4.1 10.6 Z M4.7 10.1 V24.4 H19.3 V10.1 M4.2 24.4 H19.8"></path><path d="M8.9 14.2 V10.9 a3.1 3.1 0 0 1 6.2 0 V14.2 Z"></path><circle cx="12" cy="19.45" r="3.65"></circle><path d="M12 16.46 V17.08 M12 21.82 V22.44 M9.01 19.45 H9.63 M14.37 19.45 H14.99"></path><g class="home-clock-hands" transform="translate(12 19.45)" visibility="hidden"><path d="M0 0 V-1.45"></path><path d="M0 0 V-2.2"></path></g><g class="home-clock-pendulum"><path d="M12 24.4 V28.65"></path><circle cx="12" cy="30.1" r="1.45"></circle></g></svg><svg class="home-computer-desk" viewBox="0 0 124 145" aria-hidden="true"><path d="M3 145 V29 H6.5 V145 Z M28.5 145 V29 H32 V145 Z
+               M6.5 32 H28.5 V34.5 H6.5 Z M6.5 50 H28.5 V52.5 H6.5 Z
+               M6.5 73 H28.5 V76 H6.5 Z M6.5 109 H28.5 V111.5 H6.5 Z
+               M32 73 H124 V76 H32 Z M116 76 V145 H120 V76"></path><g class="home-desk-monitor"><rect x="45" y="5" width="43" height="53" rx="0.65"></rect><rect x="46.4" y="6.4" width="40.2" height="50.2" rx="0.35"></rect><path d="M64.7 58 V62.3 M68.3 58 V62.3 M58.5 64.5 V62.3 H74.5 V64.5"></path><path d="M40 64.5 H92 V66.8 H40 Z M42 66.8 V73 H44.2 V66.8 M87.8 66.8 V73 H90 V66.8"></path></g><g class="home-desk-macbook"><path d="M108 70.5 V41.45 Q108 40.1 109.35 40.1 H109.45 Q110.8 40.1 110.8 41.45 V70.5 Z"></path><path d="M104.7 70.5 H114.1 V73 H104.7 Z"></path></g><path d="M48 71.6 H75.9 L77 73 H46.9 Z"></path></svg></div></div></section><script type="module">var e=document.querySelector(`.home-clock-hands`),[t,n]=e?.children??[];if(e&&t&&n){let r=new Date,i=r.getMinutes(),a=(r.getHours()%12+i/60)*30;t.setAttribute(`transform`,`rotate(${a})`),n.setAttribute(`transform`,`rotate(${i*6})`),e.removeAttribute(`visibility`)}</script><script type="module">var e=new Intl.DateTimeFormat(`en-US`,{timeZone:`Asia/Tokyo`,year:`numeric`,month:`numeric`,day:`numeric`}),t=[{season:`new-year`,start:101,end:107},{season:`spring`,start:325,end:415},{season:`rain`,start:606,end:630},{season:`tanabata`,start:701,end:707},{season:`rain`,start:708,end:719},{season:`summer`,start:720,end:831},{season:`halloween`,start:1025,end:1031},{season:`autumn`,start:1115,end:1130},{season:`christmas`,start:1201,end:1225}],n={2019:{setsubun:203,moon:913},2020:{setsubun:203,moon:1001},2021:{setsubun:202,moon:921},2022:{setsubun:203,moon:910},2023:{setsubun:203,moon:929},2024:{setsubun:203,moon:917},2025:{setsubun:202,moon:1006},2026:{setsubun:203,moon:925},2027:{setsubun:203,moon:915},2028:{setsubun:203,moon:1003},2029:{setsubun:202,moon:922},2030:{setsubun:203,moon:912},2031:{setsubun:203,moon:1001},2032:{setsubun:203,moon:919}},r=864e5,i=6;function a(a=new Date){let o=e.formatToParts(a),s=Number(o.find(({type:e})=>e===`year`)?.value),c=Number(o.find(({type:e})=>e===`month`)?.value),l=Number(o.find(({type:e})=>e===`day`)?.value),u=c*100+l,d=n[s];if(d){let e=Date.UTC(s,c-1,l);for(let t of[`setsubun`,`moon`]){let n=d[t],a=(Date.UTC(s,Math.floor(n/100)-1,n%100)-e)/r;if(a>=0&&a<=i)return t}}return t.find(({start:e,end:t})=>u>=e&&u<=t)?.season}var o=document.querySelector(`.home-seasonal-plant`),s=o?.querySelector(`use`);if(o&&s&&o.dataset.plantBase&&o.dataset.plantLayouts){let{plantBase:e,plantLayouts:t}=o.dataset,n=JSON.parse(t);function r(t,r){let i=a();if(!i){delete t.dataset.season,t.style.removeProperty(`--plant-display`),r.removeAttribute(`href`);return}let{height:o,ratio:s,viewBox:c}=n[i];t.setAttribute(`viewBox`,c),t.style.setProperty(`--plant-height`,String(o)),t.style.setProperty(`--plant-ratio`,String(s)),r.setAttribute(`href`,`${e}${i}.svg#plant`),t.dataset.season=i,t.style.setProperty(`--plant-display`,`block`)}r(o,s),window.addEventListener(`pageshow`,()=>r(o,s))}</script></main><script type="module" src="/site-pwa.js"></script></body></html>

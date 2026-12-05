@@ -1,0 +1,32 @@
+---
+import ArticleActionMessage from './ArticleActionMessage.astro';
+import ArticleGlassLens from './ArticleGlassLens.astro';
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+---
+
+<div data-article-share data-title={title} data-url={url} hidden>
+  <ArticleGlassLens id="article-share-glass-lens" />
+  <button type="button" class="glass-button" aria-label="シェア">
+    <span class="glass-shell" aria-hidden="true">
+      <span class="glass-surface"></span>
+      <span class="glass-reflection"></span>
+      <span class="glass-rim"></span>
+      <svg class="glass-icon" viewBox="0 0 32 32">
+        <path d="M11 14.3 21 8.7M11 17.7 21 23.3" />
+        <circle cx="8" cy="16" r="3.5" />
+        <circle cx="24" cy="7" r="3.5" />
+        <circle cx="24" cy="25" r="3.5" />
+      </svg>
+      <span class="glass-caption">シェア</span>
+    </span>
+    <span class="glass-ripple" aria-hidden="true"></span>
+  </button>
+  <ArticleActionMessage />
+</div>
+
+<script src="../scripts/article-share.ts"></script>

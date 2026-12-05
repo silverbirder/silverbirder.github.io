@@ -1,39 +1,126 @@
 {
-  "name": "silverbirder.github.io",
+  "name": "silverbirder-blog-preview",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "turbo run build",
-    "check:messages": "pnpm --filter @repo/message lint",
-    "check-types": "turbo run check-types",
-    "ci:fix": "pnpm knip:fix && pnpm lint:fix && pnpm format && pnpm check-types && pnpm test:fix",
-    "clean": "find . -name 'node_modules' -prune -o -type d \\( -name '.next' -o -name '.turbo' -o -name 'out' -o -name 'build' -o -name 'dist' -o -name 'coverage' -o -name 'storybook-static' \\) -prune -exec rm -rf '{}' + && find apps packages -name 'node_modules' -prune -o -type f \\( -name '*.tsbuildinfo' -o -name 'next-env.d.ts' \\) -delete && rm -f apps/user/public/blog-search-index.json apps/user/public/blog-search-index.version.json && find apps packages -type f -path '*/__screenshots__/*' \\( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \\) -delete",
-    "deps:up": "pnpm -r up",
-    "dev": "turbo run dev",
-    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
-    "generate:feature": "turbo gen feature",
-    "knip": "knip",
-    "knip:fix": "knip --fix",
-    "lint": "turbo run lint",
-    "lint:fix": "turbo run lint -- --fix",
-    "lint-staged": "lint-staged",
+    "dev": "npm run tokens:build && astro dev --host 0.0.0.0",
+    "build": "node scripts/sync-cms-articles.mjs && npm run tokens:build && astro build && npm run search:build",
+    "search:build": "pagefind --site dist --glob \"blog/contents/*/index.html\" --force-language ja",
+    "tokens:build": "style-dictionary build --config style-dictionary.config.json",
+    "preview": "astro preview --host 0.0.0.0",
+    "lint:js": "oxlint . --deny-warnings",
+    "lint:astro": "eslint \"src/**/*.astro\" --max-warnings 0",
+    "format:check": "oxfmt --check .",
+    "format": "oxfmt --write .",
     "prepare": "husky",
-    "start": "turbo run start",
-    "test": "turbo run test",
-    "test:fix": "turbo run test -- --update"
+    "check": "mkdir -p .cache/tmp .cache/quality && ASTRO_TELEMETRY_DISABLED=1 ASTRO_BASE=/ npm_config_cache=\"$PWD/.cache/npm\" PUPPETEER_CACHE_DIR=\"$PWD/.cache/puppeteer\" TMPDIR=\"$PWD/.cache/tmp\" run-s check:static test",
+    "check:static": "run-p format:check lint:js lint:astro lint:css lint:md lint:config typecheck lint:unused lint:duplicates audit",
+    "lint:css": "npm run tokens:build && stylelint \"src/**/*.{css,astro}\" --max-warnings 0 && node scripts/lint-hairlines.mjs",
+    "lint:md": "markdownlint-cli2",
+    "lint:config": "npm run lint:package && npm run lint:registry && actionlint && sh -n .husky/pre-commit",
+    "lint:package": "npmPkgJsonLint . --ignorePath .gitignore --maxWarnings 0 && npm ci --dry-run --ignore-scripts --no-audit --no-fund",
+    "lint:registry": "npm config list --json --location=project | jq -e '.registry == \"https://npm.flatt.tech/\" and .[\"min-release-age\"] == 7 and .[\"engine-strict\"] == true and .[\"save-exact\"] == true'",
+    "typecheck": "astro check --minimumFailingSeverity warning && tsc --noEmit --ignoreConfig --strict --target ES2022 --module NodeNext --skipLibCheck tests/notebook.spec.ts",
+    "test": "run-s test:cms build check:assets check:browser",
+    "lint:unused": "knip",
+    "lint:duplicates": "jscpd",
+    "audit": "npm audit",
+    "lint:html": "html-validate \"dist/**/*.html\"",
+    "check:assets": "size-limit --ignore-missing && npm run lint:unused-css",
+    "lint:unused-css": "mkdir -p .cache/quality && purgecss --css 'src/styles/*.css' --content 'dist/**/*.html' --safelist h1 h2 h3 h4 h5 h6 p a ul ol li blockquote pre code hr table thead tbody tr th td figure img video iframe data-notebook-rows --rejected > .cache/quality/purgecss.json && jq -e 'length > 0 and all(.[]; (.rejected | length) == 0)' .cache/quality/purgecss.json",
+    "check:browser": "start-server-and-test serve:check http://127.0.0.1:4350 browser:audits",
+    "serve:check": "http-server dist -a 127.0.0.1 -p 4350 -c-1",
+    "browser:audits": "run-s test:notebook audit:a11y audit:performance",
+    "test:notebook": "CHROME_PATH=\"$(PUPPETEER_CACHE_DIR=\"$PWD/.cache/puppeteer\" puppeteer browsers install chrome-headless-shell --format '{{path}}')\" playwright test tests/notebook.spec.ts --workers=1 --reporter=list --output=.cache/quality/notebook-tests",
+    "audit:a11y": "pa11y-ci --config .pa11yci.json",
+    "audit:performance": "CHROME_PATH=\"$(PUPPETEER_CACHE_DIR=\"$PWD/.cache/puppeteer\" puppeteer browsers install chrome-headless-shell --format '{{path}}')\" lhci collect && lhci assert && lhci upload",
+    "browser:install": "PUPPETEER_CACHE_DIR=\"$PWD/.cache/puppeteer\" puppeteer browsers install chrome-headless-shell",
+    "test:cms": "cucumber-js --language ja --import \"tests/*.steps.mjs\" \"features/*.md\""
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.7",
+    "astro": "7.4.7",
+    "kiso.css": "1.2.4",
+    "parse5": "7.3.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
-    "husky": "^9.1.7",
-    "knip": "^5.88.1",
-    "lint-staged": "^16.4.0",
-    "prettier": "^3.8.2",
-    "prettier-plugin-packagejson": "^2.5.22",
-    "turbo": "^2.9.6",
-    "typescript": "5.9.2"
+    "@astrojs/check": "0.9.12",
+    "@astrojs/compiler-rs": "0.5.2",
+    "@cucumber/cucumber": "13.3.0",
+    "@lhci/cli": "0.16.0",
+    "@playwright/test": "1.65.0",
+    "@size-limit/file": "14.3.0",
+    "@types/fontkit": "2.0.9",
+    "@types/pngjs": "6.0.5",
+    "@typescript-eslint/parser": "8.72.1",
+    "budoux": "0.7.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-astro": "3.2.1",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "fontkit": "3.0.0",
+    "html-validate": "11.19.0",
+    "http-server": "14.1.1",
+    "husky": "9.1.7",
+    "jscpd": "5.4.3",
+    "knip": "6.44.2",
+    "markdownlint-cli2": "0.24.0",
+    "npm-package-json-lint": "11.3.0",
+    "npm-run-all2": "9.0.4",
+    "oxfmt": "0.77.0",
+    "oxlint": "1.92.0",
+    "pa11y-ci": "5.0.0",
+    "pagefind": "1.6.0",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.32",
+    "postcss-html": "2.0.0",
+    "puppeteer": "25.16.0",
+    "purgecss": "9.1.0",
+    "sharp": "0.35.5",
+    "size-limit": "14.3.0",
+    "start-server-and-test": "3.0.13",
+    "style-dictionary": "3.9.2",
+    "stylelint": "18.0.0",
+    "stylelint-config-recommended": "19.0.0",
+    "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@10.30.3",
+  "overrides": {
+    "@lhci/cli": {
+      "chrome-launcher": "1.2.3"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.1"
+    },
+    "eslint": {
+      "minimatch": "^11.0.1"
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "minimatch": "^11.0.1"
+    },
+    "eslint-plugin-sonarjs": {
+      "minimatch": "^11.0.1"
+    },
+    "get-uri": {
+      "basic-ftp": "^6.2.4"
+    },
+    "markdownlint": {
+      "re2js": "^2.8.7"
+    },
+    "micromark-extension-math": {
+      "katex": "^0.18.2"
+    },
+    "minimatch@11.0.9": "11.0.10",
+    "pa11y-ci": {
+      "globby": {
+        "glob": "14.0.6"
+      }
+    },
+    "style-dictionary": {
+      "glob": "^14.0.2"
+    }
+  },
   "engines": {
-    "node": ">=24.x"
+    "node": ">=24",
+    "npm": ">=11.15.0"
   }
 }

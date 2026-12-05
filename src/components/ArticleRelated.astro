@@ -1,0 +1,74 @@
+---
+import type { ArticleNavigation } from '../lib/article-navigation';
+
+type Props = Pick<ArticleNavigation, 'related'>;
+
+const { related } = Astro.props;
+---
+
+{related.length > 0 && (
+  <nav class="related" aria-labelledby="related-articles-title">
+    <h2 id="related-articles-title">関連記事</h2>
+    <ul>
+      {related.map(({ href, title }) => (
+        <li>
+          <a {href}>
+            <img
+              src={`${href}opengraph-image.png`}
+              alt={title}
+              width="1200"
+              height="630"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .related {
+    container-type: inline-size;
+  }
+
+  h2 {
+    margin: var(--primitive-space-none) var(--primitive-space-none)
+      var(--semantic-space-control-block);
+    font-size: var(--semantic-font-size-heading);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: minmax(var(--primitive-space-none), 1fr);
+    gap: var(--semantic-space-control-block);
+    margin: var(--primitive-space-none);
+    padding: var(--primitive-space-none);
+    list-style: none;
+  }
+
+  @container (width >= 36rem) {
+    ul {
+      --related-desktop-columns: 3;
+
+      grid-template-columns: repeat(
+        var(--related-desktop-columns),
+        minmax(var(--primitive-space-none), 1fr)
+      );
+    }
+  }
+
+  .related a {
+    display: block;
+  }
+
+  img {
+    --related-thumbnail-radius: 0.375rem;
+
+    display: block;
+    inline-size: var(--primitive-size-full);
+    block-size: auto;
+    border-radius: var(--related-thumbnail-radius);
+  }
+</style>

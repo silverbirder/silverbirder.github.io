@@ -1,0 +1,157 @@
+---
+import SiteWordmark from '../components/SiteWordmark.astro';
+
+const base = import.meta.env.BASE_URL;
+const me = `${base}me/`;
+const blog = `${base}blog/`;
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-header-brand">
+      <a class="site-logo" href={base} aria-label="ジブンノート トップ">
+        <img src={`${base}silverbirder-avatar.png`} width="24" height="24" alt="" />
+        <SiteWordmark />
+      </a>
+      <button
+        type="button"
+        class="site-install"
+        data-pwa-install
+        hidden
+        aria-label="インストール"
+        title="インストール"
+      >
+        <svg
+          class="site-install-icon"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <circle class="site-install-hover" cx="12" cy="12" r="9.5" />
+          <path
+            fill-rule="evenodd"
+            d="M12 1.875a10.125 10.125 0 1 0 0 20.25 10.125 10.125 0 0 0 0-20.25Zm0 1.25a8.875 8.875 0 1 1 0 17.75 8.875 8.875 0 0 1 0-17.75Z"
+          />
+          <path d="M12 6.375a.625.625 0 0 1 .625.625v5.49l1.433-1.432a.625.625 0 0 1 .884.884l-2.5 2.5a.625.625 0 0 1-.884 0l-2.5-2.5a.625.625 0 0 1 .884-.884l1.433 1.433V7a.625.625 0 0 1 .625-.625Z" />
+          <path d="M8 13.375a.625.625 0 0 1 .625.625v2c0 .207.168.375.375.375h6c.207 0 .375-.168.375-.375v-2a.625.625 0 1 1 1.25 0v2A1.625 1.625 0 0 1 15 17.625H9A1.625 1.625 0 0 1 7.375 16v-2A.625.625 0 0 1 8 13.375Z" />
+        </svg>
+      </button>
+    </div>
+    <nav
+      aria-label="メインナビゲーション"
+      style="--header-nav-gap: clamp(var(--semantic-space-control-block), 4vw - 0.4rem, var(--semantic-space-page-gutter)); gap: var(--header-nav-gap)"
+    >
+      <a href={me} aria-current={path === me ? 'page' : undefined}>
+        <span class="link-underline">自己紹介</span>
+      </a>
+      <a href={blog} aria-current={path === blog ? 'page' : undefined}>
+        <span class="link-underline">ブログ</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    --site-header-layer: 2;
+
+    position: sticky;
+    inset-block-start: var(--primitive-space-none);
+    z-index: var(--site-header-layer);
+    --site-header-border-color: transparent;
+
+    /* 境界線の領域をブラウザのピクセル丸めに合わせる。 */
+    border-block-end: var(--semantic-border-width-hairline) solid var(--site-header-border-color);
+    background: var(--semantic-color-background-page);
+  }
+
+  .site-header-inner {
+    --header-width: 60rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--primitive-space-1);
+    max-inline-size: var(--header-width);
+    min-block-size: var(--component-site-header-height);
+    margin-inline: auto;
+    padding-inline: var(--semantic-space-page-gutter);
+  }
+
+  .site-header-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-2);
+  }
+
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-1);
+    text-decoration: none;
+  }
+
+  .site-logo img {
+    display: block;
+    inline-size: var(--primitive-space-6);
+    block-size: auto;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    flex: none;
+    font-size: var(--semantic-font-size-label);
+  }
+
+  nav a,
+  .site-install {
+    padding-block: var(--semantic-space-control-block);
+    color: var(--semantic-color-text-link);
+  }
+
+  .site-install {
+    flex: none;
+    padding-inline: var(--primitive-space-none);
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  nav a[aria-current='page'] {
+    font-weight: var(--semantic-font-weight-heading);
+  }
+
+  .site-install-icon {
+    --site-install-icon-offset: 1.5px;
+
+    display: block;
+    inline-size: var(--primitive-space-6);
+    block-size: var(--primitive-space-6);
+    translate: var(--primitive-space-none) var(--site-install-icon-offset);
+  }
+
+  .site-install-hover {
+    fill: var(--semantic-color-background-muted);
+    opacity: var(--primitive-space-none);
+  }
+
+  .site-install:focus-visible .site-install-hover {
+    opacity: var(--primitive-opacity-100);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-install:hover .site-install-hover {
+      opacity: var(--primitive-opacity-100);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-install-hover {
+      transition: opacity var(--semantic-motion-control-timing);
+    }
+  }
+</style>

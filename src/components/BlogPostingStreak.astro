@@ -1,0 +1,47 @@
+---
+interface Props {
+  count: number;
+}
+
+const { count } = Astro.props;
+---
+
+<p class="posting-streak">
+  <span>
+    <strong data-posting-streak-count>{count.toLocaleString('ja-JP')}</strong>日連続
+  </span>
+</p>
+
+<style>
+  .posting-streak {
+    position: absolute;
+    inset: var(--primitive-space-none);
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-2);
+    block-size: var(--primitive-space-none);
+    margin: var(--primitive-space-none);
+    color: var(--semantic-color-accent);
+    font-size: var(--primitive-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .posting-streak::before {
+    align-self: flex-start;
+    flex: auto;
+    border-block-start: var(--semantic-border-width-hairline) solid
+      var(--semantic-color-border-subtle);
+    content: '';
+  }
+
+  span {
+    text-box: trim-both text alphabetic;
+  }
+
+  strong {
+    font-size: var(--semantic-font-size-heading);
+    font-weight: var(--semantic-font-weight-heading);
+  }
+</style>

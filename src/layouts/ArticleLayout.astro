@@ -1,0 +1,187 @@
+---
+import ArticleAdjacent from '../components/ArticleAdjacent.astro';
+import ArticleComments from '../components/ArticleComments.astro';
+import ArticleLike from '../components/ArticleLike.astro';
+import ArticlePromotions from '../components/ArticlePromotions.astro';
+import ArticleRelated from '../components/ArticleRelated.astro';
+import ArticleShare from '../components/ArticleShare.astro';
+import ArticleSubscription from '../components/ArticleSubscription.astro';
+import BlogTagList from '../components/BlogTagList.astro';
+import { articleOpenGraphPath } from '../lib/site-open-graph';
+import { articleTags } from '../lib/blog-articles';
+import { authorName, siteName, siteUrl } from '../lib/site';
+import ArticleEmbed from './ArticleEmbed.astro';
+import Layout from './Layout.astro';
+import LinkCard from './LinkCard.astro';
+import { insertArticleBlocks } from '../lib/insert-link-cards';
+import type { ArticleNavigation } from '../lib/article-navigation';
+import type { BlogLinkCard } from '../lib/blog-link-card-source';
+import '../styles/tokens.css';
+import '../styles/article.css';
+import './codesandbox-embed.css';
+
+type Props = {
+  canonicalPath?: string;
+  noindex?: boolean;
+  sharedFont?: boolean;
+  linkCards?: BlogLinkCard[];
+  articleNavigation?: ArticleNavigation;
+  frontmatter: {
+    title: string;
+    publishedAt: string;
+    number?: number;
+    publicationId?: string;
+    summary?: string | null;
+    tags?: string[] | null;
+    keywords?: string[] | null;
+  };
+};
+const { canonicalPath, frontmatter, noindex, sharedFont, linkCards, articleNavigation } =
+  Astro.props;
+const blocks = insertArticleBlocks(await Astro.slots.render('default'), linkCards);
+const ruleImage = `${import.meta.env.BASE_URL}notebook-rule.svg`;
+const tickImage = `${import.meta.env.BASE_URL}notebook-ticks.svg`;
+const [year, month, day] = frontmatter.publishedAt.slice(0, 10).split('-');
+const tags = articleTags(frontmatter.tags);
+const keywords = [
+  ...new Set(
+    [...tags, ...(frontmatter.keywords ?? []).map((keyword) => keyword.trim())].filter(Boolean),
+  ),
+];
+const articleUrl = canonicalPath && siteUrl(canonicalPath);
+const likeSlug = canonicalPath && decodeURIComponent(canonicalPath.split('/').at(-2) ?? '');
+const jsonLd =
+  articleUrl &&
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: frontmatter.title,
+    description: frontmatter.summary?.trim() || undefined,
+    datePublished: frontmatter.publishedAt,
+    image: canonicalPath && siteUrl(import.meta.env.BASE_URL + articleOpenGraphPath(canonicalPath)),
+    keywords: keywords.length ? keywords : undefined,
+    author: { '@type': 'Person', name: authorName, url: siteUrl('me/') },
+    publisher: {
+      '@type': 'Organization',
+      name: siteName,
+      logo: { '@type': 'ImageObject', url: siteUrl('silverbirder-avatar.png') },
+    },
+    url: articleUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+  }).replaceAll('<', '\\u003c');
+const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
+---
+
+<Layout
+  title={frontmatter.title}
+  description={frontmatter.summary}
+  keywords={keywords.join(',')}
+  {canonicalPath}
+  currentPage="blog"
+  article
+  {noindex}
+  {sharedFont}
+>
+  <Fragment slot="head">
+    {jsonLd && (
+      // eslint-disable-next-line astro/no-set-html-directive -- JSON is serialized and less-than signs are escaped.
+      <script type="application/ld+json" set:html={jsonLd} />
+    )}
+    {articleUrl && <meta property="article:published_time" content={frontmatter.publishedAt} />}
+    {articleUrl && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+  </Fragment>
+  <div class={likeSlug ? 'article-frame' : undefined}>
+    <article
+      class="notebook"
+      data-pagefind-body
+      data-pagefind-sort={`date:${frontmatter.publishedAt}`}
+      data-pagefind-filter={`month:${frontmatter.publishedAt.slice(0, 7)}`}
+      data-publication-id={frontmatter.publicationId}
+      style={`--notebook-rule-image: url("${ruleImage}"); --notebook-tick-image: url("${tickImage}")`}
+    >
+      <header class="notebook-header">
+        <div class="notebook-meta" data-pagefind-ignore>
+          {frontmatter.number !== undefined && (
+            <p class="notebook-entry notebook-number">
+              <span class="notebook-entry-label notebook-meta-parts" lang="en">
+                <span class="notebook-entry-text">NO</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+              </span>
+              <span class="notebook-entry-text">{frontmatter.number}</span>
+            </p>
+          )}
+          <p class="notebook-entry">
+            <span class="notebook-entry-label notebook-entry-text" lang="en">
+              DATE
+            </span>
+            <time datetime={frontmatter.publishedAt}>
+              <span class="visually-hidden">{dateLabel}</span>
+              <span class="notebook-meta-parts" aria-hidden="true">
+                <span class="notebook-entry-text">{year}</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+                <span class="notebook-entry-text">{month}</span>
+                <span class="notebook-meta-dot" aria-hidden="true"></span>
+                <span class="notebook-entry-text">{day}</span>
+              </span>
+            </time>
+          </p>
+        </div>
+        <div class="notebook-heading">
+          <h1>{frontmatter.title}</h1>
+          {tags.length > 0 && (
+            <div class="notebook-tags" data-pagefind-ignore>
+              <BlogTagList {tags} />
+            </div>
+          )}
+        </div>
+      </header>
+      <div class="notebook-body">
+        {blocks.map((block) => {
+          if (typeof block === 'string') {
+            // eslint-disable-next-line astro/no-set-html-directive -- Only the already-rendered Astro slot is reused here.
+            return <Fragment set:html={block} />;
+          }
+          if ('provider' in block) return <ArticleEmbed embed={block} />;
+          return <LinkCard card={block} />;
+        })}
+      </div>
+      <div class="notebook-bottom" aria-hidden="true"></div>
+      {canonicalPath && <ArticlePromotions />}
+      {articleNavigation && (
+        <ArticleAdjacent previous={articleNavigation.previous} next={articleNavigation.next} />
+      )}
+      {canonicalPath && <ArticleSubscription />}
+    </article>
+    {likeSlug && canonicalPath && (
+      <div class="article-actions">
+        <ArticleLike slug={likeSlug} title={frontmatter.title} />
+        <ArticleShare
+          title={frontmatter.title}
+          url={siteUrl(`${import.meta.env.BASE_URL}${canonicalPath}`)}
+        />
+      </div>
+    )}
+  </div>
+  {canonicalPath && (
+    <div class="article-after">
+      {articleNavigation && <ArticleRelated related={articleNavigation.related} />}
+      {likeSlug && <ArticleComments slug={likeSlug} />}
+    </div>
+  )}
+</Layout>
+
+<style>
+  .article-after {
+    display: grid;
+    gap: var(--component-notebook-rule-spacing);
+    inline-size: min(
+      var(--semantic-content-width-reading),
+      calc(
+        var(--primitive-size-full) - var(--semantic-space-page-gutter) *
+          var(--primitive-ratio-double)
+      )
+    );
+    margin-inline: auto;
+    margin-block-end: var(--component-notebook-rule-spacing);
+  }
+</style>

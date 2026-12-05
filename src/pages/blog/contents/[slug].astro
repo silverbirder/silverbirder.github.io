@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getArticleRelated } from '../../../lib/article-navigation';
+import { articleSlug } from '../../../lib/article-slug';
+import { articlePath, siteUrl } from '../../../lib/site';
+import { jibunNoteCardImage } from '../../../lib/jibun-note-card-image';
+import { getBlogArticles } from '../../../lib/blog-articles';
+import { loadLinkCards } from '../../../lib/blog-link-card-source';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const articles = await getBlogArticles();
+  articles.sort(
+    (a, b) =>
+      Date.parse(a.article.data.publishedAt) - Date.parse(b.article.data.publishedAt) ||
+      a.article.id.localeCompare(b.article.id),
+  );
+  const navigation = getArticleRelated(articles);
+  const articlePaths = new Set(articles.map(({ article }) => articlePath(article.id)));
+  const linkCards = loadLinkCards().articles;
+  const siteOrigin = new URL(siteUrl()).origin;
+  const existing = import.meta.glob('./*.md');
+  const slugs = new Set(Object.keys(existing).map((path) => path.slice(2, -3)));
+  return articles.flatMap(({ article, noindex, sharedFont }, index) => {
+    const number = article.data.number ?? index + 1;
+    const slug = articleSlug(article.id);
+    if (slugs.has(slug)) throw new Error(`Multiple articles use the URL ${slug}`);
+    slugs.add(slug);
+    const legacy = article.data.draftId ? `cms-${article.data.draftId}` : undefined;
+    const canonical = {
+      params: { slug },
+      props: {
+        article,
+        number,
+        noindex,
+        sharedFont,
+        redirect: false,
+        articleNavigation: navigation.get(article.id),
+        linkCards: linkCards.get(article.id)?.map((card) => ({
+          ...card,
+          siteImagePath: jibunNoteCardImage(card.url, articlePaths, siteOrigin),
+        })),
+      },
+    };
+    if (!legacy || legacy === slug) return [canonical];
+    if (slugs.has(legacy)) throw new Error(`Multiple articles use the URL ${legacy}`);
+    slugs.add(legacy);
+    return [
+      canonical,
+      {
+        params: { slug: legacy },
+        props: { ...canonical.props, redirect: true },
+      },
+    ];
+  });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { article, number, noindex, sharedFont, redirect, articleNavigation, linkCards } =
+  Astro.props;
+if (redirect) {
+  return Astro.redirect(
+    `${import.meta.env.BASE_URL}blog/contents/${articleSlug(article.id)}/`,
+    301,
+  );
+}
+const { Content } = await render(article);
+---
+
+<ArticleLayout
+  canonicalPath={articlePath(article.id)}
+  frontmatter={{ ...article.data, number }}
+  {noindex}
+  sharedFont={sharedFont}
+  {linkCards}
+  {articleNavigation}
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,215 @@
+main:has(.me-tools) {
+  container-type: inline-size;
+}
+
+.me-profile-card {
+  --tool-card-layer: 1;
+  --tool-face-layer: 2;
+
+  isolation: isolate;
+}
+
+.me-hero:has(+ .me-tools) {
+  position: relative;
+  z-index: var(--tool-card-layer);
+}
+
+.me-tools {
+  --tool-panel-height: clamp(5rem, 12cqi, 6rem);
+  --tool-tuck: 0.56;
+  --tool-overhang: clamp(var(--primitive-space-2), 1.55cqi, var(--primitive-space-4));
+  --tool-band-width: min(
+    calc(100cqi - var(--primitive-space-2)),
+    calc(var(--primitive-size-full) + var(--tool-overhang) * 2)
+  );
+  --tool-cell-size: var(--primitive-space-6);
+  --tool-stamp-density: 1.34;
+  --tool-ink-start: 0.25;
+  --tool-roll-duration: 130s;
+  --tool-roll-rows: 3;
+  --tool-focus-background: color-mix(in srgb, var(--semantic-color-text-link) 24%, transparent);
+  --tool-reverse-outline: polygon(
+    0% 36%,
+    6% 17%,
+    19% 6%,
+    36% 1%,
+    50% 0%,
+    64% 1%,
+    81% 6%,
+    94% 17%,
+    100% 36%,
+    100% 65%,
+    94% 55%,
+    81% 45%,
+    64% 38%,
+    50% 36%,
+    36% 38%,
+    19% 45%,
+    6% 55%,
+    0% 65%
+  );
+  --tool-face-outline: polygon(
+    0% 41%,
+    6% 45%,
+    19% 49%,
+    36% 52%,
+    50% 53%,
+    64% 52%,
+    81% 49%,
+    94% 45%,
+    100% 41%,
+    100% 68%,
+    94% 78%,
+    81% 89%,
+    64% 96%,
+    50% 98%,
+    36% 96%,
+    19% 89%,
+    6% 78%,
+    0% 68%
+  );
+  --tool-reverse-color: color-mix(
+    in srgb,
+    var(--semantic-color-background-page) 71%,
+    var(--semantic-color-text-link)
+  );
+  --tool-reverse-highlight: color-mix(
+    in srgb,
+    var(--semantic-color-background-page) 88%,
+    var(--semantic-color-text-link)
+  );
+  --tool-face-edge: color-mix(
+    in srgb,
+    var(--semantic-color-background-page) 82%,
+    var(--semantic-color-text-link)
+  );
+  --tool-face-highlight: color-mix(
+    in srgb,
+    var(--semantic-color-background-page) 97%,
+    var(--semantic-color-text-link)
+  );
+  --tool-face-light: linear-gradient(
+    to right,
+    var(--tool-face-edge),
+    var(--tool-face-highlight) 34%,
+    var(--tool-face-highlight) 66%,
+    var(--tool-face-edge)
+  );
+
+  position: relative;
+  inline-size: var(--tool-band-width);
+  block-size: var(--tool-panel-height);
+  margin-inline: calc(
+    (var(--primitive-size-full) - var(--tool-band-width)) * var(--primitive-ratio-half)
+  );
+  margin-block-start: calc(
+    var(--tool-panel-height) * var(--tool-tuck) * var(--primitive-scale-negative)
+  );
+  pointer-events: none;
+}
+
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
+  .me-tools {
+    --tool-reverse-outline: shape(
+      from 0% 36%,
+      curve to 50% 0% with 1% 17% / 24% 0%,
+      curve to 100% 36% with 76% 0% / 99% 17%,
+      line to 100% 65%,
+      curve to 50% 36% with 96% 51% / 75% 36%,
+      curve to 0% 65% with 25% 36% / 4% 51%,
+      close
+    );
+    --tool-face-outline: shape(
+      from 0% 41%,
+      curve to 50% 53% with 4% 47% / 25% 53%,
+      curve to 100% 41% with 75% 53% / 96% 47%,
+      line to 100% 68%,
+      curve to 50% 98% with 96% 86% / 75% 98%,
+      curve to 0% 68% with 25% 98% / 4% 86%,
+      close
+    );
+  }
+}
+
+.me-tools::before {
+  position: absolute;
+  inset: var(--primitive-space-none);
+  background: linear-gradient(to bottom, var(--tool-reverse-highlight), var(--tool-reverse-color));
+  clip-path: var(--tool-reverse-outline);
+  content: '';
+}
+
+.me-tools .tool-chip-surface {
+  position: absolute;
+  z-index: var(--tool-face-layer);
+  inset: var(--primitive-space-none);
+  overflow: hidden;
+  background: var(--tool-face-light);
+  clip-path: var(--tool-face-outline);
+}
+
+.tool-chip-track {
+  display: flex;
+  inline-size: max-content;
+  animation: tool-chip-roll var(--tool-roll-duration) linear infinite paused;
+}
+
+.me-tools .tool-chip-strip {
+  display: grid;
+  flex: none;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--tool-roll-rows), var(--tool-cell-size));
+  grid-auto-columns: var(--tool-cell-size);
+  place-items: center;
+  margin: var(--primitive-space-none);
+  padding-block-start: calc(var(--tool-panel-height) * var(--tool-ink-start));
+}
+
+.tool-chip-control {
+  position: absolute;
+  inset: var(--primitive-space-none);
+  padding: var(--primitive-space-none);
+  border: none;
+  background: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.tool-chip-control:active {
+  cursor: grabbing;
+}
+
+.tool-chip-control:focus-visible {
+  background: var(--tool-focus-background);
+}
+
+@keyframes tool-chip-roll {
+  to {
+    transform: translateX(
+      calc(
+        var(--primitive-size-full) * var(--primitive-ratio-half) * var(--primitive-scale-negative)
+      )
+    );
+  }
+}
+
+.tool-chip {
+  --chip-scale: 1;
+  --chip-angle: 0deg;
+  --chip-x: var(--primitive-space-none);
+  --chip-y: var(--primitive-space-none);
+  --chip-size: calc(var(--tool-cell-size) * var(--tool-stamp-density) * var(--chip-scale));
+
+  inline-size: var(--chip-size);
+  block-size: var(--chip-size);
+  translate: var(--chip-x) var(--chip-y);
+  rotate: var(--chip-angle);
+}
+
+.tool-chip img {
+  display: block;
+  inline-size: var(--primitive-size-full);
+  block-size: var(--primitive-size-full);
+  object-fit: contain;
+}

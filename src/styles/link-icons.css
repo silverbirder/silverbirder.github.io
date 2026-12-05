@@ -1,0 +1,34 @@
+a .external-link-favicon,
+a .external-link-mark {
+  --link-icon-size: 0.875em;
+  --link-icon-offset: -0.1em;
+
+  position: relative;
+  inset-block-start: var(--link-icon-offset);
+  display: inline-block;
+  inline-size: var(--link-icon-size);
+  block-size: var(--link-icon-size);
+  margin-inline: var(--primitive-space-1);
+  vertical-align: middle;
+}
+
+a .external-link-favicon {
+  object-fit: contain;
+}
+
+a .external-link-tail {
+  white-space: nowrap;
+}
+
+a .external-link-tail::before {
+  /* WORD JOINER keeps the arrow with the end of the link label. */
+  content: '\2060';
+}
+
+.external-link-url {
+  word-break: break-all;
+}
+
+.external-link-url .external-link-head::after {
+  content: '\2060';
+}

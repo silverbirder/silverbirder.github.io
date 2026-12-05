@@ -1,0 +1,8 @@
+---
+import BlogArchive from '../components/BlogArchive.astro';
+import { getBlogArchive } from '../lib/blog-articles';
+
+const entries = await getBlogArchive();
+---
+
+<BlogArchive {entries} />

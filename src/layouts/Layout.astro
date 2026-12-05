@@ -1,0 +1,190 @@
+---
+import '../styles/tokens.css';
+import '../styles/link-icons.css';
+import { addExternalLinkIcons } from '../lib/external-link-icons';
+import { authorName, siteDescription, siteName, siteUrl } from '../lib/site';
+import { articleOpenGraphPath, siteOpenGraphPages } from '../lib/site-open-graph';
+import SiteAnalytics from '../components/SiteAnalytics.astro';
+import SiteHeader from './SiteHeader.astro';
+
+interface Props {
+  title: string;
+  description?: string | null;
+  keywords?: string;
+  canonicalPath?: string;
+  currentPage: 'home' | 'blog' | 'me';
+  article?: boolean;
+  noindex?: boolean;
+  sharedFont?: boolean;
+}
+const {
+  title,
+  description,
+  keywords,
+  canonicalPath,
+  currentPage,
+  article = false,
+  noindex,
+  sharedFont,
+} = Astro.props;
+const pageMetadata = {
+  home: {
+    path: '',
+    description: 'silverbirder のホームページ。ブログ記事や自己紹介などを掲載しています。',
+  },
+  blog: {
+    path: 'blog/',
+    description: 'ジブンノートのブログ記事一覧。技術や日々の学びをまとめています。',
+  },
+  me: {
+    path: 'me/',
+    description:
+      'ジブンノートについての紹介ページ。職歴や成果物、お気に入りの技術などを掲載しています。',
+  },
+};
+const page = pageMetadata[currentPage];
+const documentTitle = currentPage === 'home' ? title : `${title} | ${siteName}`;
+const base = import.meta.env.BASE_URL;
+const path = article ? canonicalPath : page.path;
+const canonical = path === undefined ? undefined : siteUrl(path);
+const siteImage = siteOpenGraphPages[currentPage];
+const ogImagePath = article && path ? articleOpenGraphPath(path) : `${siteImage.imagePath}.png`;
+const ogImageUrl = canonical && siteUrl(`${base}${ogImagePath}`);
+const ogImageAlt = article ? title : siteImage.title;
+const articleDescription = canonical ? siteDescription : undefined;
+const summary = description?.trim() || (article ? articleDescription : page.description);
+const blockIndexing = noindex || base !== '/' || canonical === undefined;
+const fontName = currentPage === 'home' ? 'home' : 'site';
+const deferFont = sharedFont || (currentPage === 'blog' && !article);
+const fontStylesheet = `${base}fonts/${fontName}.css`;
+const content = addExternalLinkIcons(await Astro.slots.render('default'), Astro.url);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    {summary && <meta name="description" content={summary} />}
+    {keywords && <meta name="keywords" content={keywords} />}
+    {blockIndexing && <meta name="robots" content="noindex" />}
+    {canonical && (
+      <meta
+        name="googlebot"
+        content={`${blockIndexing ? 'noindex' : 'index'},follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1`}
+      />
+    )}
+    {canonical && <SiteAnalytics />}
+    {canonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta name="author" content={authorName} />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:locale" content="ja_JP" />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        <meta property="og:title" content={title} />
+        {summary && <meta property="og:description" content={summary} />}
+        <meta property="og:url" content={canonical} />
+        {ogImageUrl && (
+          <>
+            <meta property="og:image" content={ogImageUrl} />
+            <meta property="og:image:alt" content={ogImageAlt} />
+            <meta name="twitter:image" content={ogImageUrl} />
+            <meta name="twitter:image:alt" content={ogImageAlt} />
+          </>
+        )}
+        <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:creator" content={`@${authorName}`} />
+        <meta name="twitter:title" content={title} />
+        {summary && <meta name="twitter:description" content={summary} />}
+      </>
+    )}
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}icon/32`} />
+    <link rel="apple-touch-icon" href={`${base}apple-icon`} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={`${base}rss.xml`} />
+    <link rel="me" href="https://github.com/silverbirder" />
+    <link rel="webmention" href="https://webmention.io/silverbirder.github.io/webmention" />
+    {deferFont ? (
+      <>
+        <link
+          rel="stylesheet"
+          href={fontStylesheet}
+          media="print"
+          onload="const showStyles=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>this.setAttribute('media','all')));if(document.readyState==='complete')showStyles();else window.addEventListener('load',showStyles,{once:true})"
+        />
+        <noscript>
+          <link rel="stylesheet" href={fontStylesheet} />
+        </noscript>
+      </>
+    ) : (
+      <link rel="stylesheet" href={fontStylesheet} />
+    )}
+    {article && <link rel="preconnect" href="https://res.cloudinary.com" />}
+    <slot name="head" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <style is:global>
+      @import 'kiso.css' layer(kiso);
+
+      @layer kiso {
+        /* 埋め込み先が書き換えるiframeの高さ属性を使う。 */
+        :where([data-embed] iframe) {
+          block-size: revert-layer;
+        }
+      }
+
+      .notebook-body [data-embed] iframe {
+        box-sizing: content-box;
+        height: revert-layer;
+      }
+
+      :root {
+        color-scheme: only light;
+        background-color: var(--semantic-color-background-page);
+      }
+
+      :root:has(.site-header) {
+        scroll-padding-block-start: var(--component-site-header-offset);
+      }
+
+      body {
+        font-family: var(--semantic-font-family-body);
+        font-synthesis: none;
+      }
+
+      a:has(.link-underline) {
+        text-decoration: none;
+      }
+
+      .link-underline {
+        --underline-color: transparent;
+
+        text-decoration: underline var(--semantic-border-width-hairline) var(--underline-color);
+        text-underline-offset: var(--semantic-text-link-underline-offset);
+        transition: text-decoration-color var(--semantic-motion-control-timing);
+      }
+
+      a:is(:hover, :focus-visible) .link-underline {
+        --underline-color: currentColor;
+      }
+    </style>
+  </head>
+  <body>
+    {currentPage !== 'home' && <SiteHeader />}
+    <main style="container: page / inline-size">
+      {
+        // eslint-disable-next-line astro/no-set-html-directive -- Reuses the already-rendered Astro slot.
+        <Fragment set:html={content} />
+      }
+    </main>
+    {import.meta.env.PROD && <script is:inline type="module" src={`${base}site-pwa.js`}></script>}
+  </body>
+</html>

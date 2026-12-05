@@ -1,0 +1,478 @@
+---
+import BlogActiveFilter from './BlogActiveFilter.astro';
+import BlogArchiveEntry from './BlogArchiveEntry.astro';
+import BlogFind from './BlogFind.astro';
+import BlogMonthNav from './BlogMonthNav.astro';
+import BlogPostingStreak from './BlogPostingStreak.astro';
+import type { BlogArchiveEntry as ArchiveEntry } from '../lib/blog-articles';
+import Layout from '../layouts/Layout.astro';
+import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';
+import '../styles/site-page.css';
+
+interface Props {
+  entries: ArchiveEntry[];
+  tag?: string;
+}
+const { entries, tag } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const postingDays = tag ? [] : getPostingDays(entries.map(({ publishedAt }) => publishedAt));
+const streak = countConsecutiveDays(postingDays);
+const pinned = tag ? undefined : entries.find((entry) => entry.pinned);
+const pinnedMonth = pinned?.publishedAt.slice(0, 7);
+const pinnedMonthAnchor =
+  pinnedMonth &&
+  !entries.some((entry) => entry !== pinned && entry.publishedAt.startsWith(pinnedMonth))
+    ? `month-${pinnedMonth}`
+    : undefined;
+const firstYear = entries.find((entry) => entry !== pinned)?.publishedAt.slice(0, 4);
+const years = Map.groupBy(entries, ({ publishedAt }) => publishedAt.slice(0, 4));
+const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))];
+---
+
+<Layout title={tag ? `${tag}の記事` : 'ブログ'} currentPage="blog">
+  <Fragment slot="head">
+    <style is:inline>
+      .site-page.blog-archive {
+        --page-top-space: clamp(
+          var(--semantic-space-control-block),
+          5cqw - 1.75rem,
+          var(--semantic-space-control-inline)
+        );
+      }
+    </style>
+  </Fragment>
+  <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
+    {!tag && (
+      <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
+    )}
+    {pinned && (
+      <div class="archive-year archive-pinned" data-pinned-group>
+        <ul>
+          <BlogArchiveEntry entry={pinned} monthAnchor={pinnedMonthAnchor} pinned />
+        </ul>
+      </div>
+    )}
+    <div class="archive-actions">
+      <BlogActiveFilter {tag} />
+      {months.length > 0 && (
+        <button
+          class="archive-action archive-month-button"
+          type="button"
+          aria-label="年月で移動"
+          aria-haspopup="dialog"
+          aria-controls="archive-month-dialog"
+          data-open-month-dialog
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="0.6"
+            aria-hidden="true"
+          >
+            <path d="M3 10V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3Z" fill="currentColor" stroke="none" />
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1" />
+          </svg>
+        </button>
+      )}
+      <button
+        class="archive-action"
+        type="button"
+        aria-label="記事を検索"
+        aria-haspopup="dialog"
+        aria-controls="archive-search-dialog"
+        data-open-find-dialog
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="0.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+      </button>
+      <button
+        class="archive-action"
+        type="button"
+        aria-label="タグ一覧"
+        aria-haspopup="dialog"
+        aria-controls="archive-tags-dialog"
+        data-open-find-dialog
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="0.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 14 14 3h7v7L10 21Z" />
+          <circle cx="16" cy="8" r="2" />
+        </svg>
+      </button>
+    </div>
+    <aside class="archive-sidebar" aria-label="記事を探す">
+      <BlogMonthNav months={months} />
+      <BlogFind {tag} />
+    </aside>
+    <div class="archive-entries">
+      {!tag && (
+        <div
+          class="archive-year archive-search-skeleton"
+          data-search-skeleton
+          hidden
+          aria-hidden="true"
+        >
+          <div class="archive-year-header">
+            <span class="archive-skeleton-bar archive-skeleton-year" />
+          </div>
+          <ul>
+            {Array.from({ length: 6 }, () => (
+              <li class="archive-entry">
+                <div class="archive-skeleton-row">
+                  <span class="archive-skeleton-bar archive-skeleton-date" />
+                  <span class="archive-skeleton-bar archive-skeleton-title" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {[...years].map(([year, articles]) => {
+        let previousMonth: string | undefined;
+
+        return (
+          <section
+            class="archive-year"
+            aria-labelledby={`archive-${year}`}
+            hidden={articles.length === 1 && articles[0] === pinned}
+          >
+            <div class="archive-year-header">
+              <h2 id={`archive-${year}`}>{year}年</h2>
+            </div>
+            <div class="archive-year-list">
+              {year === firstYear && postingDays.length > 0 && <BlogPostingStreak count={streak} />}
+              <ul>
+                {articles.map((article) => {
+                  if (article === pinned) return <template data-pinned-origin />;
+
+                  const month = article.publishedAt.slice(0, 7);
+                  const startsMonth = month !== previousMonth;
+                  previousMonth = month;
+
+                  return (
+                    <BlogArchiveEntry
+                      entry={article}
+                      monthAnchor={startsMonth ? `month-${month}` : undefined}
+                    />
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
+      {!tag && <div data-search-tail hidden aria-hidden="true"></div>}
+    </div>
+  </div>
+</Layout>
+
+<script src="../scripts/blog-search.ts"></script>
+
+<style is:global>
+  :root:has(.blog-archive) {
+    --archive-content-width: 52rem;
+    --archive-nav-width: 13rem;
+    --archive-nav-gap: clamp(var(--semantic-space-control-block), 4vw, 3rem);
+    --archive-layout-width: calc(
+      var(--archive-content-width) + var(--archive-nav-gap) + var(--archive-nav-width)
+    );
+  }
+
+  .site-page.blog-archive {
+    --archive-bar-size: 2.5rem;
+    --archive-actions-layer: 2;
+    --archive-anchor-offset: var(--archive-bar-size);
+    --archive-sticky-top: calc(var(--component-site-header-offset) + var(--archive-bar-size));
+    --archive-sidebar-width: clamp(0px, 52cqw - 26rem, var(--archive-nav-width));
+    --archive-sidebar-gap: clamp(
+      0px,
+      (var(--archive-sidebar-width) - 5rem) / 2,
+      var(--archive-nav-gap)
+    );
+    --archive-year-width: clamp(6rem, min(24cqw - 5.5rem, 30rem - 30cqw), 9rem);
+    --archive-year-spacing-inline: clamp(0px, 65cqw - 28rem, var(--archive-year-width));
+    --archive-year-spacing-block: clamp(0px, 23rem - 38cqw, var(--archive-bar-size));
+
+    display: grid;
+    isolation: isolate;
+    grid-template-columns: minmax(var(--primitive-space-none), 1fr) var(--archive-sidebar-width);
+    column-gap: var(--archive-sidebar-gap);
+    grid-template-areas: 'intro sidebar' 'actions sidebar' 'pinned sidebar' 'entries sidebar';
+    grid-template-rows: auto auto auto minmax(var(--primitive-space-none), 1fr);
+    max-inline-size: var(--archive-layout-width);
+  }
+
+  .archive-sidebar {
+    --archive-sidebar-available-height: calc(
+      100dvh - var(--archive-sticky-top) - var(--semantic-space-control-block)
+    );
+    --archive-sidebar-opacity: clamp(0, (var(--archive-sidebar-width) - 9rem) / 2rem, 1);
+
+    position: sticky;
+    inset-block-start: var(--archive-sticky-top);
+    grid-area: sidebar;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe end;
+    block-size: var(--archive-sidebar-available-height);
+    min-inline-size: var(--primitive-space-none);
+    gap: var(--semantic-space-control-block);
+    padding-block-start: var(--semantic-space-control-block);
+    overflow: clip;
+    opacity: var(--archive-sidebar-opacity);
+  }
+
+  .archive-sidebar > .month-nav {
+    align-self: flex-end;
+    flex: none;
+    margin-block-end: auto;
+  }
+
+  .archive-actions {
+    grid-area: actions;
+    position: sticky;
+    inset-block-start: var(--component-site-header-offset);
+    z-index: var(--archive-actions-layer);
+    align-self: start;
+    display: flex;
+    justify-content: flex-end;
+    background-color: var(--semantic-color-background-page);
+  }
+
+  .archive-action {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--archive-bar-size);
+    block-size: var(--archive-bar-size);
+    padding: var(--primitive-space-none);
+    border: none;
+    border-radius: var(--primitive-radius-full);
+    background: none;
+    color: var(--semantic-color-text-link);
+    cursor: pointer;
+  }
+
+  :is(.archive-action, .archive-search-button, .archive-entry-link) {
+    transition: background-color var(--semantic-motion-control-timing);
+  }
+
+  :is(.archive-action, .archive-search-button, .archive-entry-link):is(:active, :focus-visible) {
+    background-color: var(--semantic-color-background-muted);
+  }
+
+  @media (hover: hover) {
+    :is(.archive-action, .archive-search-button, .archive-entry-link):hover {
+      background-color: var(--semantic-color-background-muted);
+    }
+  }
+
+  .archive-month-button[inert] {
+    visibility: hidden;
+  }
+
+  .posting-streak[data-behind-toolbar] {
+    visibility: hidden;
+  }
+
+  .archive-entries {
+    grid-area: entries;
+  }
+
+  .archive-entry {
+    border-block-end: var(--semantic-border-width-hairline) solid
+      var(--semantic-color-border-subtle);
+    scroll-margin-block-start: var(--archive-anchor-offset);
+  }
+
+  .archive-entry-link > span {
+    overflow-wrap: anywhere;
+  }
+
+  .archive-pin {
+    align-self: center;
+  }
+
+  .archive-year {
+    --archive-date-width: 3.75rem;
+    --archive-row-spacing: 0.75rem;
+    --archive-year-spacing: 2.5rem;
+
+    display: grid;
+    grid-template-columns: var(--archive-year-spacing-inline) minmax(
+        var(--primitive-space-none),
+        1fr
+      );
+    grid-template-areas: 'year articles';
+    margin-block-end: var(--archive-year-spacing);
+  }
+
+  .archive-pinned {
+    grid-area: pinned;
+    margin: var(--primitive-space-none);
+  }
+
+  .archive-pinned li {
+    border-block-end: none;
+    background: var(--semantic-color-background-muted);
+  }
+
+  .archive-year-header {
+    grid-area: year;
+    position: sticky;
+    z-index: var(--archive-actions-layer);
+    align-self: start;
+    inset-block-start: calc(
+      var(--component-site-header-offset) +
+        min(var(--archive-bar-size), var(--archive-year-spacing-inline))
+    );
+    min-block-size: var(--archive-year-spacing-block);
+    align-content: center;
+  }
+
+  .archive-year-header h2 {
+    inline-size: max-content;
+    padding-inline-end: var(--semantic-space-control-block);
+    background-color: var(--semantic-color-background-page);
+  }
+
+  .archive-year > :is(ul, .archive-year-list) {
+    grid-area: articles;
+  }
+
+  .archive-year h2 {
+    margin-block: var(--primitive-space-none);
+    color: var(--semantic-color-accent);
+    font-size: var(--semantic-font-size-heading);
+    text-box: trim-start cap alphabetic;
+  }
+
+  .archive-year-list {
+    position: relative;
+  }
+
+  .archive-year:not(.archive-pinned) > :is(ul, .archive-year-list) {
+    margin-block-start: var(--archive-year-spacing-block);
+  }
+
+  .archive-year ul {
+    margin: var(--primitive-space-none);
+    padding: var(--primitive-space-none);
+    border-block-start: var(--semantic-border-width-hairline) solid
+      var(--semantic-color-border-subtle);
+    list-style: none;
+  }
+
+  .posting-streak + ul {
+    --rule-color: transparent;
+
+    border-block-start-color: var(--rule-color);
+  }
+
+  :is(.archive-entry-link, .archive-skeleton-row) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: var(--archive-date-width) minmax(var(--primitive-space-none), 1fr);
+    gap: var(--archive-row-spacing);
+    padding: var(--archive-row-spacing);
+    line-height: var(--semantic-line-height-body);
+  }
+
+  .archive-year time {
+    font-size: var(--semantic-font-size-label);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .archive-search-skeleton {
+    --skeleton-year-width: 4.5rem;
+    --skeleton-title-width: 28ch;
+    --skeleton-short-title-width: 18ch;
+    --skeleton-bar-height: 0.625em;
+  }
+
+  .archive-skeleton-bar {
+    display: block;
+    align-self: center;
+    inline-size: var(--primitive-size-full);
+    block-size: var(--skeleton-bar-height);
+    --skeleton-base-color-weight: 84%;
+
+    border-radius: calc(var(--primitive-space-1) * var(--primitive-ratio-half));
+    background: color-mix(
+      in srgb,
+      var(--semantic-color-border-subtle) var(--skeleton-base-color-weight),
+      var(--semantic-color-text-link)
+    );
+  }
+
+  .archive-skeleton-year {
+    inline-size: var(--skeleton-year-width);
+    font-size: var(--semantic-font-size-heading);
+  }
+
+  .archive-skeleton-date {
+    inline-size: var(--primitive-space-8);
+  }
+
+  .archive-skeleton-title {
+    max-inline-size: var(--skeleton-title-width);
+  }
+
+  .archive-search-skeleton li:nth-child(even) .archive-skeleton-title {
+    max-inline-size: var(--skeleton-short-title-width);
+  }
+
+  .archive-skeleton-row {
+    min-block-size: calc(var(--semantic-line-height-body) * var(--semantic-font-size-body));
+  }
+
+  .archive-search-status {
+    grid-area: intro;
+    margin: var(--primitive-space-none);
+    margin-block-end: var(--semantic-space-control-block);
+  }
+
+  .archive-search-status:is(:empty, [data-announcement-only]) {
+    position: absolute;
+    inline-size: var(--primitive-size-css-pixel);
+    block-size: var(--primitive-size-css-pixel);
+    overflow: hidden;
+    clip-path: inset(var(--primitive-size-full));
+    white-space: nowrap;
+  }
+
+  .archive-year[hidden],
+  .archive-year li[hidden] {
+    display: none;
+  }
+
+  .archive-entries [data-search-tail] {
+    min-block-size: var(--primitive-size-css-pixel);
+  }
+</style>

@@ -161,3 +161,24 @@ Then('同じブログのURLにfaviconとカードを表示できる', function (
   assert.equal(decorated.match(/src="\/silverbirder-avatar\.png"/gu)?.length, 1);
   assert.ok(!decorated.includes('external-link-mark'));
 });
+
+Then('外部のカードも本文リンクも別タブで開く', function () {
+  const html = [
+    '<a href="https://www.amazon.co.jp/dp/test" target="_self" rel="sponsored opener">Amazonで見る</a>',
+    '<a class="link-card" href="https://www.aprica.jp/">カード</a>',
+    '<a href="https://www.aprica.jp/manual.pdf">説明書</a>',
+    '<a href="https://example.com/image"><img src="/thumb.png" alt="写真"></a>',
+    '<a href="https://silverbirder.github.io/blog/contents/20261204/">前の記事</a>',
+    '<a href="/me/">自己紹介</a>',
+  ].join('');
+  const output = addExternalLinkIcons(html, new URL('https://silverbirder.github.io/'));
+  assert.equal(output.match(/target="_blank"/gu)?.length, 4);
+  assert.match(output, /target="_blank" rel="sponsored noopener noreferrer"/u);
+  assert.ok(
+    output.includes(
+      '<a href="https://silverbirder.github.io/blog/contents/20261204/">前の記事</a>',
+    ),
+  );
+  assert.ok(output.includes('<a href="/me/">自己紹介</a>'));
+  assert.ok(!output.includes('target="_self"'));
+});

@@ -25,6 +25,19 @@ function externalHostname(link: Html.Element, page: URL) {
   return url.hostname;
 }
 
+function isSameSiteArticleLink(link: Html.Element) {
+  const url = URL.parse(attribute(link, 'href') ?? '');
+  if (url?.hostname !== siteHostname || !['http:', 'https:'].includes(url.protocol)) return false;
+  for (
+    let ancestor = link.parentNode;
+    ancestor && 'tagName' in ancestor;
+    ancestor = ancestor.parentNode
+  ) {
+    if (attribute(ancestor, 'class')?.split(/\s+/u).includes('notebook-body')) return true;
+  }
+  return false;
+}
+
 function labelLocation(link: Html.Element) {
   const descendants = [...elements(link)];
   const label = descendants.find(
@@ -36,7 +49,7 @@ function labelLocation(link: Html.Element) {
   return (label ?? link).sourceCodeLocation;
 }
 
-function iconMarkup(link: Html.Element, favicon: string) {
+function iconMarkup(link: Html.Element, favicon: string, tail: string) {
   const [label] = link.childNodes;
   const bareUrl =
     link.childNodes.length === 1 &&
@@ -46,32 +59,38 @@ function iconMarkup(link: Html.Element, favicon: string) {
   return bareUrl
     ? {
         start: `<span class="external-link-url"><span class="external-link-head" aria-hidden="true">${favicon}</span>`,
-        end: `${externalMark}</span>`,
+        end: `${tail}</span>`,
       }
-    : { start: favicon, end: externalMark };
+    : { start: favicon, end: tail };
 }
 
-function faviconMarkup(link: Html.Element, hostname: string) {
+function faviconMarkup(link: Html.Element, hostname: string, local?: string) {
   const preferred = URL.parse(attribute(link, 'data-link-favicon') ?? '');
   const src =
-    preferred?.protocol === 'https:'
+    local ??
+    (preferred?.protocol === 'https:'
       ? preferred.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
-      : `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`;
+      : `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`);
   return `<img class="external-link-favicon" src="${src}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 }
 
-export function addExternalLinkIcons(markup: string, page: URL) {
+function iconsForLink(link: Html.Element, page: URL, articleFavicon?: string) {
+  const hostname = externalHostname(link, page);
+  const local = articleFavicon && isSameSiteArticleLink(link) ? articleFavicon : undefined;
+  if (!hostname && !local) return;
+  const favicon = faviconMarkup(link, hostname ?? siteHostname, local);
+  return iconMarkup(link, favicon, hostname ? externalMark : '');
+}
+
+export function addExternalLinkIcons(markup: string, page: URL, articleFavicon?: string) {
   const inserts: { offset: number; content: string }[] = [];
   const fragment = parseFragment(markup, { sourceCodeLocationInfo: true });
   for (const link of elements(fragment)) {
     if (link.tagName !== 'a' || link.childNodes.length === 0) continue;
-    const hostname = externalHostname(link, page);
-    if (!hostname) continue;
-
+    const icons = iconsForLink(link, page, articleFavicon);
+    if (!icons) continue;
     const location = labelLocation(link);
     if (!location?.startTag || !location.endTag) continue;
-
-    const icons = iconMarkup(link, faviconMarkup(link, hostname));
     inserts.push(
       { offset: location.startTag.endOffset, content: icons.start },
       { offset: location.endTag.startOffset, content: icons.end },

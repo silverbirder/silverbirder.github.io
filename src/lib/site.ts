@@ -1,4 +1,4 @@
-import { articleSlug } from './article-slug';
+import { articleSlug } from './article-slug.ts';
 
 export const siteName = 'ジブンノート';
 export const siteDescription = 'silverbirderのジブンノート';

@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { books, career, profileDetails, profiles, services } from '../lib/me-content';
 import tools from '../lib/me-tools.json';
 import MeToolBricks from '../components/MeToolBricks.astro';
+import ShowcaseCard from '../components/ShowcaseCard.astro';
 import '../styles/site-page.css';
 import '../styles/me.css';
 
@@ -204,41 +205,25 @@ const profileTools = profileToolNames
     <section id="works" class="me-section" aria-labelledby="me-works-heading">
       <h2 id="me-works-heading">成果物</h2>
       <h3>書籍</h3>
-      <div class="me-cards">
+      <div class="showcase-cards">
         {books.map((book) => (
-          <article class="me-card">
-            <img src={book.cover} alt="" width="72" height="100" loading="lazy" decoding="async" />
-            <div>
-              <h4>{book.title}</h4>
-              <p>{book.description}</p>
-              <ul class="me-links me-card-links">
-                <li>
-                  <a target="_blank" rel="noopener" href={book.amazon}>
-                    <span class="link-underline">amazon で見る</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </article>
+          <ShowcaseCard
+            title={book.title}
+            thumbnailUrl={book.cover}
+            description={book.description}
+            link={{ href: book.amazon, label: 'amazon で見る', newTab: true }}
+          />
         ))}
       </div>
       <h3>Webサービス</h3>
-      <div class="me-cards">
+      <div class="showcase-cards">
         {services.map(({ name, image, description, href, linkFavicon }) => (
-          <article class="me-card">
-            <img src={image} alt="" width="72" height="100" loading="lazy" decoding="async" />
-            <div>
-              <h4>{name}</h4>
-              <p>{description}</p>
-              <ul class="me-links me-card-links">
-                <li>
-                  <a target="_blank" rel="noopener" href={href} data-link-favicon={linkFavicon}>
-                    <span class="link-underline">サイトを見る</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </article>
+          <ShowcaseCard
+            title={name}
+            thumbnailUrl={image}
+            {description}
+            link={{ href, label: 'サイトを見る', newTab: true, favicon: linkFavicon }}
+          />
         ))}
       </div>
     </section>

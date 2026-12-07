@@ -1,0 +1,127 @@
+---
+type Props = {
+  as?: 'article' | 'li';
+  headingAs?: 'h2' | 'h4';
+  title: string;
+  description?: string;
+  thumbnailUrl?: string;
+  link?: {
+    href: string;
+    label: string;
+    newTab?: boolean;
+    favicon?: string;
+  };
+};
+
+const {
+  as: Card = 'article',
+  headingAs: Heading = 'h4',
+  title,
+  description,
+  thumbnailUrl,
+  link,
+} = Astro.props;
+---
+
+<Card class="showcase-card">
+  {thumbnailUrl && (
+    <img
+      class="showcase-card-image"
+      src={thumbnailUrl}
+      alt=""
+      width="72"
+      height="100"
+      loading="lazy"
+      decoding="async"
+    />
+  )}
+  <div class="showcase-card-content">
+    <Heading class="showcase-card-title">{title}</Heading>
+    {description && <p class="showcase-card-description">{description}</p>}
+    {link && (
+      <a
+        class="showcase-card-link"
+        href={link.href}
+        target={link.newTab ? '_blank' : undefined}
+        rel={link.newTab ? 'noopener' : undefined}
+        data-link-favicon={link.favicon}
+      >
+        <span class="link-underline">{link.label}</span>
+      </a>
+    )}
+  </div>
+</Card>
+
+<style is:global>
+  .showcase-cards {
+    --showcase-card-min-column: 19rem;
+    --showcase-card-column-growth: 1fr;
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(var(--primitive-size-full), var(--showcase-card-min-column)),
+        var(--showcase-card-column-growth)
+      )
+    );
+    gap: var(--primitive-space-2);
+  }
+
+  .showcase-card {
+    --showcase-card-padding: calc(var(--primitive-space-2) + var(--primitive-space-1));
+    --showcase-card-radius: calc(var(--showcase-card-padding) + var(--primitive-space-1));
+
+    display: flex;
+    align-items: start;
+    gap: var(--primitive-space-2);
+    padding: var(--showcase-card-padding);
+    border-radius: var(--showcase-card-radius);
+    background: linear-gradient(
+        var(--semantic-color-background-muted),
+        var(--semantic-color-background-muted)
+      )
+      var(--semantic-color-background-page);
+  }
+
+  .showcase-card-image {
+    flex: none;
+    display: block;
+    block-size: auto;
+    border-radius: calc(var(--showcase-card-radius) - var(--showcase-card-padding));
+  }
+
+  .showcase-card-content {
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+    align-self: stretch;
+    min-inline-size: var(--primitive-space-none);
+    overflow-wrap: anywhere;
+  }
+
+  .showcase-card-title,
+  .showcase-card-description {
+    margin: var(--primitive-space-none);
+  }
+
+  .showcase-card-title {
+    --showcase-card-title-optical-offset: 1px;
+
+    padding-block-start: var(--showcase-card-title-optical-offset);
+    font-size: var(--semantic-font-size-body);
+    text-box: trim-start cap alphabetic;
+  }
+
+  .showcase-card-description,
+  .showcase-card-link {
+    font-size: var(--semantic-font-size-label);
+  }
+
+  .showcase-card-link {
+    display: block;
+    inline-size: fit-content;
+    margin-block-start: auto;
+    margin-inline-start: auto;
+  }
+</style>

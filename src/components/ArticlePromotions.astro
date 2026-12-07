@@ -1,73 +1,43 @@
 ---
+import ShowcaseCard from './ShowcaseCard.astro';
 import { articlePromotions } from '../lib/article-promotions';
 ---
 
 {articlePromotions.length > 0 && (
-  <ul id="article-promotions" class="article-promotions" aria-label="お知らせ" data-pagefind-ignore>
+  <ul
+    id="article-promotions"
+    class="showcase-cards article-promotions"
+    aria-label="お知らせ"
+    data-pagefind-ignore
+  >
     {articlePromotions.map(({ title, thumbnailUrl, description, href }) => (
-      <li>
-        {thumbnailUrl && (
-          <img src={thumbnailUrl} alt="" width="72" height="100" loading="lazy" decoding="async" />
-        )}
-        <div>
-          <h2>{title}</h2>
-          {description && <p>{description}</p>}
-          {href && (
-            <a href={href}>
-              <span class="link-underline">
-                {new URL(href).hostname.replace(/^www\./u, '') === 'amazon.co.jp'
-                  ? 'amazon で見る'
-                  : '詳しく見る'}
-              </span>
-            </a>
-          )}
-        </div>
-      </li>
+      <ShowcaseCard
+        as="li"
+        headingAs="h2"
+        {title}
+        {description}
+        {thumbnailUrl}
+        link={
+          href
+            ? {
+                href,
+                label:
+                  new URL(href).hostname.replace(/^www\./u, '') === 'amazon.co.jp'
+                    ? 'amazon で見る'
+                    : '詳しく見る',
+              }
+            : undefined
+        }
+      />
     ))}
   </ul>
 )}
 
 <style>
   .article-promotions {
-    display: grid;
-    gap: var(--semantic-space-control-block);
     margin: var(--component-notebook-rule-spacing) var(--primitive-space-none)
       var(--primitive-space-none);
     padding: var(--primitive-space-none);
     list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--semantic-space-control-inline);
-    padding: var(--semantic-space-control-inline);
-    border-radius: var(--primitive-space-2);
-    background: var(--semantic-color-background-muted);
-  }
-
-  img {
-    flex: none;
-    object-fit: contain;
-  }
-
-  h2,
-  p {
-    margin: var(--primitive-space-none);
-    overflow-wrap: anywhere;
-  }
-
-  h2 {
-    font-size: var(--semantic-font-size-body);
-  }
-
-  a {
-    display: inline-block;
-  }
-
-  p,
-  a {
-    margin-block-start: var(--primitive-space-1);
-    font-size: var(--semantic-font-size-label);
   }
 </style>

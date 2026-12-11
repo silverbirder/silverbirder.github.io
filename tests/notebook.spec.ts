@@ -629,6 +629,47 @@ test('記事末尾のタグから該当する記事一覧を開ける', async ({
   await expect(tags).toHaveCount(0);
 });
 
+test('ブログ一覧の検索欄のフォーカスリングがサイドバー内に収まる', async ({ page }) => {
+  await page.goto('/blog/');
+  const sidebar = page.getByRole('complementary', { name: '記事を探す' });
+  const searchBox = sidebar.getByRole('searchbox', { name: 'タイトル・本文を検索' });
+
+  await searchBox.focus();
+
+  const ring = await searchBox.evaluate((input) => {
+    const sidebarBounds = input.closest('.archive-sidebar')!.getBoundingClientRect();
+    const inputBounds = input.getBoundingClientRect();
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(input);
+    const width = Number.parseFloat(outlineWidth);
+    const reach = width + Number.parseFloat(outlineOffset);
+
+    return {
+      style: outlineStyle,
+      width,
+      left: inputBounds.left - reach - sidebarBounds.left,
+      right: sidebarBounds.right - (inputBounds.right + reach),
+    };
+  });
+  expect(ring.style).not.toBe('none');
+  expect(ring.width).toBeGreaterThan(0);
+  expect(ring.left).toBeGreaterThanOrEqual(0);
+  expect(ring.right).toBeGreaterThanOrEqual(0);
+});
+
+test('縦長の画面ではブログ一覧のタグが上半分から始まる', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1920 });
+
+  await page.goto('/blog/');
+
+  const sidebar = page.getByRole('complementary', { name: '記事を探す' });
+  const firstTag = sidebar.getByRole('list', { name: 'タグ' }).getByRole('link').first();
+  await expect(firstTag).toBeInViewport();
+  const relativeTop = await firstTag.evaluate(
+    (tag) => tag.getBoundingClientRect().top / innerHeight,
+  );
+  expect(relativeTop).toBeLessThan(0.5);
+});
+
 test.describe('記事のいいね', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 

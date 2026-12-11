@@ -238,7 +238,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     align-self: start;
     display: flex;
     flex-direction: column;
-    justify-content: safe end;
     block-size: var(--archive-sidebar-available-height);
     min-inline-size: var(--primitive-space-none);
     gap: var(--semantic-space-control-block);
@@ -250,7 +249,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   .archive-sidebar > .month-nav {
     align-self: flex-end;
     flex: none;
-    margin-block-end: auto;
   }
 
   .archive-actions {

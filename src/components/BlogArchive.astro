@@ -4,11 +4,7 @@ import BlogArchiveEntry from './BlogArchiveEntry.astro';
 import BlogFind from './BlogFind.astro';
 import BlogMonthNav from './BlogMonthNav.astro';
 import BlogPostingStreak from './BlogPostingStreak.astro';
-import {
-  blogTagHref,
-  blogTagPath,
-  type BlogArchiveEntry as ArchiveEntry,
-} from '../lib/blog-articles';
+import { blogTagPath, type BlogArchiveEntry as ArchiveEntry } from '../lib/blog-articles';
 import { getBlogTopics } from '../lib/blog-topics';
 import Layout from '../layouts/Layout.astro';
 import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';

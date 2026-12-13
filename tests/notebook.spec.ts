@@ -617,6 +617,26 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
   await expect(page.locator('meta[name="description"]')).toHaveCount(0);
 });
 
+test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {
+  const sitemap = await page.request.get('/sitemap.xml');
+  const xml = await sitemap.text();
+
+  expect(sitemap.status()).toBe(200);
+  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/contents/20261101/</loc>');
+  expect(xml).not.toContain(
+    '<loc>https://silverbirder.github.io/blog/contents/sitemap-noindex/</loc>',
+  );
+});
+
+test('検索対象外の記事をnoindex付きで公開する', async ({ page }) => {
+  await page.route('https://**/*', (request) => request.abort());
+
+  const article = await page.goto('/blog/contents/sitemap-noindex/');
+
+  expect(article?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
+
 test('記事末尾のタグから該当する記事一覧を開ける', async ({ page }) => {
   await page.goto('/blog/contents/20261101/');
   const tags = page.getByRole('list', { name: 'タグ' });

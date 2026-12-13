@@ -11,7 +11,12 @@ if (snapshot) {
 } else {
   if (process.env.VERCEL_ENV === 'production')
     throw new Error('BLOG_PUBLISHED_SNAPSHOT is required');
-  const fixture = new URL('../tests/fixtures/20261101.md', import.meta.url);
-  await copyFile(fixture, new URL('20261101.md', directory));
-  await removeStaleArticles(directory, new Set(['20261101.md']));
+  const fixtures = ['20261101.md'];
+  if (process.env.ASTRO_NOTEBOOK_TEST === '1') fixtures.push('sitemap-noindex.md');
+  await Promise.all(
+    fixtures.map((name) =>
+      copyFile(new URL(`../tests/fixtures/${name}`, import.meta.url), new URL(name, directory)),
+    ),
+  );
+  await removeStaleArticles(directory, new Set(fixtures));
 }

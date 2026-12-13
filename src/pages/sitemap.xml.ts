@@ -4,7 +4,10 @@ import { xmlResponse, xmlText } from '../lib/xml';
 
 export async function GET() {
   const articles = await getBlogArticles();
-  const paths = ['', 'me/', 'blog/', ...articles.map(({ article }) => articlePath(article.id))];
+  const articlePaths = articles
+    .filter(({ noindex }) => !noindex)
+    .map(({ article }) => articlePath(article.id));
+  const paths = ['', 'me/', 'blog/', ...articlePaths];
   const entries = paths.map((path) => `  <url><loc>${xmlText(siteUrl(path))}</loc></url>`);
   return xmlResponse(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join('\n')}

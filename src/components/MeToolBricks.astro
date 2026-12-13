@@ -1,13 +1,13 @@
 ---
-import tools from '../lib/me-tools.json';
+import { meToolIconHref, meToolIcons } from '../lib/me-tool-icons';
 import '../styles/me-tool-bricks.css';
 
 interface Props {
-  excludeIcons?: readonly string[];
+  excludeIconHashes?: readonly string[];
 }
 
-const { excludeIcons = [] } = Astro.props;
-const excludedIcons = new Set(excludeIcons);
+const { excludeIconHashes = [] } = Astro.props;
+const excludedIcons = new Set(excludeIconHashes);
 
 function seededRandom(initialSeed: number) {
   let seed = initialSeed;
@@ -18,10 +18,10 @@ function seededRandom(initialSeed: number) {
 }
 
 const random = seededRandom(71357);
-const chips = tools
-  .filter(({ icon }) => !excludedIcons.has(icon))
-  .map(({ icon }) => ({
-    icon,
+const chips = meToolIcons
+  .filter(({ hash }) => !excludedIcons.has(hash))
+  .map(({ hash }) => ({
+    icon: meToolIconHref(hash),
     scale: 0.8 + random() * 0.37,
     angle: (random() - 0.5) * 55,
     x: (random() - 0.5) * 9,

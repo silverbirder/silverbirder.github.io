@@ -1,13 +1,13 @@
 ---
-import tools from '../lib/me-tools.json';
+import {
+  meRibbonColumns,
+  meRibbonHash,
+  meRibbonIconPosition,
+  meRibbonIcons,
+  meRibbonRows,
+  meToolIconHref,
+} from '../lib/me-tool-icons';
 import '../styles/me-tool-bricks.css';
-
-interface Props {
-  excludeIcons?: readonly string[];
-}
-
-const { excludeIcons = [] } = Astro.props;
-const excludedIcons = new Set(excludeIcons);
 
 function seededRandom(initialSeed: number) {
   let seed = initialSeed;
@@ -18,21 +18,23 @@ function seededRandom(initialSeed: number) {
 }
 
 const random = seededRandom(71357);
-const chips = tools
-  .filter(({ icon }) => !excludedIcons.has(icon))
-  .map(({ icon }) => ({
-    icon,
-    scale: 0.8 + random() * 0.37,
-    angle: (random() - 0.5) * 55,
-    x: (random() - 0.5) * 9,
-    y: (random() - 0.5) * 9,
-  }));
+const sprite = meToolIconHref(meRibbonHash);
+const chips = meRibbonIcons.map((_, index) => ({
+  ...meRibbonIconPosition(index),
+  scale: 0.8 + random() * 0.37,
+  angle: (random() - 0.5) * 55,
+  x: (random() - 0.5) * 9,
+  y: (random() - 0.5) * 9,
+}));
 ---
 
-<div class="tool-chip-surface">
+<div
+  class="tool-chip-surface"
+  style={{ '--ribbon-columns': `${meRibbonColumns}`, '--ribbon-rows': `${meRibbonRows}` }}
+>
   <div class="tool-chip-track" aria-hidden="true">
     <ul class="tool-chip-strip">
-      {chips.map(({ icon, scale, angle, x, y }) => (
+      {chips.map(({ column, row, scale, angle, x, y }) => (
         <li
           class="tool-chip"
           style={{
@@ -40,9 +42,13 @@ const chips = tools
             '--chip-y': `${y.toFixed(1)}px`,
             '--chip-angle': `${angle.toFixed(1)}deg`,
             '--chip-scale': scale.toFixed(2),
+            '--ribbon-column': `${column}`,
+            '--ribbon-row': `${row}`,
           }}
         >
-          <img src={icon} alt="" decoding="async" loading="lazy" />
+          <span class="tool-chip-window">
+            <img src={sprite} alt="" decoding="async" loading="lazy" />
+          </span>
         </li>
       ))}
     </ul>
@@ -57,3 +63,36 @@ const chips = tools
 </div>
 
 <script is:inline type="module" src={`${import.meta.env.BASE_URL}me-tool-belt.js`}></script>
+
+<style>
+  .tool-chip-surface {
+    --ribbon-columns: 1;
+    --ribbon-rows: 1;
+  }
+
+  .tool-chip {
+    --ribbon-column: 0;
+    --ribbon-row: 0;
+  }
+
+  .tool-chip-window {
+    position: relative;
+    display: block;
+    inline-size: var(--primitive-size-full);
+    block-size: var(--primitive-size-full);
+    overflow: hidden;
+  }
+
+  .tool-chip-window > img {
+    position: absolute;
+    max-inline-size: none;
+    inline-size: calc(var(--primitive-size-full) * var(--ribbon-columns));
+    block-size: calc(var(--primitive-size-full) * var(--ribbon-rows));
+    inset-inline-start: calc(
+      var(--primitive-size-full) * var(--primitive-scale-negative) * var(--ribbon-column)
+    );
+    inset-block-start: calc(
+      var(--primitive-size-full) * var(--primitive-scale-negative) * var(--ribbon-row)
+    );
+  }
+</style>

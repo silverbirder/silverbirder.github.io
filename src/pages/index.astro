@@ -3,9 +3,16 @@ import HomeWindow from '../layouts/HomeWindow.astro';
 import Layout from '../layouts/Layout.astro';
 import SiteWordmark from '../components/SiteWordmark.astro';
 import { homePlantLayout, plantSeasons } from '../lib/seasonal-plant-art';
+import { siteName, siteUrl } from '../lib/site';
 
 const base = import.meta.env.BASE_URL;
-const title = 'ジブンノート';
+const title = siteName;
+const websiteJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  url: siteUrl(),
+}).replaceAll('<', '\\u003c');
 const layouts = Object.fromEntries(
   await Promise.all(plantSeasons.map(async (season) => [season, await homePlantLayout(season)])),
 );
@@ -17,6 +24,8 @@ const plushTexture =
 
 <Layout {title} currentPage="home">
   <Fragment slot="head">
+    {/* eslint-disable-next-line astro/no-set-html-directive -- JSON is serialized and less-than signs are escaped. */}
+    <script type="application/ld+json" set:html={websiteJsonLd} />
     <style is:inline>
       .home {
         --home-illustration-stroke-width: clamp(

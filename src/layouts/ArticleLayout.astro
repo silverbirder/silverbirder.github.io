@@ -75,6 +75,16 @@ const jsonLd =
     url: articleUrl,
     mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
   }).replaceAll('<', '\\u003c');
+const breadcrumbsJsonLd =
+  articleUrl &&
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ブログ', item: siteUrl('blog/') },
+      { '@type': 'ListItem', position: 2, name: frontmatter.title, item: articleUrl },
+    ],
+  }).replaceAll('<', '\\u003c');
 const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
 ---
 
@@ -92,6 +102,10 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
     {jsonLd && (
       // eslint-disable-next-line astro/no-set-html-directive -- JSON is serialized and less-than signs are escaped.
       <script type="application/ld+json" set:html={jsonLd} />
+    )}
+    {breadcrumbsJsonLd && (
+      // eslint-disable-next-line astro/no-set-html-directive -- JSON is serialized and less-than signs are escaped.
+      <script type="application/ld+json" set:html={breadcrumbsJsonLd} />
     )}
     {articleUrl && <meta property="article:published_time" content={frontmatter.publishedAt} />}
     {articleUrl && tags.map((tag) => <meta property="article:tag" content={tag} />)}

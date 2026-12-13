@@ -11,6 +11,109 @@ test.use({
   },
 });
 
+async function structuredDataFor(page: Page, type: string) {
+  const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents();
+  return scripts.map((script) => JSON.parse(script)).find((schema) => schema['@type'] === type);
+}
+
+test('トップにサイト名と正規URLを持つWebSiteデータがある', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+  const schema = await structuredDataFor(page, 'WebSite');
+
+  expect(schema).toMatchObject({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'ジブンノート',
+    url: 'https://silverbirder.github.io/',
+  });
+});
+
+test('トップのfaviconが96pxのPNGで取得できる', async ({ page, request }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const icon = page.locator('head link[rel="icon"]');
+
+  const image = await request.get((await icon.getAttribute('href'))!);
+
+  await expect(icon).toHaveAttribute('sizes', '96x96');
+  expect(image.ok()).toBe(true);
+  expect(image.headers()['content-type']).toContain('image/png');
+  expect(PNG.sync.read(await image.body())).toMatchObject({ width: 96, height: 96 });
+});
+
+test('ブログ一覧に固有の主見出しがある', async ({ page }) => {
+  await page.goto('/blog/', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ブログ記事一覧');
+});
+
+test('自己紹介に著者とSNSのProfilePageデータがある', async ({ page }) => {
+  await page.goto('/me/', { waitUntil: 'domcontentloaded' });
+
+  const schema = await structuredDataFor(page, 'ProfilePage');
+
+  expect(schema).toMatchObject({
+    '@type': 'ProfilePage',
+    url: 'https://silverbirder.github.io/me/',
+    mainEntity: {
+      '@type': 'Person',
+      name: 'silverbirder',
+      sameAs: [
+        'https://github.com/silverbirder',
+        'https://bsky.app/profile/silverbirder.bsky.social',
+        'https://x.com/silverbirder',
+      ],
+    },
+  });
+});
+
+test('プロフィールのロゴ帯が1画像を共有して遅延読み込みする', async ({ page }) => {
+  await page.goto('/me/', { waitUntil: 'domcontentloaded' });
+  const profileIcon = page.getByRole('img', { name: 'React', exact: true });
+  const ribbonIcons = page.locator('.tool-chip img');
+
+  await expect(profileIcon).toHaveAttribute('src', /^\/profile-icons\/[a-f0-9]{64}\.webp$/);
+  await expect
+    .poll(() => profileIcon.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(await ribbonIcons.count()).toBeGreaterThan(0);
+  expect(
+    await ribbonIcons.evaluateAll(
+      (images) => new Set(images.map((image) => image.getAttribute('src'))).size,
+    ),
+  ).toBe(1);
+  expect(
+    await ribbonIcons.evaluateAll((images) =>
+      images.every(
+        (image) => image.hasAttribute('loading') && image.getAttribute('loading') === 'lazy',
+      ),
+    ),
+  ).toBe(true);
+});
+
+test('記事のパンくずデータにブログ一覧と記事自身のURLがある', async ({ page }) => {
+  await page.goto('/blog/contents/20261101/', { waitUntil: 'domcontentloaded' });
+
+  const breadcrumbs = await structuredDataFor(page, 'BreadcrumbList');
+
+  expect(breadcrumbs).toMatchObject({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        name: 'ブログ',
+        position: 1,
+        item: 'https://silverbirder.github.io/blog/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        item: 'https://silverbirder.github.io/blog/contents/20261101/',
+      },
+    ],
+  });
+});
+
 test('トップの窓枠が一本の線で徐々に描かれる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('https://**/*', (request) => request.abort());
@@ -608,8 +711,8 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
   const imageResponse = await page.request.get(shareImage.pathname);
   expect(imageResponse.ok()).toBe(true);
   expect(imageResponse.headers()['content-type']).toContain('image/png');
-  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(structuredData ?? '')).toMatchObject({
+  const structuredData = await structuredDataFor(page, 'BlogPosting');
+  expect(structuredData).toMatchObject({
     '@type': 'BlogPosting',
     url: canonical,
   });
@@ -629,8 +732,8 @@ test('途中で切れた自動要約から文末まで読める説明文を作�
     'content',
     description,
   );
-  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(structuredData ?? '')).toMatchObject({ description });
+  const structuredData = await structuredDataFor(page, 'BlogPosting');
+  expect(structuredData).toMatchObject({ description });
 });
 
 test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {

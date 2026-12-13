@@ -67,7 +67,7 @@ test('自己紹介に著者とSNSのProfilePageデータがある', async ({ pag
   });
 });
 
-test('プロフィールのロゴを別ファイルから読み込みロゴ帯は遅延読み込みする', async ({ page }) => {
+test('プロフィールのロゴ帯が1画像を共有して遅延読み込みする', async ({ page }) => {
   await page.goto('/me/', { waitUntil: 'domcontentloaded' });
   const profileIcon = page.getByRole('img', { name: 'React', exact: true });
   const ribbonIcons = page.locator('.tool-chip img');
@@ -77,6 +77,11 @@ test('プロフィールのロゴを別ファイルから読み込みロゴ帯�
     .poll(() => profileIcon.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
   expect(await ribbonIcons.count()).toBeGreaterThan(0);
+  expect(
+    await ribbonIcons.evaluateAll(
+      (images) => new Set(images.map((image) => image.getAttribute('src'))).size,
+    ),
+  ).toBe(1);
   expect(
     await ribbonIcons.evaluateAll((images) =>
       images.every(

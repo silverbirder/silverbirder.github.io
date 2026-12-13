@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { books, career, profileDetails, profiles, services } from '../lib/me-content';
-import { meToolIconHref, meToolIcons } from '../lib/me-tool-icons';
+import { meFeaturedIcons, meToolIconHref } from '../lib/me-tool-icons';
 import { authorName, siteUrl } from '../lib/site';
 import MeToolBricks from '../components/MeToolBricks.astro';
 import ShowcaseCard from '../components/ShowcaseCard.astro';
@@ -24,35 +24,6 @@ const profileJsonLd = JSON.stringify({
     sameAs: socialProfiles.map(([, href]) => href),
   },
 }).replaceAll('<', '\\u003c');
-const profileToolNames = [
-  'React',
-  'Web Components',
-  'TypeScript',
-  'Cucumber',
-  'Playwright',
-  'Storybook',
-  'Testcontainers',
-  'SonarQube',
-  'Sentry',
-  'GitHub Actions',
-  'Node.js',
-  'Python',
-  'Ruby',
-  'GraphQL',
-  'OpenAPI',
-  'MySQL',
-  'Docker',
-  'Kubernetes',
-  'Jenkins',
-  'Google Cloud',
-  'Terraform',
-  'BigQuery',
-  'Digdag',
-  'Ansible',
-];
-const profileTools = profileToolNames
-  .map((name) => meToolIcons.find((tool) => tool.name === name))
-  .filter((tool) => tool !== undefined);
 ---
 
 <Layout title="自己紹介" currentPage="me">
@@ -171,7 +142,7 @@ const profileTools = profileToolNames
             </a>
           </p>
           <ul class="me-profile-tools" aria-label="技術スタック">
-            {profileTools.map(({ hash, name }) => (
+            {meFeaturedIcons.map(({ hash, name }) => (
               <li>
                 <img
                   src={meToolIconHref(hash)}
@@ -188,7 +159,7 @@ const profileTools = profileToolNames
       </header>
 
       <div id="tools" class="me-tools">
-        <MeToolBricks excludeIconHashes={profileTools.map(({ hash }) => hash)} />
+        <MeToolBricks />
       </div>
     </div>
 

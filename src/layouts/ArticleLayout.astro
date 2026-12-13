@@ -6,6 +6,7 @@ import ArticlePromotions from '../components/ArticlePromotions.astro';
 import ArticleRelated from '../components/ArticleRelated.astro';
 import ArticleShare from '../components/ArticleShare.astro';
 import ArticleSubscription from '../components/ArticleSubscription.astro';
+import ArticleSupport from '../components/ArticleSupport.astro';
 import BlogTagList from '../components/BlogTagList.astro';
 import { articleDescription } from '../lib/article-description';
 import { articleOpenGraphPath } from '../lib/site-open-graph';
@@ -165,6 +166,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
           title={frontmatter.title}
           url={siteUrl(`${import.meta.env.BASE_URL}${canonicalPath}`)}
         />
+        <ArticleSupport />
       </div>
     )}
   </div>

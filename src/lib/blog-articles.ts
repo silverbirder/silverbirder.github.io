@@ -11,10 +11,12 @@ export async function getBlogArticles() {
   }));
 }
 
-export async function getBlogArchive() {
+export async function getBlogArchive(articles?: Awaited<ReturnType<typeof getBlogArticles>>) {
   const base = import.meta.env.BASE_URL;
-  return (await getBlogArticles())
-    .map(({ article }) => ({
+  return (articles ?? (await getBlogArticles()))
+    .map(({ article, noindex }) => ({
+      id: article.id,
+      noindex,
       pinned: article.data.pinned,
       url: `${base}blog/contents/${articleSlug(article.id)}/`,
       title: article.data.title,
@@ -53,6 +55,10 @@ export function blogTagSlug(tag: string) {
   return '~' + Buffer.from(tag).toString('hex');
 }
 
+export function blogTagPath(tag: string) {
+  return `blog/tags/${encodeURIComponent(blogTagSlug(tag))}/`;
+}
+
 export function blogTagHref(tag: string) {
-  return `${import.meta.env.BASE_URL}blog/tags/${encodeURIComponent(blogTagSlug(tag))}/`;
+  return `${import.meta.env.BASE_URL}${blogTagPath(tag)}`;
 }

@@ -628,6 +628,67 @@ test('サイトマップには検索対象の記事だけを掲載する', async
   );
 });
 
+test('サイトマップには読みどころを紹介する特集だけを掲載する', async ({ page }) => {
+  const response = await page.request.get('/sitemap.xml');
+  const xml = await response.text();
+  const site = 'https://silverbirder.github.io';
+
+  expect(xml).toContain(`<loc>${new URL('/blog/tags/フロントエンド/', site).href}</loc>`);
+  expect(xml).toContain(`<loc>${new URL('/blog/tags/テスト/', site).href}</loc>`);
+  expect(xml).not.toContain(`<loc>${site}/blog/tags/~4a617661536372697074/</loc>`);
+});
+
+test('ブログ一覧ではテーマから特集を開ける', async ({ page }) => {
+  await page.goto('/blog/');
+  const topics = page.getByRole('navigation', { name: 'テーマから読む' });
+
+  await expect(topics.getByRole('link', { name: 'フロントエンド' })).toHaveAttribute(
+    'href',
+    '/blog/tags/%E3%83%95%E3%83%AD%E3%83%B3%E3%83%88%E3%82%A8%E3%83%B3%E3%83%89/',
+  );
+  await expect(topics.getByRole('link', { name: 'テスト' })).toHaveAttribute(
+    'href',
+    '/blog/tags/%E3%83%86%E3%82%B9%E3%83%88/',
+  );
+});
+
+test('テスト特集は固有の説明とおすすめの記事を公開する', async ({ page }) => {
+  const canonical = new URL('https://silverbirder.github.io/blog/tags/テスト/');
+
+  await page.goto(canonical.pathname);
+
+  await expect(page).toHaveTitle('Webアプリのテスト設計と自動化 | ジブンノート');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Webアプリのテスト設計と自動化');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical.href);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /PRごとにE2Eテスト/,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Storybookの画面を画像で比較する' }).first(),
+  ).toHaveAttribute('href', '/blog/contents/20251203/');
+});
+
+test('英字タグの絞り込みは固有のURLでnoindexを返す', async ({ page }) => {
+  const canonical = new URL('https://silverbirder.github.io/blog/tags/~4a617661536372697074/');
+
+  const response = await page.goto(canonical.pathname);
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('JavaScriptの記事');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical.href);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /「JavaScript」/,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute(
+    'content',
+    /^noindex,follow,/,
+  );
+});
+
 test('検索対象外の記事をnoindex付きで公開する', async ({ page }) => {
   await page.route('https://**/*', (request) => request.abort());
 

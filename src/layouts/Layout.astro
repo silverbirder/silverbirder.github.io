@@ -45,7 +45,7 @@ const pageMetadata = {
 const page = pageMetadata[currentPage];
 const documentTitle = currentPage === 'home' ? title : `${title} | ${siteName}`;
 const base = import.meta.env.BASE_URL;
-const path = article ? canonicalPath : page.path;
+const path = canonicalPath ?? (article ? undefined : page.path);
 const canonical = path === undefined ? undefined : siteUrl(path);
 const siteImage = siteOpenGraphPages[currentPage];
 const ogImagePath = article && path ? articleOpenGraphPath(path) : `${siteImage.imagePath}.png`;

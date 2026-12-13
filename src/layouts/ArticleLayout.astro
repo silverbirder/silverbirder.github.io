@@ -7,6 +7,7 @@ import ArticleRelated from '../components/ArticleRelated.astro';
 import ArticleShare from '../components/ArticleShare.astro';
 import ArticleSubscription from '../components/ArticleSubscription.astro';
 import BlogTagList from '../components/BlogTagList.astro';
+import { articleDescription } from '../lib/article-description';
 import { articleOpenGraphPath } from '../lib/site-open-graph';
 import { articleTags } from '../lib/blog-articles';
 import { authorName, siteName, siteUrl } from '../lib/site';
@@ -39,7 +40,11 @@ type Props = {
 };
 const { canonicalPath, frontmatter, noindex, sharedFont, linkCards, siteCards, articleNavigation } =
   Astro.props;
-const blocks = insertArticleBlocks(await Astro.slots.render('default'), linkCards, siteCards);
+const body = await Astro.slots.render('default');
+const blocks = insertArticleBlocks(body, linkCards, siteCards);
+const description = canonicalPath
+  ? articleDescription(frontmatter.summary, body)
+  : frontmatter.summary;
 const ruleImage = `${import.meta.env.BASE_URL}notebook-rule.svg`;
 const tickImage = `${import.meta.env.BASE_URL}notebook-ticks.svg`;
 const [year, month, day] = frontmatter.publishedAt.slice(0, 10).split('-');
@@ -57,7 +62,7 @@ const jsonLd =
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: frontmatter.title,
-    description: frontmatter.summary?.trim() || undefined,
+    description,
     datePublished: frontmatter.publishedAt,
     image: canonicalPath && siteUrl(import.meta.env.BASE_URL + articleOpenGraphPath(canonicalPath)),
     keywords: keywords.length ? keywords : undefined,
@@ -75,7 +80,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
 
 <Layout
   title={frontmatter.title}
-  description={frontmatter.summary}
+  {description}
   keywords={keywords.join(',')}
   {canonicalPath}
   currentPage="blog"

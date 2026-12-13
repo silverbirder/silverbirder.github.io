@@ -617,6 +617,22 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
   await expect(page.locator('meta[name="description"]')).toHaveCount(0);
 });
 
+test('途中で切れた自動要約から文末まで読める説明文を作る', async ({ page }) => {
+  const description =
+    '検索対象外の記事もURLから読むことができます。 この例ではURLを省いて、文章の終わりまで説明します。';
+  await page.route('https://**/*', (request) => request.abort());
+
+  await page.goto('/blog/contents/sitemap-noindex/');
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    description,
+  );
+  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(structuredData ?? '')).toMatchObject({ description });
+});
+
 test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {
   const sitemap = await page.request.get('/sitemap.xml');
   const xml = await sitemap.text();

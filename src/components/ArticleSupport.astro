@@ -1,0 +1,393 @@
+---
+import ArticleActionMessage from './ArticleActionMessage.astro';
+import ArticleGlassLens from './ArticleGlassLens.astro';
+
+const recipient = 't43951147@gmail.com';
+---
+
+<div data-article-support data-recipient={recipient}>
+  <ArticleGlassLens id="article-support-glass-lens" />
+  <button
+    type="button"
+    class="glass-button"
+    aria-label="応援"
+    aria-haspopup="dialog"
+    aria-controls="article-support-dialog"
+    data-support-trigger
+  >
+    <span class="glass-shell" aria-hidden="true">
+      <span class="glass-surface"></span>
+      <span class="glass-reflection"></span>
+      <span class="glass-rim"></span>
+      <svg class="glass-icon" viewBox="0 0 32 32">
+        <path d="M7 12h6l12-5v18l-12-5H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3Zm5 8 2 7h-4l-2-7M13 12v8M28 13l2-2m-2 8 2 2" />
+      </svg>
+      <span class="glass-caption">応援</span>
+    </span>
+    <span class="glass-ripple" aria-hidden="true"></span>
+  </button>
+  <ArticleActionMessage />
+
+  <dialog id="article-support-dialog" closedby="any" aria-label="ブログを応援する">
+    <div class="support-panel">
+      <form class="support-close" method="dialog">
+        <button type="submit" class="support-icon-button" aria-label="閉じる">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </form>
+      <div aria-hidden="true" class="support-avatar">
+        <img alt="" height="44" src="/silverbirder-avatar.png" width="44" />
+      </div>
+      <div class="support-greeting">
+        <p>
+          <svg
+            aria-hidden="true"
+            class="support-bubble-tail"
+            height="9"
+            viewBox="0 0 13 9"
+            width="13"
+          >
+            <path d="M1 9 L6.5 1 L12 9 Z" stroke="none" />
+            <rect height="1" stroke="none" width="11" x="1" y="8" />
+            <path
+              d="M1 8.75 L6.5 1 L12 8.75"
+              fill="none"
+              stroke-linecap="butt"
+              stroke-linejoin="round"
+            />
+          </svg>
+          読んでくれて、ありがとうございます！「また読みたいな」と思ったら、
+          <span class="support-no-wrap">ギフトカード</span>で応援してもらえると
+          <span class="support-no-wrap">励みになります。</span>
+        </p>
+      </div>
+      <section aria-labelledby="article-support-address-label" class="support-gift">
+        <h3 class="support-address-label" id="article-support-address-label">
+          ギフトカードの宛先
+        </h3>
+        <div class="support-recipient">
+          <code>{recipient}</code>
+          <button
+            type="button"
+            class="support-icon-button"
+            aria-label="メールアドレスをコピー"
+            title="メールアドレスをコピー"
+            data-support-copy
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="0.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <g class="support-copy-symbol">
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
+              </g>
+              <path class="support-copy-check" d="M5 12l4 4L19 7" />
+            </svg>
+          </button>
+        </div>
+        <p class="support-status" role="status"></p>
+        <footer>
+          <a href="https://www.amazon.co.jp/dp/B06X982RQ9">
+            <span class="link-underline">Amazonでギフトカードを贈る</span>
+          </a>
+        </footer>
+        <p class="support-amount">※ 150円から（1円単位）</p>
+      </section>
+    </div>
+  </dialog>
+</div>
+
+<script src="../scripts/article-support.ts"></script>
+
+<style>
+  [data-article-support] {
+    position: relative;
+  }
+
+  dialog {
+    --support-body-font-size: 0.9375rem;
+    --support-detail-font-size: 0.8125rem;
+    --support-avatar-size: 3.5rem;
+    --support-avatar-overhang: calc(var(--support-avatar-size) / var(--primitive-ratio-double));
+    --support-close-overhang: 0.375rem;
+    --support-divider-space-step: calc(var(--primitive-space-1) / var(--primitive-ratio-double));
+
+    font-size: var(--support-body-font-size);
+    --support-dialog-width: 21rem;
+    --support-dialog-radius: 0.75rem;
+
+    box-sizing: border-box;
+    inline-size: calc(
+      min(
+          var(--support-dialog-width),
+          calc(
+            var(--primitive-size-full) - var(--semantic-space-page-gutter) *
+              var(--primitive-ratio-double)
+          )
+        ) +
+        var(--support-close-overhang) * var(--primitive-ratio-double)
+    );
+    max-inline-size: none;
+    max-block-size: calc(
+      var(--primitive-size-full) - var(--semantic-space-page-gutter) * var(--primitive-ratio-double)
+    );
+    padding: var(--support-avatar-overhang) var(--support-close-overhang)
+      var(--primitive-space-none);
+    overflow: auto;
+    border: none;
+    background: none;
+    color: var(--semantic-color-text-primary);
+    text-align: start;
+  }
+
+  .support-panel {
+    position: relative;
+    padding: calc(
+        var(--support-avatar-overhang) + var(--primitive-space-2) + var(--primitive-space-1) /
+          var(--primitive-ratio-double)
+      )
+      var(--semantic-space-control-inline) var(--semantic-space-control-inline);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--support-dialog-radius);
+    background: var(--semantic-color-background-page);
+  }
+
+  .support-close {
+    position: absolute;
+    inset-block-start: calc(var(--semantic-border-width-hairline) - var(--support-close-overhang));
+    inset-inline-end: calc(var(--semantic-border-width-hairline) - var(--support-close-overhang));
+  }
+
+  p {
+    margin-block: var(--primitive-space-none) var(--semantic-space-control-block);
+  }
+
+  .support-greeting {
+    --support-bubble-tint: 30%;
+    --support-bubble-background: color-mix(
+      in srgb,
+      var(--semantic-color-border-paper) var(--support-bubble-tint),
+      var(--semantic-color-background-page)
+    );
+
+    position: relative;
+    margin-block-end: calc(var(--semantic-space-control-block) + var(--support-divider-space-step));
+    padding: var(--semantic-space-control-block);
+    border: var(--semantic-border-width-hairline) solid var(--support-bubble-background);
+    border-radius: calc(var(--primitive-space-2) + var(--primitive-space-1));
+    background: var(--support-bubble-background);
+  }
+
+  .support-greeting p {
+    margin: var(--primitive-space-none);
+    text-wrap: pretty;
+  }
+
+  .support-bubble-tail {
+    position: absolute;
+    inset-block-end: var(--primitive-size-full);
+    inset-inline: var(--primitive-space-none);
+    margin-inline: auto;
+    fill: var(--support-bubble-background);
+    stroke: var(--support-bubble-background);
+    stroke-width: var(--semantic-border-width-hairline);
+  }
+
+  .support-avatar {
+    position: absolute;
+    inset-block-end: var(--primitive-size-full);
+    inset-inline: var(--primitive-space-none);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--support-avatar-size);
+    block-size: var(--support-avatar-size);
+    margin-inline: auto;
+    translate: var(--primitive-space-none) var(--support-avatar-overhang);
+    border-radius: var(--primitive-radius-full);
+    background: var(--semantic-color-background-page);
+  }
+
+  .support-no-wrap {
+    white-space: nowrap;
+  }
+
+  .support-gift {
+    --support-bleed-direction: -1;
+    --support-dash-length: var(--primitive-space-2);
+    --support-dash-gap: calc(var(--primitive-space-1) + var(--primitive-size-css-pixel));
+
+    margin-inline: calc(var(--semantic-space-control-inline) * var(--support-bleed-direction));
+    padding-block-start: calc(
+      var(--primitive-space-1) + var(--support-divider-space-step) + var(--primitive-size-css-pixel)
+    );
+    padding-inline: var(--semantic-space-control-inline);
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--semantic-color-border-subtle) var(--primitive-space-none) var(--support-dash-length),
+      var(--semantic-color-background-page) var(--support-dash-length)
+        calc(var(--support-dash-length) + var(--support-dash-gap))
+    );
+    background-position: top;
+    background-repeat: no-repeat;
+    background-size: var(--primitive-size-full) var(--primitive-size-css-pixel);
+  }
+
+  .support-gift a {
+    --support-action-hover-shade: 15%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--primitive-size-full);
+    min-block-size: calc(var(--primitive-space-8) + var(--primitive-space-2));
+    padding-inline: var(--semantic-space-control-inline);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-text-link);
+    border-radius: var(--primitive-space-2);
+    background: var(--semantic-color-text-link);
+    color: var(--semantic-color-background-page);
+    font-size: var(--semantic-font-size-label);
+    text-align: center;
+  }
+
+  .support-gift a:hover {
+    background: color-mix(
+      in srgb,
+      var(--semantic-color-text-link),
+      var(--semantic-color-text-primary) var(--support-action-hover-shade)
+    );
+  }
+
+  .support-amount {
+    --support-note-ink: 68%;
+
+    margin-block: var(--semantic-space-control-block) var(--primitive-space-none);
+    color: color-mix(
+      in srgb,
+      var(--semantic-color-text-primary) var(--support-note-ink),
+      var(--semantic-color-background-page)
+    );
+    font-size: var(--semantic-font-size-caption);
+    text-align: start;
+  }
+
+  .support-address-label {
+    margin-block: var(--primitive-space-none) var(--semantic-space-control-block);
+    font-size: var(--support-detail-font-size);
+    font-weight: var(--semantic-font-weight-heading);
+  }
+
+  .support-recipient {
+    font-size: var(--semantic-font-size-label);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--semantic-space-control-block);
+    padding-inline-start: var(--semantic-space-control-block);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--primitive-space-2);
+    background: var(--semantic-color-background-muted);
+  }
+
+  code {
+    min-inline-size: var(--primitive-space-none);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .support-icon-button {
+    display: grid;
+    place-items: center;
+    padding: var(--semantic-space-control-block);
+    border: none;
+    background: none;
+    color: var(--semantic-color-text-link);
+    cursor: pointer;
+  }
+
+  .support-close .support-icon-button:focus-visible {
+    outline-offset: calc(var(--primitive-size-css-pixel) - var(--primitive-space-1));
+  }
+
+  .support-status {
+    margin-block: var(--primitive-space-1) var(--semantic-space-control-block);
+    font-size: var(--semantic-font-size-label);
+  }
+
+  .support-status:not([data-copy-error]) {
+    position: absolute;
+    inline-size: var(--primitive-size-css-pixel);
+    block-size: var(--primitive-size-css-pixel);
+    margin: var(--primitive-space-none);
+    overflow: hidden;
+    clip-path: inset(var(--primitive-radius-full));
+  }
+
+  .support-copy-check {
+    display: none;
+  }
+
+  footer {
+    display: flex;
+    justify-content: end;
+    margin-block-start: var(--semantic-space-control-block);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog:modal {
+      --support-dialog-start-offset: var(--primitive-space-2);
+      --support-dialog-duration: 180ms;
+
+      animation: support-dialog-open var(--support-dialog-duration) ease-out;
+    }
+
+    @keyframes support-dialog-open {
+      from {
+        opacity: var(--primitive-space-none);
+        translate: var(--primitive-space-none) var(--support-dialog-start-offset);
+      }
+    }
+  }
+</style>
+
+<style is:global>
+  #article-support-dialog [data-copied] .support-copy-symbol {
+    display: none;
+  }
+
+  #article-support-dialog [data-copied] .support-copy-check {
+    display: inline;
+  }
+
+  #article-support-dialog .external-link-favicon,
+  #article-support-dialog .external-link-mark {
+    position: static;
+    display: block;
+    flex: none;
+  }
+
+  #article-support-dialog .external-link-tail {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+</style>

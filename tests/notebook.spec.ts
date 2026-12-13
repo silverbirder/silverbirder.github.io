@@ -1137,3 +1137,50 @@ test('サイトマップには移動用の旧URLを追加しない', async ({ re
     /<loc>[^<]*(?:\/blog\/pages\/|\/portfolio\/|\/resume\/|\/en-US\/|\/feed\.xml)/,
   );
 });
+
+test.describe('記事の応援', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://**/*', (request) => request.abort());
+    await page.goto('/blog/contents/20261101/');
+    await page.getByRole('button', { name: '応援', exact: true }).click();
+  });
+
+  test('お礼と応援の案内を一つの吹き出しに表示する', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'ブログを応援する' });
+
+    await expect(dialog.locator('.support-greeting p')).toHaveText(
+      '読んでくれて、ありがとうございます！「また読みたいな」と思ったら、ギフトカードで応援してもらえると励みになります。',
+    );
+  });
+
+  test('宛先をコピーするとチェックマークを表示する', async ({ context, page }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const dialog = page.getByRole('dialog', { name: 'ブログを応援する' });
+    const copy = dialog.getByRole('button', { name: 'メールアドレスをコピー' });
+
+    await copy.click();
+
+    await expect
+      .poll(async () => ({
+        address: await page.evaluate(() => navigator.clipboard.readText()),
+        checked: await copy.locator('.support-copy-check').isVisible(),
+      }))
+      .toEqual({ address: 't43951147@gmail.com', checked: true });
+  });
+
+  test('ギフトカードを贈れる金額を案内する', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'ブログを応援する' });
+
+    await expect(dialog.getByText('※ 150円から（1円単位）', { exact: true })).toBeVisible();
+  });
+
+  test('宛先の案内からAmazonのギフトカード商品を開ける', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'ブログを応援する' });
+    const gift = dialog.getByRole('region', { name: 'ギフトカードの宛先' });
+
+    await expect(gift.getByRole('link', { name: 'Amazonでギフトカードを贈る' })).toHaveAttribute(
+      'href',
+      'https://www.amazon.co.jp/dp/B06X982RQ9',
+    );
+  });
+});

@@ -20,7 +20,7 @@ function nodeText(node: DefaultTreeAdapterTypes.ChildNode): string {
 }
 
 function stripLinkTargets(text: string) {
-  return text.replace(/\[([^\]\n]+)\]\(<?https?:\/\/[^\s<>)]+>?\)/gu, '$1');
+  return text.replace(/\[([^\][\n]+)\]\(<?https?:\/\/[^\s<>)]+>?\)/gu, '$1');
 }
 
 function stripUrls(text: string) {
@@ -28,10 +28,11 @@ function stripUrls(text: string) {
 }
 
 function readableText(text: string) {
-  return stripUrls(text)
+  const cleaned = stripUrls(text)
     .replace(/\s+/gu, ' ')
-    .replace(/ +([、。！？])/gu, '$1')
+    .replace(/ ([、。！？])/gu, '$1')
     .trim();
+  return /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : '';
 }
 
 function normalized(text: string) {
@@ -55,29 +56,29 @@ function describeProse(blocks: DefaultTreeAdapterTypes.ChildNode[]) {
   return description;
 }
 
-export function articleDescription(summary: string | null | undefined, html: string) {
-  const saved = summary?.trim();
-  const cleaned = saved && readableText(saved);
-  const possiblyCut =
-    saved && Array.from(saved).length === legacySummaryLimit && !sentenceEnd.test(saved);
-  if (saved && !possiblyCut) {
-    const labels = stripLinkTargets(saved);
-    if (!/https?:\/\//u.test(labels)) return labels;
-    const intact = Array.from(sentences.segment(labels), ({ segment }) => segment.trim()).filter(
-      (sentence) => sentenceEnd.test(sentence) && !/https?:\/\//u.test(sentence),
-    );
-    if (intact.length) return intact.join(' ');
-    return describeProse(parseFragment(html).childNodes) || undefined;
-  }
+function completeSentences(text: string) {
+  return Array.from(sentences.segment(text), ({ segment }) => segment.trim()).filter((sentence) =>
+    sentenceEnd.test(sentence),
+  );
+}
 
+function describeSavedSummary(saved: string, html: string) {
+  const labels = stripLinkTargets(saved);
+  const rawUrl = /https?:\/\//u;
+  if (!rawUrl.test(labels)) return labels;
+  const intact = completeSentences(labels).filter((sentence) => !rawUrl.test(sentence));
+  return intact.join(' ') || describeProse(parseFragment(html).childNodes) || undefined;
+}
+
+export function articleDescription(summary: string | null | undefined, html: string) {
+  const saved = (summary ?? '').trim();
+  const possiblyCut = Array.from(saved).length === legacySummaryLimit && !sentenceEnd.test(saved);
+  if (saved && !possiblyCut) return describeSavedSummary(saved, html);
   const blocks = parseFragment(html).childNodes;
-  if (saved && cleaned && !isLegacyPrefix(saved, blocks)) {
-    const complete = Array.from(sentences.segment(cleaned), ({ segment }) => segment.trim()).filter(
-      (sentence) => sentenceEnd.test(sentence),
-    );
-    if (complete.length) return complete.join(' ');
-  }
-  return describeProse(blocks) || (cleaned && /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : undefined);
+  const cleaned = readableText(saved);
+  const complete =
+    cleaned && !isLegacyPrefix(saved, blocks) ? completeSentences(cleaned).join(' ') : '';
+  return complete || describeProse(blocks) || cleaned || undefined;
 }
 
 function isLegacyPrefix(saved: string, blocks: DefaultTreeAdapterTypes.ChildNode[]) {

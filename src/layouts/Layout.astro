@@ -55,7 +55,8 @@ const articleDescription = canonical ? siteDescription : undefined;
 const summary = description?.trim() || (article ? articleDescription : page.description);
 const blockIndexing = noindex || base !== '/' || canonical === undefined;
 const archive = currentPage === 'blog' && !article;
-const fontName = currentPage === 'home' ? 'home' : archive ? 'archive' : 'site';
+const contentFont = archive ? 'archive' : 'site';
+const fontName = currentPage === 'home' ? 'home' : contentFont;
 const deferFont = sharedFont || archive;
 const fontStylesheet = `${base}fonts/${fontName}.css`;
 const content = addExternalLinkIcons(

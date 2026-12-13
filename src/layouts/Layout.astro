@@ -54,8 +54,10 @@ const ogImageAlt = article ? title : siteImage.title;
 const articleDescription = canonical ? siteDescription : undefined;
 const summary = description?.trim() || (article ? articleDescription : page.description);
 const blockIndexing = noindex || base !== '/' || canonical === undefined;
-const fontName = currentPage === 'home' ? 'home' : 'site';
-const deferFont = sharedFont || (currentPage === 'blog' && !article);
+const archive = currentPage === 'blog' && !article;
+const contentFont = archive ? 'archive' : 'site';
+const fontName = currentPage === 'home' ? 'home' : contentFont;
+const deferFont = sharedFont || archive;
 const fontStylesheet = `${base}fonts/${fontName}.css`;
 const content = addExternalLinkIcons(
   await Astro.slots.render('default'),

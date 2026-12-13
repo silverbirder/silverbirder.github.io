@@ -736,6 +736,44 @@ test('途中で切れた自動要約から文末まで読める説明文を作�
   expect(structuredData).toMatchObject({ description });
 });
 
+test('保存した説明文のリンクは表示名だけを残す', async ({ page }) => {
+  const description = '最初に公式ガイドを確認します。';
+
+  await page.goto('/blog/contents/snippet-markdown/');
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    description,
+  );
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+    'content',
+    description,
+  );
+});
+
+test('実際の更新日時を記事の表示・メタデータ・サイトマップに出す', async ({ page }) => {
+  const modifiedAt = '2026-11-04T16:00:00.000Z';
+  const canonical = 'https://silverbirder.github.io/blog/contents/snippet-markdown/';
+
+  await page.goto('/blog/contents/snippet-markdown/');
+
+  await expect(page.locator(`time[datetime="${modifiedAt}"]`)).toHaveText('2026年11月5日');
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
+    'content',
+    modifiedAt,
+  );
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const schema = scripts
+    .map((text) => JSON.parse(text))
+    .find((data) => data['@type'] === 'BlogPosting');
+  expect(schema).toMatchObject({ dateModified: modifiedAt });
+  const sitemap = await page.request.get('/sitemap.xml');
+  const xml = await sitemap.text();
+  expect(xml).toContain(`<loc>${canonical}</loc><lastmod>${modifiedAt}</lastmod>`);
+  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/contents/20261101/</loc></url>');
+});
+
 test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {
   const sitemap = await page.request.get('/sitemap.xml');
   const xml = await sitemap.text();

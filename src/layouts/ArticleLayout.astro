@@ -8,6 +8,7 @@ import ArticleShare from '../components/ArticleShare.astro';
 import ArticleSubscription from '../components/ArticleSubscription.astro';
 import BlogTagList from '../components/BlogTagList.astro';
 import { articleDescription } from '../lib/article-description';
+import { articleModifiedAt } from '../lib/article-modified-at';
 import { articleOpenGraphPath } from '../lib/site-open-graph';
 import { articleTags } from '../lib/blog-articles';
 import { authorName, siteName, siteUrl } from '../lib/site';
@@ -31,6 +32,7 @@ type Props = {
   frontmatter: {
     title: string;
     publishedAt: string;
+    modifiedAt?: string;
     number?: number;
     publicationId?: string;
     summary?: string | null;
@@ -55,6 +57,7 @@ const keywords = [
   ),
 ];
 const articleUrl = canonicalPath && siteUrl(canonicalPath);
+const modifiedAt = articleUrl && articleModifiedAt(frontmatter.publishedAt, frontmatter.modifiedAt);
 const likeSlug = canonicalPath && decodeURIComponent(canonicalPath.split('/').at(-2) ?? '');
 const jsonLd =
   articleUrl &&
@@ -64,6 +67,7 @@ const jsonLd =
     headline: frontmatter.title,
     description,
     datePublished: frontmatter.publishedAt,
+    dateModified: modifiedAt,
     image: canonicalPath && siteUrl(import.meta.env.BASE_URL + articleOpenGraphPath(canonicalPath)),
     keywords: keywords.length ? keywords : undefined,
     author: { '@type': 'Person', name: authorName, url: siteUrl('me/') },
@@ -108,6 +112,7 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
       <script type="application/ld+json" set:html={breadcrumbsJsonLd} />
     )}
     {articleUrl && <meta property="article:published_time" content={frontmatter.publishedAt} />}
+    {modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
     {articleUrl && tags.map((tag) => <meta property="article:tag" content={tag} />)}
   </Fragment>
   <div class={likeSlug ? 'article-frame' : undefined}>
@@ -128,6 +133,17 @@ const dateLabel = `${year}年${Number(month)}月${Number(day)}日`;
                 <span class="notebook-meta-dot" aria-hidden="true"></span>
               </span>
               <span class="notebook-entry-text">{frontmatter.number}</span>
+            </p>
+          )}
+          {modifiedAt && (
+            <p class="notebook-entry">
+              <span class="notebook-entry-label">更新日</span>
+              <time datetime={modifiedAt}>
+                {new Intl.DateTimeFormat('ja-JP', {
+                  dateStyle: 'long',
+                  timeZone: 'Asia/Tokyo',
+                }).format(new Date(modifiedAt))}
+              </time>
             </p>
           )}
           <p class="notebook-entry">

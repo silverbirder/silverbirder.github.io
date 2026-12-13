@@ -11,6 +11,109 @@ test.use({
   },
 });
 
+async function structuredDataFor(page: Page, type: string) {
+  const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents();
+  return scripts.map((script) => JSON.parse(script)).find((schema) => schema['@type'] === type);
+}
+
+test('トップにサイト名と正規URLを持つWebSiteデータがある', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+  const schema = await structuredDataFor(page, 'WebSite');
+
+  expect(schema).toMatchObject({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'ジブンノート',
+    url: 'https://silverbirder.github.io/',
+  });
+});
+
+test('トップのfaviconが96pxのPNGで取得できる', async ({ page, request }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const icon = page.locator('head link[rel="icon"]');
+
+  const image = await request.get((await icon.getAttribute('href'))!);
+
+  await expect(icon).toHaveAttribute('sizes', '96x96');
+  expect(image.ok()).toBe(true);
+  expect(image.headers()['content-type']).toContain('image/png');
+  expect(PNG.sync.read(await image.body())).toMatchObject({ width: 96, height: 96 });
+});
+
+test('ブログ一覧に固有の主見出しがある', async ({ page }) => {
+  await page.goto('/blog/', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ブログ記事一覧');
+});
+
+test('自己紹介に著者とSNSのProfilePageデータがある', async ({ page }) => {
+  await page.goto('/me/', { waitUntil: 'domcontentloaded' });
+
+  const schema = await structuredDataFor(page, 'ProfilePage');
+
+  expect(schema).toMatchObject({
+    '@type': 'ProfilePage',
+    url: 'https://silverbirder.github.io/me/',
+    mainEntity: {
+      '@type': 'Person',
+      name: 'silverbirder',
+      sameAs: [
+        'https://github.com/silverbirder',
+        'https://bsky.app/profile/silverbirder.bsky.social',
+        'https://x.com/silverbirder',
+      ],
+    },
+  });
+});
+
+test('プロフィールのロゴ帯が1画像を共有して遅延読み込みする', async ({ page }) => {
+  await page.goto('/me/', { waitUntil: 'domcontentloaded' });
+  const profileIcon = page.getByRole('img', { name: 'React', exact: true });
+  const ribbonIcons = page.locator('.tool-chip img');
+
+  await expect(profileIcon).toHaveAttribute('src', /^\/profile-icons\/[a-f0-9]{64}\.webp$/);
+  await expect
+    .poll(() => profileIcon.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(await ribbonIcons.count()).toBeGreaterThan(0);
+  expect(
+    await ribbonIcons.evaluateAll(
+      (images) => new Set(images.map((image) => image.getAttribute('src'))).size,
+    ),
+  ).toBe(1);
+  expect(
+    await ribbonIcons.evaluateAll((images) =>
+      images.every(
+        (image) => image.hasAttribute('loading') && image.getAttribute('loading') === 'lazy',
+      ),
+    ),
+  ).toBe(true);
+});
+
+test('記事のパンくずデータにブログ一覧と記事自身のURLがある', async ({ page }) => {
+  await page.goto('/blog/contents/20261101/', { waitUntil: 'domcontentloaded' });
+
+  const breadcrumbs = await structuredDataFor(page, 'BreadcrumbList');
+
+  expect(breadcrumbs).toMatchObject({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        name: 'ブログ',
+        position: 1,
+        item: 'https://silverbirder.github.io/blog/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        item: 'https://silverbirder.github.io/blog/contents/20261101/',
+      },
+    ],
+  });
+});
+
 test('トップの窓枠が一本の線で徐々に描かれる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('https://**/*', (request) => request.abort());
@@ -608,8 +711,8 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
   const imageResponse = await page.request.get(shareImage.pathname);
   expect(imageResponse.ok()).toBe(true);
   expect(imageResponse.headers()['content-type']).toContain('image/png');
-  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(structuredData ?? '')).toMatchObject({
+  const structuredData = await structuredDataFor(page, 'BlogPosting');
+  expect(structuredData).toMatchObject({
     '@type': 'BlogPosting',
     url: canonical,
   });
@@ -629,8 +732,46 @@ test('途中で切れた自動要約から文末まで読める説明文を作�
     'content',
     description,
   );
-  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(structuredData ?? '')).toMatchObject({ description });
+  const structuredData = await structuredDataFor(page, 'BlogPosting');
+  expect(structuredData).toMatchObject({ description });
+});
+
+test('保存した説明文のリンクは表示名だけを残す', async ({ page }) => {
+  const description = '最初に公式ガイドを確認します。';
+
+  await page.goto('/blog/contents/snippet-markdown/');
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    description,
+  );
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+    'content',
+    description,
+  );
+});
+
+test('実際の更新日時を記事の表示・メタデータ・サイトマップに出す', async ({ page }) => {
+  const modifiedAt = '2026-11-04T16:00:00.000Z';
+  const canonical = 'https://silverbirder.github.io/blog/contents/snippet-markdown/';
+
+  await page.goto('/blog/contents/snippet-markdown/');
+
+  await expect(page.locator(`time[datetime="${modifiedAt}"]`)).toHaveText('2026年11月5日');
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
+    'content',
+    modifiedAt,
+  );
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const schema = scripts
+    .map((text) => JSON.parse(text))
+    .find((data) => data['@type'] === 'BlogPosting');
+  expect(schema).toMatchObject({ dateModified: modifiedAt });
+  const sitemap = await page.request.get('/sitemap.xml');
+  const xml = await sitemap.text();
+  expect(xml).toContain(`<loc>${canonical}</loc><lastmod>${modifiedAt}</lastmod>`);
+  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/contents/20261101/</loc></url>');
 });
 
 test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {
@@ -910,6 +1051,91 @@ test('既存のコメントを表示し、同じブラウザからの投稿だ�
   await rows.last().getByRole('button', { name: '削除' }).click();
   await expect(rows).toHaveCount(2);
   expect(deletes).toEqual([3]);
+});
+
+const oldArchiveMonths = [
+  '2024-09',
+  '2024-03',
+  '2023-11',
+  '2022-10',
+  '2022-07',
+  '2022-03',
+  '2021-11',
+  '2020-11',
+  '2020-05',
+  '2019-12',
+  '2019-06',
+  '2019-05',
+  '2019-04',
+];
+
+for (const [index, month] of oldArchiveMonths.entries()) {
+  test(`旧記事一覧の${index + 1}ページ目から${month}の記事を開ける`, async ({ request }) => {
+    const response = await request.get(`/blog/pages/${index + 1}/`);
+
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain(
+      `http-equiv="refresh" content="0;url=/blog/#month-${month}"`,
+    );
+  });
+}
+
+test('旧ポートフォリオから自己紹介を開ける', async ({ page }) => {
+  await page.route('https://**/*', (request) => request.abort());
+
+  await page.goto('/portfolio/');
+
+  await expect(page).toHaveURL('/me/');
+});
+
+test('旧職歴ページから自己紹介の職歴を開ける', async ({ page }) => {
+  await page.route('https://**/*', (request) => request.abort());
+
+  await page.goto('/resume/');
+
+  await expect(page).toHaveURL('/me/#career');
+  await expect(page.locator('#career')).toBeVisible();
+});
+
+test('被リンクがある旧英語記事から同じ英語記事の保存先を開ける', async ({ request }) => {
+  const slug = 'intro_to_LLVM-JIT_compilation_of_javascript_with_LLVM_Rust_inkwell';
+  const archive =
+    'https://github.com/silverbirder/silverbirder.github.io/blob/8e30c96d4e23c20c7296565301a103373fdefea4';
+  const destination = `${archive}/apps/docs/src/routes/en-US/blog/contents/${slug}/index.mdx`;
+
+  const response = await request.get(`/en-US/blog/contents/${slug}/`);
+
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain(`http-equiv="refresh" content="0;url=${destination}"`);
+});
+
+test('旧RSSから同じ記事を購読できる', async ({ request }) => {
+  const current = await request.get('/rss.xml');
+
+  const legacy = await request.get('/feed.xml');
+
+  expect(legacy.ok()).toBe(true);
+  const feed = await legacy.text();
+  expect(feed).toBe(await current.text());
+  expect(feed).toContain('<atom:link href="https://silverbirder.github.io/rss.xml" rel="self"');
+});
+
+test('旧favicon URLで3サイズのICOを取得できる', async ({ request }) => {
+  const response = await request.get('/favicon.ico');
+
+  expect(response.ok()).toBe(true);
+  const icon = await response.body();
+  expect([...icon.subarray(0, 6)]).toEqual([0, 0, 1, 0, 3, 0]);
+  expect([icon[6], icon[22], icon[38]]).toEqual([32, 48, 96]);
+});
+
+test('サイトマップには移動用の旧URLを追加しない', async ({ request }) => {
+  const response = await request.get('/sitemap.xml');
+
+  const sitemap = await response.text();
+  expect(sitemap).not.toMatch(
+    /<loc>[^<]*(?:\/blog\/pages\/|\/portfolio\/|\/resume\/|\/en-US\/|\/feed\.xml)/,
+  );
 });
 
 test.describe('記事の応援', () => {

@@ -911,3 +911,88 @@ test('既存のコメントを表示し、同じブラウザからの投稿だ�
   await expect(rows).toHaveCount(2);
   expect(deletes).toEqual([3]);
 });
+
+const oldArchiveMonths = [
+  '2024-09',
+  '2024-03',
+  '2023-11',
+  '2022-10',
+  '2022-07',
+  '2022-03',
+  '2021-11',
+  '2020-11',
+  '2020-05',
+  '2019-12',
+  '2019-06',
+  '2019-05',
+  '2019-04',
+];
+
+for (const [index, month] of oldArchiveMonths.entries()) {
+  test(`旧記事一覧の${index + 1}ページ目から${month}の記事を開ける`, async ({ request }) => {
+    const response = await request.get(`/blog/pages/${index + 1}/`);
+
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain(
+      `http-equiv="refresh" content="0;url=/blog/#month-${month}"`,
+    );
+  });
+}
+
+test('旧ポートフォリオから自己紹介を開ける', async ({ page }) => {
+  await page.route('https://**/*', (request) => request.abort());
+
+  await page.goto('/portfolio/');
+
+  await expect(page).toHaveURL('/me/');
+});
+
+test('旧職歴ページから自己紹介の職歴を開ける', async ({ page }) => {
+  await page.route('https://**/*', (request) => request.abort());
+
+  await page.goto('/resume/');
+
+  await expect(page).toHaveURL('/me/#career');
+  await expect(page.locator('#career')).toBeVisible();
+});
+
+test('被リンクがある旧英語記事から同じ英語記事の保存先を開ける', async ({ request }) => {
+  const slug = 'intro_to_LLVM-JIT_compilation_of_javascript_with_LLVM_Rust_inkwell';
+  const archive =
+    'https://github.com/silverbirder/silverbirder.github.io/blob/8e30c96d4e23c20c7296565301a103373fdefea4';
+  const destination = `${archive}/apps/docs/src/routes/en-US/blog/contents/${slug}/index.mdx`;
+
+  const response = await request.get(`/en-US/blog/contents/${slug}/`);
+
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain(`http-equiv="refresh" content="0;url=${destination}"`);
+});
+
+test('旧RSSから同じ記事を購読できる', async ({ request }) => {
+  const current = await request.get('/rss.xml');
+
+  const legacy = await request.get('/feed.xml');
+
+  expect(legacy.ok()).toBe(true);
+  const feed = await legacy.text();
+  expect(feed).toBe(await current.text());
+  expect(feed).toContain('<atom:link href="https://silverbirder.github.io/rss.xml" rel="self"');
+});
+
+test('旧favicon URLで3サイズのICOを取得できる', async ({ request }) => {
+  const response = await request.get('/favicon.ico');
+
+  expect(response.ok()).toBe(true);
+  const icon = await response.body();
+  expect([...icon.subarray(0, 6)]).toEqual([0, 0, 1, 0, 3, 0]);
+  expect([icon[6], icon[22], icon[38]]).toEqual([32, 48, 96]);
+});
+
+test('サイトマップには移動用の旧URLを追加しない', async ({ request }) => {
+  const response = await request.get('/sitemap.xml');
+
+  const sitemap = await response.text();
+  expect(sitemap).not.toMatch(
+    /<loc>[^<]*(?:\/blog\/pages\/|\/portfolio\/|\/resume\/|\/en-US\/|\/feed\.xml)/,
+  );
+});

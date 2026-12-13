@@ -45,6 +45,21 @@ test('トップの窓枠が一本の線で徐々に描かれる', async ({ page 
   expect(middle).toBeLessThan(finish * 0.65);
 });
 
+test('自己紹介ページからAmazonギフトカードでブログを応援できる', async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort());
+  const support = page.getByRole('region', { name: 'ブログを応援する', exact: true });
+  const giftCardLink = support.getByRole('link', {
+    name: 'Amazonでギフトカードを贈る',
+    exact: true,
+  });
+
+  await page.goto('/me/');
+
+  await expect(support.getByText('t43951147@gmail.com')).toBeVisible();
+  await expect(giftCardLink).toBeVisible();
+  await expect(giftCardLink).toHaveAttribute('href', 'https://www.amazon.co.jp/b/?node=3131877051');
+});
+
 async function auditText(page: Page) {
   return page.evaluate(async () => {
     const body = document.querySelector<HTMLElement>('.notebook-body')!;

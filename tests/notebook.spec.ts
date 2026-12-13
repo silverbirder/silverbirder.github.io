@@ -690,6 +690,20 @@ test('縦長の画面ではブログ一覧のタグが上半分から始まる',
   expect(relativeTop).toBeLessThan(0.5);
 });
 
+test('モバイルでブログ一覧から記事を検索する', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/blog/');
+
+  await page.getByRole('button', { name: '記事を検索', exact: true }).click();
+  const search = page.getByRole('dialog', { name: '記事を検索' });
+  await expect(search.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.insertText('ノート表示の確認');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('link', { name: '11 / 01 ノート表示の確認' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('検索結果は1件です。');
+});
+
 test.describe('記事のいいね', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 

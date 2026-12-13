@@ -1,9 +1,13 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import postcss from 'postcss';
 import designTokens from '../../styles/design-tokens.json';
+import archiveRegularRange from '../../styles/rounded-x-mplus-archive-range.json';
 import ranges from '../../styles/rounded-x-mplus-ranges.json';
 
-export const getStaticPaths: GetStaticPaths = () => [{ params: { article: 'site' } }];
+export const getStaticPaths: GetStaticPaths = () => [
+  { params: { article: 'site' } },
+  { params: { article: 'archive' } },
+];
 
 const tokens = designTokens.primitive;
 const bodySize = Number.parseFloat(tokens['font-size-md'].value);
@@ -40,7 +44,7 @@ function roundedFontFace(
   return fontFace(name, size, weight, src, ranges[file][subset]);
 }
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ params }) => {
   const regular = tokens['font-weight-regular'].value;
   const bold = tokens['font-weight-bold'].value;
   const css = postcss
@@ -59,5 +63,17 @@ export const GET: APIRoute = () => {
         'U+0000-007F',
       ),
     );
+  if (params.article === 'archive') {
+    // 共通の拡張フォントより後に宣言し、この一覧用のサブセットを優先する。
+    css.append(
+      fontFace(
+        family,
+        bodySize,
+        regular,
+        'url("./rounded-x-mplus-1c-regular-archive.woff2") format("woff2")',
+        archiveRegularRange,
+      ),
+    );
+  }
   return new Response(css.toString(), { headers: { 'Content-Type': 'text/css; charset=utf-8' } });
 };

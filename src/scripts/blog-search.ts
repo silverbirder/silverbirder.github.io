@@ -127,12 +127,14 @@ function setupSearch(status: HTMLElement) {
   let shown = 0;
   let selectedMonth = '';
   const years = entries.querySelectorAll<HTMLElement>('section.archive-year');
-  const rows = new Map(
-    [...archive.querySelectorAll<HTMLAnchorElement>('a.archive-entry-link')].map((link) => [
-      link.pathname,
-      link.closest('li'),
-    ]),
-  );
+  let rows: Map<string, HTMLLIElement | null> | undefined;
+  const searchRows = () =>
+    (rows ??= new Map(
+      [...archive.querySelectorAll<HTMLAnchorElement>('a.archive-entry-link')].map((link) => [
+        link.pathname,
+        link.closest('li'),
+      ]),
+    ));
 
   async function loadSearchEngine() {
     try {
@@ -153,7 +155,7 @@ function setupSearch(status: HTMLElement) {
     const found = await Promise.all(matches.slice(start, end).map((match) => match.data()));
     if (current !== request) return;
     for (const { url } of found) {
-      const row = rows.get(new URL(url, location.href).pathname);
+      const row = searchRows().get(new URL(url, location.href).pathname);
       if (row) row.hidden = false;
     }
     updateYears(years);
@@ -209,7 +211,7 @@ function setupSearch(status: HTMLElement) {
     }
     matches = [];
     shown = 0;
-    rows.forEach((row) => {
+    searchRows().forEach((row) => {
       if (row) row.hidden = active;
     });
     updateYears(years);

@@ -41,10 +41,13 @@ test('トップのfaviconが96pxのPNGで取得できる', async ({ page, reques
   expect(PNG.sync.read(await image.body())).toMatchObject({ width: 96, height: 96 });
 });
 
-test('ブログ一覧に固有の主見出しがある', async ({ page }) => {
+test('ブログ一覧は従来のタイトルと一覧表示を使う', async ({ page }) => {
   await page.goto('/blog/', { waitUntil: 'domcontentloaded' });
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ブログ記事一覧');
+  await expect(page).toHaveTitle('ブログ | ジブンノート');
+  await expect(page.getByText('ブログ記事一覧', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('テーマから読む', { exact: true })).toHaveCount(0);
+  await expect(page.locator('[data-search-status]')).toHaveCount(1);
 });
 
 test('自己紹介に著者とSNSのProfilePageデータがある', async ({ page }) => {
@@ -793,20 +796,6 @@ test('サイトマップには読みどころを紹介する特集だけを掲�
   expect(xml).toContain(`<loc>${new URL('/blog/tags/フロントエンド/', site).href}</loc>`);
   expect(xml).toContain(`<loc>${new URL('/blog/tags/テスト/', site).href}</loc>`);
   expect(xml).not.toContain(`<loc>${site}/blog/tags/~4a617661536372697074/</loc>`);
-});
-
-test('ブログ一覧ではテーマから特集を開ける', async ({ page }) => {
-  await page.goto('/blog/');
-  const topics = page.getByRole('navigation', { name: 'テーマから読む' });
-
-  await expect(topics.getByRole('link', { name: 'フロントエンド' })).toHaveAttribute(
-    'href',
-    '/blog/tags/%E3%83%95%E3%83%AD%E3%83%B3%E3%83%88%E3%82%A8%E3%83%B3%E3%83%89/',
-  );
-  await expect(topics.getByRole('link', { name: 'テスト' })).toHaveAttribute(
-    'href',
-    '/blog/tags/%E3%83%86%E3%82%B9%E3%83%88/',
-  );
 });
 
 test('テスト特集は固有の説明とおすすめの記事を公開する', async ({ page }) => {

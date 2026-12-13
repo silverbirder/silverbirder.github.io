@@ -20,9 +20,8 @@ interface Props {
 }
 const { entries, tag } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const topics = getBlogTopics(entries);
-const topic = topics.find((entry) => entry.tag === tag);
-const title = topic?.title ?? (tag ? `${tag}の記事` : 'ブログ記事一覧');
+const topic = tag ? getBlogTopics(entries).find((entry) => entry.tag === tag) : undefined;
+const title = topic?.title ?? (tag ? `${tag}の記事` : 'ブログ');
 const description =
   topic?.description ??
   (tag ? `ジブンノートで「${tag}」のタグを付けた記事をまとめています。` : undefined);
@@ -56,13 +55,6 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
         grid-area: intro;
       }
 
-      .archive-topic-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--semantic-space-control-block);
-        margin-block-end: var(--semantic-space-control-block);
-      }
-
       .archive-topic {
         display: grid;
         gap: var(--semantic-space-control-block);
@@ -87,8 +79,8 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     </style>
   </Fragment>
   <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
-    <div class="archive-intro">
-      {tag ? (
+    {tag ? (
+      <div class="archive-intro">
         <header class="archive-topic">
           <h1>{title}</h1>
           {topic && (
@@ -106,23 +98,10 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
             </>
           )}
         </header>
-      ) : (
-        <>
-          <header class="archive-topic">
-            <h1>{title}</h1>
-          </header>
-          {topics.length > 0 && (
-            <nav class="archive-topic-links" aria-labelledby="archive-topic-links-title">
-              <span id="archive-topic-links-title">テーマから読む</span>
-              {topics.map(({ tag: topicTag }) => (
-                <a href={blogTagHref(topicTag)}>{topicTag}</a>
-              ))}
-            </nav>
-          )}
-          <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
-        </>
-      )}
-    </div>
+      </div>
+    ) : (
+      <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
+    )}
     {pinned && (
       <div class="archive-year archive-pinned" data-pinned-group>
         <ul>
@@ -529,6 +508,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
   }
 
   .archive-search-status {
+    grid-area: intro;
     margin: var(--primitive-space-none);
     margin-block-end: var(--semantic-space-control-block);
   }

@@ -112,6 +112,25 @@ test('公開記事の見出しに使う拡張文字を一覧用フォントで�
   expect(requested).not.toContain('/fonts/rounded-x-mplus-1c-regular-extended.woff2');
 });
 
+for (const [name, route] of [
+  ['自己紹介', '/me/'],
+  ['ブログ記事', '/blog/contents/20261101/'],
+]) {
+  test(`${name}の拡張文字を軽量フォントで表示する`, async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+
+    await page.goto(route);
+    await page.waitForFunction(
+      () => document.querySelector('link[href$="/fonts/site.css"][media="print"]') === null,
+    );
+    await page.evaluate(() => document.fonts.ready);
+
+    expect(requested).toContainEqual(expect.stringMatching(/-site\.woff2$/u));
+    expect(requested).not.toContainEqual(expect.stringMatching(/-extended\.woff2$/u));
+  });
+}
+
 test('写真のキャプションを濁点や半濁点も含めて軽量フォントで表示する', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => requested.push(new URL(request.url()).pathname));

@@ -90,6 +90,7 @@ async function writeSubset(css, source, target, text, { replaceSource = false } 
 }
 
 const archive = [];
+const site = [];
 const captions = [];
 const htmlFiles = (await readdir(output, { recursive: true })).filter((name) =>
   name.endsWith('.html'),
@@ -104,32 +105,30 @@ for (const [index, html] of pages.entries()) {
   const isArchive =
     filename === ['blog', 'index.html'].join(sep) ||
     filename.startsWith(['blog', 'tags', ''].join(sep));
-  if (isArchive || html.includes(captionClass)) {
+  const isSite = html.includes('/fonts/site.css');
+  if (isArchive || isSite || html.includes(captionClass)) {
     const document = parse(html);
-    if (isArchive) collectText(document, (node) => node.tagName === 'body', archive);
+    if (isArchive || isSite)
+      collectText(document, (node) => node.tagName === 'body', isArchive ? archive : site);
     collectText(document, isCaption, captions);
   }
 }
 
 const archiveCss = new URL('archive.css', fonts);
 const archiveStyles = postcss.parse(await readFile(archiveCss, 'utf8'));
-const archiveText = archive.join('\n');
-await writeSubset(
-  archiveStyles,
-  'rounded-x-mplus-1c-regular-extended',
-  'rounded-x-mplus-1c-regular-archive',
-  archiveText,
-);
-await writeSubset(
-  archiveStyles,
-  'rounded-x-mplus-1c-bold-extended',
-  'rounded-x-mplus-1c-bold-archive',
-  archiveText,
-);
+async function addExtendedSubsets(styles, target, text) {
+  const regular = 'rounded-x-mplus-1c-regular';
+  const bold = 'rounded-x-mplus-1c-bold';
+  await writeSubset(styles, `${regular}-extended`, `${regular}-${target}`, text);
+  await writeSubset(styles, `${bold}-extended`, `${bold}-${target}`, text);
+}
+
+await addExtendedSubsets(archiveStyles, 'archive', archive.join('\n'));
 await writeFile(archiveCss, archiveStyles.toString());
 
 const siteCss = new URL('site.css', fonts);
 const siteStyles = postcss.parse(await readFile(siteCss, 'utf8'));
+await addExtendedSubsets(siteStyles, 'site', site.join('\n'));
 // Only rendered captions use Yomogi. Archive controls can display additional text,
 // so the archive keeps its original faces available alongside the subsets.
 await writeSubset(siteStyles, 'yomogi-regular', 'yomogi-captions', captions.join('\n'), {

@@ -195,6 +195,21 @@ test('記事のパンくずデータにブログ一覧と記事自身のURLが�
   });
 });
 
+test('トップの琵琶湖の写真をサイトと同じオリジンから読み込む', async ({ page }) => {
+  await page.goto('/');
+  const photo = page.getByRole('img', { name: '琵琶湖が綺麗だ' });
+
+  const loadedImage = await photo.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    return {
+      origin: new URL(element.currentSrc).origin,
+      loaded: element.naturalWidth > 0,
+    };
+  });
+
+  expect(loadedImage).toEqual({ origin: new URL(page.url()).origin, loaded: true });
+});
+
 test('トップの窓枠が一本の線で徐々に描かれる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('https://**/*', (request) => request.abort());

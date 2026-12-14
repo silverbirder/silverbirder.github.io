@@ -1,10 +1,9 @@
 ---
+import photo480 from '../assets/home-window-photo-480.webp?url';
+import photo768 from '../assets/home-window-photo-768.webp?url';
+import photo1024 from '../assets/home-window-photo-1024.webp?url';
 import SeasonalAvatar from '../components/SeasonalAvatar.astro';
 import { homeWindowOutline } from '../lib/home-window-outline';
-
-const cloudinary = 'https://res.cloudinary.com/silverbirder/image/upload/';
-const photo = 'v1778412179/silver-birder.github.io/blog/x7je0vkto34mbvaof8k2.jpg';
-const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${width}/${photo}`;
 ---
 
 <figure class="home-window">
@@ -25,8 +24,8 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     </svg>
     <img
       class="home-window-photo"
-      src={photoUrl(768)}
-      srcset={`${photoUrl(480)} 480w, ${photoUrl(768)} 768w, ${photoUrl(1024)} 1024w`}
+      src={photo768}
+      srcset={`${photo480} 480w, ${photo768} 768w, ${photo1024} 1024w`}
       sizes="min(60vw, 22rem)"
       width="1200"
       height="901"

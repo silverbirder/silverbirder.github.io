@@ -7,7 +7,7 @@ function connectShare(root: HTMLElement) {
   if (!button || !url) return;
 
   const data = { title, url };
-  const useNativeShare = navigator.share && (navigator.canShare?.(data) ?? true);
+  const useNativeShare = 'share' in navigator && (navigator.canShare?.(data) ?? true);
   connectArticleGlassMotion(root, button);
 
   button.addEventListener('click', () => {

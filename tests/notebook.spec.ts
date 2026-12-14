@@ -1352,9 +1352,9 @@ test.describe('記事の応援', () => {
     const greeting = dialog.locator('.support-greeting p');
 
     await expect(greeting).toHaveText(
-      /^記事を読んでいただき、ありがとうございます！\s*ギフトカードで応援していただけると、次の記事を書く励みになります。$/u,
+      /^記事を読んでいただき、ありがとうございます！\s*ギフトカードで応援していただけると、次の記事を書く励みになります\.\.\.。\s*よろしくお願いしますッ！$/u,
     );
-    await expect(greeting.locator('br')).toHaveCount(1);
+    await expect(greeting.locator('br')).toHaveCount(2);
   });
 
   test('宛先をコピーするとチェックマークを表示する', async ({ context, page }) => {

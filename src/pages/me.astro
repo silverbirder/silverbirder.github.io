@@ -4,6 +4,7 @@ import { books, career, profileDetails, profiles, services } from '../lib/me-con
 import { meFeaturedIcons, meToolIconHref } from '../lib/me-tool-icons';
 import { authorName, siteUrl } from '../lib/site';
 import MeToolBricks from '../components/MeToolBricks.astro';
+import SeasonalAvatar from '../components/SeasonalAvatar.astro';
 import ShowcaseCard from '../components/ShowcaseCard.astro';
 import '../styles/site-page.css';
 import '../styles/me.css';
@@ -96,12 +97,7 @@ const profileJsonLd = JSON.stringify({
       <header class="me-hero">
         <div class="me-profile-identity">
           <span class="me-avatar">
-            <img
-              src={`${import.meta.env.BASE_URL}silverbirder-avatar.png`}
-              alt=""
-              width="64"
-              height="64"
-            />
+            <SeasonalAvatar width={64} height={64} />
             <svg class="me-greeting" viewBox="-52 -54 104 108" role="img" aria-label={greeting}>
               <defs>
                 <path id="me-greeting-arc" d="M -40.944 2.146 A 41 41 0 1 1 40.944 2.146" />

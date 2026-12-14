@@ -3,7 +3,7 @@ import { PNG } from 'pngjs';
 import { articleDescription } from '../src/lib/article-description.js';
 
 test.use({
-  baseURL: 'http://127.0.0.1:4350',
+  baseURL: process.env.BLOG_TEST_URL ?? 'http://127.0.0.1:4350',
   viewport: { width: 1280, height: 900 },
   deviceScaleFactor: 2,
   launchOptions: {
@@ -35,6 +35,30 @@ for (const [label, date, source] of seasonalHeaderCases) {
     await expect(page.locator('.site-logo img')).toHaveAttribute('src', source);
   });
 }
+
+const christmasAvatar = '/seasonal-header-avatar.svg#christmas';
+
+for (const [label, route, selector] of [
+  ['トップ', '/', '.home-window-avatar'],
+  ['自己紹介', '/me/', '.me-avatar img'],
+]) {
+  test(`${label}にクリスマスの鳥を表示する`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
+
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator(selector)).toHaveAttribute('src', christmasAvatar);
+  });
+}
+
+test('記事の応援を開くとクリスマスの鳥を表示する', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
+  await page.goto('/blog/contents/20261101/', { waitUntil: 'domcontentloaded' });
+
+  await page.getByRole('button', { name: '応援', exact: true }).click();
+
+  await expect(page.locator('.support-avatar img')).toHaveAttribute('src', christmasAvatar);
+});
 
 async function structuredDataFor(page: Page, type: string) {
   const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents();

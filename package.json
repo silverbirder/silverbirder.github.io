@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run tokens:build && astro dev --host 0.0.0.0",
-    "build": "node scripts/sync-cms-articles.mjs && npm run tokens:build && astro build && npm run search:build",
+    "build": "node scripts/sync-cms-articles.mjs && npm run tokens:build && astro build && node scripts/subset-fonts.mjs && npm run search:build",
     "search:build": "pagefind --site dist --glob \"blog/contents/*/index.html\" --force-language ja",
     "tokens:build": "style-dictionary build --config style-dictionary.config.json",
     "preview": "astro preview --host 0.0.0.0",
@@ -83,6 +83,7 @@
     "style-dictionary": "3.9.2",
     "stylelint": "18.0.0",
     "stylelint-config-recommended": "19.0.0",
+    "subset-font": "2.10.0",
     "typescript": "6.0.3"
   },
   "overrides": {

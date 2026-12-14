@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { articleDescription } from '../src/lib/article-description.js';
 
 test.use({
   baseURL: 'http://127.0.0.1:4350',
@@ -48,6 +49,35 @@ test('ブログ一覧は従来のタイトルと一覧表示を使う', async ({
   await expect(page.getByText('ブログ記事一覧', { exact: true })).toHaveCount(0);
   await expect(page.getByText('テーマから読む', { exact: true })).toHaveCount(0);
   await expect(page.locator('[data-search-status]')).toHaveCount(1);
+});
+
+test('公開記事の見出しに使う拡張文字を一覧用フォントで表示する', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  const subset = page.waitForResponse('**/fonts/rounded-x-mplus-1c-regular-archive.woff2');
+
+  await page.goto('/blog/');
+
+  await expect(page.getByRole('link', { name: 'Storybookの画面を画像で比較する' })).toBeVisible();
+  expect((await subset).ok()).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  expect(requested).not.toContain('/fonts/rounded-x-mplus-1c-regular-extended.woff2');
+});
+
+test('写真のキャプションを濁点や半濁点も含めて軽量フォントで表示する', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  const subset = page.waitForResponse('**/fonts/yomogi-captions.woff2');
+  await page.goto('/samples/notebook/', { waitUntil: 'domcontentloaded' });
+  const caption = page.locator('.notebook-photo-caption').first();
+
+  await caption.evaluate((element) => {
+    element.textContent = element.textContent!.normalize('NFD');
+  });
+
+  expect((await subset).ok()).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  expect(requested).not.toContain('/fonts/yomogi-regular.woff2');
 });
 
 test('自己紹介に著者とSNSのProfilePageデータがある', async ({ page }) => {
@@ -721,6 +751,67 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
   });
   await page.goto('/samples/notebook/');
   await expect(page.locator('meta[name="description"]')).toHaveCount(0);
+});
+
+test('画像を挟んだ本文でも途中で切れた自動要約を補う', () => {
+  const intro =
+    '個人ブログを見つけて、読んで、シェアするための小さなアプリを公開しました！🎉 この記事では、アプリを作ったきっかけと毎日使って気づいたことを紹介します。';
+  const body = `<p>${intro}</p><p><img alt="アプリのロゴ"></p><h2>使い方</h2><p>今日からは、お気に入りの個人ブログを一か所に集めて、自分の好きな時間に読めます。</p>`;
+  const saved = `${intro} 使い方 今日からは、お気に入りの個人ブログを一か所に集めて、自分の好きな時間に読め`;
+
+  const description = articleDescription(saved, body);
+
+  expect(description).toBe(
+    `${intro} 今日からは、お気に入りの個人ブログを一か所に集めて、自分の好きな時間に読めます。`,
+  );
+});
+
+test('本文と異なる保存済みの説明文はそのまま使う', () => {
+  const saved =
+    '公開したアプリの概要、対象とする読者、利用の始め方、読む記事の選び方、登録するサイトの探し方、登録した記事をあとから見直す機能、外出先での使い方、今後追加を考えている機能、公開時に作った仕組み、毎日の運用と利用者からの感想、改善の予定についての記録';
+  const body = '<p>個人ブログを読むためのアプリを公開しました。</p>';
+
+  const description = articleDescription(saved, body);
+
+  expect(description).toBe(saved);
+});
+
+test('生成した説明文を文末で終える', () => {
+  const body =
+    '<p>近所の園に見学に行きました。（笑）写真の園は外から見ただけです。</p><p>必要な手続きは区の案内（？）で確認しました。</p><p>１． 書類の確認 ２． 提出</p>';
+
+  const description = articleDescription(undefined, body);
+
+  expect(description).toBe(
+    '近所の園に見学に行きました。（笑）写真の園は外から見ただけです。 必要な手続きは区の案内（？）で確認しました。',
+  );
+});
+
+test('長い一文が先頭にあるときは160文字以内に収まる次の文を使う', () => {
+  const longSentence = `${'あ'.repeat(160)}。`;
+  const nextSentence = '記事で紹介した手順は自宅でも試せます。';
+  const body = `<p>${longSentence} ${nextSentence}</p>`;
+
+  const description = articleDescription(undefined, body);
+
+  expect(description).toBe(nextSentence);
+});
+
+test('160文字の一文を説明文に使う', () => {
+  const sentence = `${'あ'.repeat(158)}🌱。`;
+  const body = `<p>${sentence} 次の文です。</p>`;
+
+  const description = articleDescription(undefined, body);
+
+  expect(description).toBe(sentence);
+});
+
+test('収まる文がないときは説明文を省く', () => {
+  const body = `<p>${'あ'.repeat(160)}。</p>`;
+
+  const description = articleDescription(undefined, body);
+
+  expect(description).toBeUndefined();
 });
 
 test('途中で切れた自動要約から文末まで読める説明文を作る', async ({ page }) => {

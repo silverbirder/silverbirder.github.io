@@ -1,21 +1,17 @@
 import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 
-const legacySummaryLimit = 120;
+// The old editor's 120-code-unit excerpt could shrink when whitespace was trimmed.
+const legacySummaryLength = 119;
 const descriptionTarget = 160;
 const sentences = new Intl.Segmenter('ja', { granularity: 'sentence' });
 const sentenceEnd = /[。！？.!?][」』）)]*$/u;
 
 function nodeText(node: DefaultTreeAdapterTypes.ChildNode): string {
   if ('value' in node) return node.value;
-  if (!('tagName' in node) || ['pre', 'script', 'style'].includes(node.tagName)) return '';
-  if (node.tagName === 'br') return ' ';
-  if (node.tagName === 'img') return node.attrs.find(({ name }) => name === 'alt')?.value ?? '';
-  if (node.tagName === 'figure') {
-    const caption = node.childNodes.find(
-      (child) => 'tagName' in child && child.tagName === 'figcaption',
-    );
-    if (caption) return nodeText(caption);
+  if (!('tagName' in node) || ['figure', 'img', 'pre', 'script', 'style'].includes(node.tagName)) {
+    return '';
   }
+  if (node.tagName === 'br') return ' ';
   return node.childNodes.map(nodeText).join('');
 }
 
@@ -46,44 +42,66 @@ function describeProse(blocks: DefaultTreeAdapterTypes.ChildNode[]) {
     .filter((node) => 'tagName' in node && node.tagName === 'p')
     .map(nodeText)
     .join(' ');
-  const prose = readableText(paragraphs);
+  return describeSentences(readableText(paragraphs));
+}
+
+function describeSentences(prose: string) {
   let description = '';
-  for (const { segment } of sentences.segment(prose)) {
-    const candidate = description ? `${description} ${segment.trim()}` : segment.trim();
-    if (description && Array.from(candidate).length > descriptionTarget) break;
-    description = candidate;
+  let start = 0;
+  for (const sentence of completeSentences(prose)) {
+    if (!description) start = sentence.start;
+    const candidate = prose.slice(start, sentence.end);
+    if (Array.from(candidate).length <= descriptionTarget) {
+      description = candidate;
+    } else if (description) {
+      break;
+    }
   }
   return description;
 }
 
 function completeSentences(text: string) {
-  return Array.from(sentences.segment(text), ({ segment }) => segment.trim()).filter((sentence) =>
-    sentenceEnd.test(sentence),
+  // Keep punctuation such as （？） from splitting a sentence in the middle.
+  const boundaries = text.replace(/[（(][^()（）]*[）)]/gu, (aside) =>
+    aside.replace(/[。！？.!?]/gu, '、'),
   );
+  return Array.from(sentences.segment(boundaries), ({ segment, index }) => {
+    const original = text
+      .slice(index, index + segment.length)
+      .trimEnd()
+      .replace(/[（(]$/u, '')
+      .trimEnd();
+    const value = original.trimStart();
+    const end = index + original.length;
+    return { text: value, start: end - value.length, end };
+  }).filter((sentence) => sentenceEnd.test(sentence.text));
 }
 
 function describeSavedSummary(saved: string, html: string) {
   const labels = stripLinkTargets(saved);
   const rawUrl = /https?:\/\//u;
   if (!rawUrl.test(labels)) return labels;
-  const intact = completeSentences(labels).filter((sentence) => !rawUrl.test(sentence));
+  const intact = completeSentences(labels)
+    .map(({ text }) => text)
+    .filter((sentence) => !rawUrl.test(sentence));
   return intact.join(' ') || describeProse(parseFragment(html).childNodes) || undefined;
 }
 
 export function articleDescription(summary: string | null | undefined, html: string) {
   const saved = (summary ?? '').trim();
-  const possiblyCut = Array.from(saved).length === legacySummaryLimit && !sentenceEnd.test(saved);
-  if (saved && !possiblyCut) return describeSavedSummary(saved, html);
-  const blocks = parseFragment(html).childNodes;
-  const cleaned = readableText(saved);
-  const complete =
-    cleaned && !isLegacyPrefix(saved, blocks) ? completeSentences(cleaned).join(' ') : '';
-  return complete || describeProse(blocks) || cleaned || undefined;
+  if (!saved) return describeProse(parseFragment(html).childNodes) || undefined;
+  const possiblyCut = saved.length >= legacySummaryLength && !sentenceEnd.test(saved);
+  if (possiblyCut) {
+    const blocks = parseFragment(html).childNodes;
+    if (isBodyPrefix(saved, blocks)) {
+      return describeProse(blocks) || describeSentences(readableText(saved)) || undefined;
+    }
+  }
+  return describeSavedSummary(saved, html);
 }
 
-function isLegacyPrefix(saved: string, blocks: DefaultTreeAdapterTypes.ChildNode[]) {
-  const start = normalized(blocks.map(nodeText).join(' '));
+function isBodyPrefix(saved: string, blocks: DefaultTreeAdapterTypes.ChildNode[]) {
+  const body = normalized(blocks.map(nodeText).join(' '));
   const prefix = normalized(saved);
-  // The old editor saved the first 120 characters as a summary.
-  return prefix.length > 0 && start.startsWith(prefix) && start.length > prefix.length;
+  return prefix.length > 0 && body.startsWith(prefix) && body.length > prefix.length;
 }

@@ -1,7 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import postcss from 'postcss';
 import designTokens from '../../styles/design-tokens.json';
-import archiveRegularRange from '../../styles/rounded-x-mplus-archive-range.json';
 import ranges from '../../styles/rounded-x-mplus-ranges.json';
 
 export const getStaticPaths: GetStaticPaths = () => [
@@ -63,16 +62,15 @@ export const GET: APIRoute = ({ params }) => {
         'U+0000-007F',
       ),
     );
-  if (params.article === 'archive') {
-    // 共通の拡張フォントより後に宣言し、この一覧用のサブセットを優先する。
+  if (params.article === 'site') {
     css.append(
-      fontFace(
-        family,
-        bodySize,
-        regular,
-        'url("./rounded-x-mplus-1c-regular-archive.woff2") format("woff2")',
-        archiveRegularRange,
-      ),
+      postcss
+        .atRule({ name: 'font-face' })
+        .append(
+          { prop: 'font-family', value: 'Yomogi' },
+          { prop: 'src', value: 'url("./yomogi-regular.woff2") format("woff2")' },
+          { prop: 'font-display', value: 'swap' },
+        ),
     );
   }
   return new Response(css.toString(), { headers: { 'Content-Type': 'text/css; charset=utf-8' } });

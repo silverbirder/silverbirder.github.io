@@ -1218,6 +1218,81 @@ test('サイトマップには移動用の旧URLを追加しない', async ({ re
   );
 });
 
+test.describe('記事の初期表示', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 760 } });
+
+  test('スマホでは読み込みの最初から3つの操作が並ぶ', async ({ page }) => {
+    const actions = page.locator('.article-actions');
+
+    await page.goto('/blog/contents/20261101/');
+
+    await expect(actions.getByRole('button')).toHaveText(['いいね', 'シェア', '応援']);
+    for (const button of await actions.getByRole('button').all()) {
+      await expect(button).toBeVisible();
+    }
+  });
+});
+
+test('スマホでは3つの丸ボタンの真上に白い吹き出しを表示する', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.route('https://**/*', (request) => request.abort());
+  await page.goto('/blog/contents/20261101/');
+  await expect(page.getByRole('button', { name: 'シェア', exact: true })).toBeVisible();
+  const buttons = page.locator('.article-actions .glass-button');
+
+  const appearance = await buttons.evaluateAll((elements) =>
+    elements.map((button) => {
+      const message = button.nextElementSibling?.querySelector('.article-action-hint');
+      if (!message) return null;
+      const buttonRect = button.getBoundingClientRect();
+      const messageRect = message.getBoundingClientRect();
+      const tail = getComputedStyle(message, '::after');
+      return {
+        centered:
+          Math.abs(
+            buttonRect.left + buttonRect.width / 2 - (messageRect.left + messageRect.width / 2),
+          ) < 0.5,
+        round: getComputedStyle(button).borderRadius === '50%',
+        glassOpacity: getComputedStyle(button).getPropertyValue('--glass-surface-opacity').trim(),
+        background: getComputedStyle(message).backgroundColor,
+        outlinedTail: tail.borderRightStyle === 'solid' && tail.borderBottomStyle === 'solid',
+      };
+    }),
+  );
+
+  expect(appearance).toEqual(
+    Array.from({ length: 3 }, () => ({
+      centered: true,
+      round: true,
+      glassOpacity: '70%',
+      background: 'rgb(255, 255, 255)',
+      outlinedTail: true,
+    })),
+  );
+});
+
+test('スマホとPCではいいね済みの親指を青く塗りつぶす', async ({ page }) => {
+  const article = '/blog/contents/20261101/';
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.route('https://**/*', (request) => request.abort());
+  await page.route('**' + article, async (route) => {
+    const response = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const body = (await response.text())
+      .replace(/ data-like-origin="[^"]*"/u, '')
+      .replace(/ data-endpoint="[^"]*"/u, ` data-endpoint="${origin}/api/likes"`);
+    await route.fulfill({ response, body });
+  });
+  await page.route('**/api/likes*', (route) => route.fulfill({ json: { count: 2, liked: true } }));
+
+  await page.goto(article);
+
+  const like = page.getByRole('button', { name: 'いいね、2件', exact: true });
+  await expect(like.locator('.glass-thumb')).toHaveCSS('fill', 'rgb(36, 91, 136)');
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await expect(like.locator('.glass-thumb')).toHaveCSS('fill', 'rgb(36, 91, 136)');
+});
+
 test.describe('記事の応援', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', (request) => request.abort());

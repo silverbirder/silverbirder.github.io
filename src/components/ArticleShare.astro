@@ -9,7 +9,7 @@ interface Props {
 const { title, url } = Astro.props;
 ---
 
-<div data-article-share data-title={title} data-url={url} hidden>
+<div data-article-share data-title={title} data-url={url}>
   <ArticleGlassLens id="article-share-glass-lens" />
   <button type="button" class="glass-button" aria-label="シェア">
     <span class="glass-shell" aria-hidden="true">

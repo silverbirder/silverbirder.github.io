@@ -4,17 +4,18 @@ import { connectArticleGlassMotion } from './article-glass-motion';
 function connectShare(root: HTMLElement) {
   const { title, url } = root.dataset;
   const button = root.querySelector('button');
-  if (!button || !url || !navigator.share) return;
+  if (!button || !url) return;
 
   const data = { title, url };
-  if (navigator.canShare && !navigator.canShare(data)) return;
-
-  root.hidden = false;
+  const useNativeShare = navigator.share && (navigator.canShare?.(data) ?? true);
   connectArticleGlassMotion(root, button);
 
   button.addEventListener('click', () => {
-    showArticleActionFeedback(root, 'ｻﾝｷｭｰ!');
-    void navigator.share(data).catch(() => undefined);
+    const result = useNativeShare ? navigator.share(data) : navigator.clipboard?.writeText(url);
+    void result?.then(
+      () => showArticleActionFeedback(root, useNativeShare ? 'ｻﾝｷｭｰ!' : 'ｺﾋﾟｰ!'),
+      () => undefined,
+    );
   });
 }
 

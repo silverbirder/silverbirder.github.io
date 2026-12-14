@@ -108,7 +108,7 @@
   text-align: center;
 }
 
-.article-actions :is([data-article-like], [data-article-share]) {
+.article-actions :is([data-article-like], [data-article-share], [data-article-support]) {
   position: relative;
 }
 
@@ -125,7 +125,7 @@
   display: grid;
   grid-template-areas: 'message';
   justify-items: center;
-  inset-inline-start: calc(var(--glass-diameter) * var(--primitive-ratio-half));
+  inset-inline-start: var(--action-message-midpoint);
   inset-block-start: calc(var(--semantic-space-control-block) * var(--primitive-scale-negative));
   transform: translate(
     var(--action-message-center-shift),
@@ -386,7 +386,7 @@
 }
 
 .article-like-button[aria-pressed='true'] .glass-thumb {
-  fill: var(--glass-active-surface);
+  fill: var(--glass-stroke-paint);
 }
 .glass-count {
   --glass-count-rim-inset: calc(var(--glass-count-corner-radius) * var(--glass-count-rim-ratio));
@@ -449,6 +449,42 @@
 }
 
 @container page (width < 60rem) {
+  .article-actions {
+    --glass-surface-opacity: 70%;
+  }
+
+  .article-action-message span {
+    --action-message-start: none;
+    --action-message-padding: 0.125rem;
+    --action-message-tail-size: 7px;
+    --action-message-tail-offset: calc(
+      var(--action-message-tail-size) * var(--primitive-ratio-half)
+    );
+    --action-message-tail-angle: 45deg;
+
+    position: relative;
+    padding: var(--action-message-padding) var(--primitive-space-2);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-radius: var(--primitive-space-4);
+    background: var(--semantic-color-background-page);
+    -webkit-text-stroke: var(--primitive-space-none);
+  }
+
+  .article-action-message span::after {
+    position: absolute;
+    inset: calc(var(--primitive-size-full) - var(--action-message-tail-offset)) auto auto
+      calc(var(--action-message-midpoint) - var(--action-message-tail-offset));
+    box-sizing: border-box;
+    inline-size: var(--action-message-tail-size);
+    block-size: var(--action-message-tail-size);
+    margin: var(--primitive-space-none);
+    rotate: var(--action-message-tail-angle);
+    border-right: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    border-bottom: var(--semantic-border-width-hairline) solid var(--semantic-color-border-subtle);
+    background: var(--semantic-color-background-page);
+    content: '';
+  }
+
   .article-frame:has(.article-actions) + .article-after {
     padding-block-end: calc(
       var(--glass-diameter) + var(--semantic-space-control-block) + env(safe-area-inset-bottom)

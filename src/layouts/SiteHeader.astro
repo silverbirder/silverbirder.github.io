@@ -1,4 +1,5 @@
 ---
+import SeasonalAvatar from '../components/SeasonalAvatar.astro';
 import SiteWordmark from '../components/SiteWordmark.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -11,13 +12,7 @@ const path = Astro.url.pathname;
   <div class="site-header-inner">
     <div class="site-header-brand">
       <a class="site-logo" href={base} aria-label="ジブンノート トップ">
-        <img
-          src={`${base}silverbirder-avatar.png`}
-          data-seasonal-avatar={`${base}seasonal-header-avatar.svg`}
-          width="24"
-          height="24"
-          alt=""
-        />
+        <SeasonalAvatar width={24} height={24} />
         <SiteWordmark />
       </a>
       <button
@@ -60,8 +55,6 @@ const path = Astro.url.pathname;
   </div>
 </header>
 
-<script src="../scripts/header-seasonal-avatar.ts"></script>
-
 <style>
   .site-header {
     --site-header-layer: 2;
@@ -99,12 +92,6 @@ const path = Astro.url.pathname;
     align-items: center;
     gap: var(--primitive-space-1);
     text-decoration: none;
-  }
-
-  .site-logo img {
-    display: block;
-    inline-size: var(--primitive-space-6);
-    block-size: auto;
   }
 
   nav {
@@ -161,5 +148,13 @@ const path = Astro.url.pathname;
     .site-install-hover {
       transition: opacity var(--semantic-motion-control-timing);
     }
+  }
+</style>
+
+<style is:global>
+  .site-logo > img[data-seasonal-avatar] {
+    display: block;
+    inline-size: var(--primitive-space-6);
+    block-size: auto;
   }
 </style>

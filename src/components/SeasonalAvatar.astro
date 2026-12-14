@@ -1,0 +1,19 @@
+---
+type Props = {
+  width: number;
+  height: number;
+  class?: string;
+};
+
+const props = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<img
+  {...props}
+  src={`${base}silverbirder-avatar.png`}
+  data-seasonal-avatar={`${base}seasonal-header-avatar.svg`}
+  alt=""
+/>
+
+<script src="../scripts/seasonal-avatar.ts"></script>

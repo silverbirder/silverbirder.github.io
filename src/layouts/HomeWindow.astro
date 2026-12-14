@@ -1,4 +1,5 @@
 ---
+import SeasonalAvatar from '../components/SeasonalAvatar.astro';
 import { homeWindowOutline } from '../lib/home-window-outline';
 
 const cloudinary = 'https://res.cloudinary.com/silverbirder/image/upload/';
@@ -32,13 +33,7 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
       alt="琵琶湖が綺麗だ"
       fetchpriority="high"
     />
-    <img
-      class="home-window-avatar"
-      src={`${import.meta.env.BASE_URL}silverbirder-avatar.png`}
-      width="500"
-      height="500"
-      alt=""
-    />
+    <SeasonalAvatar class="home-window-avatar" width={500} height={500} />
   </div>
 </figure>
 
@@ -100,18 +95,6 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     object-position: var(--window-photo-position) center;
   }
 
-  .home-window-avatar {
-    --window-avatar-width: 13%;
-    --window-avatar-offset: -50% 9%;
-
-    position: absolute;
-    inset-inline-start: var(--primitive-radius-full);
-    inset-block-end: var(--primitive-size-full);
-    inline-size: var(--window-avatar-width);
-    block-size: auto;
-    translate: var(--window-avatar-offset);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .home-window-line {
       --window-draw-duration: 5.5s;
@@ -130,5 +113,19 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     .home-window-line {
       stroke-dasharray: none;
     }
+  }
+</style>
+
+<style is:global>
+  .home-window-frame > .home-window-avatar {
+    --window-avatar-width: 13%;
+    --window-avatar-offset: -50% 9%;
+
+    position: absolute;
+    inset-inline-start: var(--primitive-radius-full);
+    inset-block-end: var(--primitive-size-full);
+    inline-size: var(--window-avatar-width);
+    block-size: auto;
+    translate: var(--window-avatar-offset);
   }
 </style>

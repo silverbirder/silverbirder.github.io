@@ -1325,10 +1325,12 @@ test.describe('記事の応援', () => {
 
   test('お礼と応援の案内を一つの吹き出しに表示する', async ({ page }) => {
     const dialog = page.getByRole('dialog', { name: 'ブログを応援する' });
+    const greeting = dialog.locator('.support-greeting p');
 
-    await expect(dialog.locator('.support-greeting p')).toHaveText(
-      '読んでくれて、ありがとうございます！「また読みたいな」と思ったら、ギフトカードで応援してもらえると励みになります。',
+    await expect(greeting).toHaveText(
+      /^記事を読んでいただき、ありがとうございます！\s*ギフトカードで応援していただけると、次の記事を書く励みになります。$/u,
     );
+    await expect(greeting.locator('br')).toHaveCount(1);
   });
 
   test('宛先をコピーするとチェックマークを表示する', async ({ context, page }) => {

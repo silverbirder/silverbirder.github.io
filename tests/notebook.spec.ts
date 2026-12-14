@@ -1227,9 +1227,8 @@ test.describe('記事の初期表示', () => {
     await page.goto('/blog/contents/20261101/');
 
     await expect(actions.getByRole('button')).toHaveText(['いいね', 'シェア', '応援']);
-    for (const button of await actions.getByRole('button').all()) {
-      await expect(button).toBeVisible();
-    }
+    const buttons = await actions.getByRole('button').all();
+    await Promise.all(buttons.map((button) => expect(button).toBeVisible()));
   });
 });
 

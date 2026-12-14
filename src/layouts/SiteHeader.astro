@@ -11,7 +11,13 @@ const path = Astro.url.pathname;
   <div class="site-header-inner">
     <div class="site-header-brand">
       <a class="site-logo" href={base} aria-label="ジブンノート トップ">
-        <img src={`${base}silverbirder-avatar.png`} width="24" height="24" alt="" />
+        <img
+          src={`${base}silverbirder-avatar.png`}
+          data-seasonal-avatar={`${base}seasonal-header-avatar.svg`}
+          width="24"
+          height="24"
+          alt=""
+        />
         <SiteWordmark />
       </a>
       <button
@@ -53,6 +59,8 @@ const path = Astro.url.pathname;
     </nav>
   </div>
 </header>
+
+<script src="../scripts/header-seasonal-avatar.ts"></script>
 
 <style>
   .site-header {

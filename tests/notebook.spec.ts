@@ -12,6 +12,30 @@ test.use({
   },
 });
 
+const seasonalHeaderCases = [
+  ['正月', '2026-01-01T00:00:00+09:00', '/seasonal-header-avatar.svg#new-year'],
+  ['節分', '2026-02-03T00:00:00+09:00', '/seasonal-header-avatar.svg#setsubun'],
+  ['春', '2026-03-25T00:00:00+09:00', '/seasonal-header-avatar.svg#spring'],
+  ['梅雨', '2026-06-06T00:00:00+09:00', '/seasonal-header-avatar.svg#rain'],
+  ['七夕', '2026-07-01T00:00:00+09:00', '/seasonal-header-avatar.svg#tanabata'],
+  ['夏', '2026-07-20T00:00:00+09:00', '/seasonal-header-avatar.svg#summer'],
+  ['お月見', '2026-09-25T00:00:00+09:00', '/seasonal-header-avatar.svg#moon'],
+  ['ハロウィン', '2026-10-25T00:00:00+09:00', '/seasonal-header-avatar.svg#halloween'],
+  ['秋', '2026-11-15T00:00:00+09:00', '/seasonal-header-avatar.svg#autumn'],
+  ['クリスマス', '2026-12-25T23:59:59+09:00', '/seasonal-header-avatar.svg#christmas'],
+  ['通常日', '2026-12-26T00:00:00+09:00', '/silverbirder-avatar.png'],
+] as const;
+
+for (const [label, date, source] of seasonalHeaderCases) {
+  test(`ヘッダーに${label}の鳥を表示する`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(date));
+
+    await page.goto('/blog/', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('.site-logo img')).toHaveAttribute('src', source);
+  });
+}
+
 async function structuredDataFor(page: Page, type: string) {
   const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents();
   return scripts.map((script) => JSON.parse(script)).find((schema) => schema['@type'] === type);

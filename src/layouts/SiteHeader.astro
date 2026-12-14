@@ -94,12 +94,6 @@ const path = Astro.url.pathname;
     text-decoration: none;
   }
 
-  .site-logo :global(img) {
-    display: block;
-    inline-size: var(--primitive-space-6);
-    block-size: auto;
-  }
-
   nav {
     display: flex;
     align-items: center;
@@ -154,5 +148,13 @@ const path = Astro.url.pathname;
     .site-install-hover {
       transition: opacity var(--semantic-motion-control-timing);
     }
+  }
+</style>
+
+<style is:global>
+  .site-logo > img[data-seasonal-avatar] {
+    display: block;
+    inline-size: var(--primitive-space-6);
+    block-size: auto;
   }
 </style>

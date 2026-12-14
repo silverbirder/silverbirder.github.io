@@ -95,18 +95,6 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     object-position: var(--window-photo-position) center;
   }
 
-  .home-window-frame :global(.home-window-avatar) {
-    --window-avatar-width: 13%;
-    --window-avatar-offset: -50% 9%;
-
-    position: absolute;
-    inset-inline-start: var(--primitive-radius-full);
-    inset-block-end: var(--primitive-size-full);
-    inline-size: var(--window-avatar-width);
-    block-size: auto;
-    translate: var(--window-avatar-offset);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .home-window-line {
       --window-draw-duration: 5.5s;
@@ -125,5 +113,19 @@ const photoUrl = (width: number) => `${cloudinary}f_auto,q_auto,c_limit,w_${widt
     .home-window-line {
       stroke-dasharray: none;
     }
+  }
+</style>
+
+<style is:global>
+  .home-window-frame > .home-window-avatar {
+    --window-avatar-width: 13%;
+    --window-avatar-offset: -50% 9%;
+
+    position: absolute;
+    inset-inline-start: var(--primitive-radius-full);
+    inset-block-end: var(--primitive-size-full);
+    inline-size: var(--window-avatar-width);
+    block-size: auto;
+    translate: var(--window-avatar-offset);
   }
 </style>

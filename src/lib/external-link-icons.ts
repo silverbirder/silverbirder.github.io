@@ -98,14 +98,23 @@ function externalTabEdits(link: Html.Element) {
   ];
 }
 
+function faviconOffset(link: Html.Element) {
+  for (const child of link.childNodes) {
+    if ('tagName' in child && attribute(child, 'data-link-favicon-slot') !== undefined)
+      return child.sourceCodeLocation?.startTag?.endOffset;
+  }
+  return undefined;
+}
+
 function iconEdits(link: Html.Element, hostname?: string, local?: string): Edit[] {
   if (link.childNodes.length === 0 || (!hostname && !local)) return [];
   const location = labelLocation(link);
   if (!location?.startTag || !location.endTag) return [];
   const favicon = faviconMarkup(link, hostname ?? siteHostname, local);
   const icons = iconMarkup(link, favicon, hostname ? externalMark : '');
+  const start = faviconOffset(link) ?? location.startTag.endOffset;
   return [
-    { from: location.startTag.endOffset, to: location.startTag.endOffset, content: icons.start },
+    { from: start, to: start, content: icons.start },
     { from: location.endTag.startOffset, to: location.endTag.startOffset, content: icons.end },
   ];
 }

@@ -12,6 +12,24 @@ test.use({
   },
 });
 
+test('読書感想文の年月日が狭い画面でもヘッダーの下に残る', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/reading/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const day = page.locator('.reading section:has(article + article)').first();
+  const article = day.locator('article').first();
+  await expect(article.locator('small .external-link-favicon')).toHaveCount(1);
+  await expect(article.locator('h3 .external-link-favicon')).toHaveCount(0);
+  await day.evaluate((section) => {
+    section.scrollIntoView({ behavior: 'instant' });
+    window.scrollBy({ top: 80, behavior: 'instant' });
+  });
+  const header = await page.locator('header').first().boundingBox();
+  const date = await day.locator('time').boundingBox();
+  expect(date!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  expect(date!.y).toBeLessThan(header!.y + header!.height + 20);
+});
+
 const seasonalHeaderCases = [
   ['正月', '2026-01-01T00:00:00+09:00', '/seasonal-header-avatar.svg#new-year'],
   ['節分', '2026-02-03T00:00:00+09:00', '/seasonal-header-avatar.svg#setsubun'],

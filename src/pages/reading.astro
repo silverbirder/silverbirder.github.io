@@ -1,0 +1,249 @@
+---
+import Layout from '../layouts/Layout.astro';
+import entries from '../lib/reading.json';
+import '../styles/site-page.css';
+
+const days = Map.groupBy(entries, ({ date }) => date);
+function postUrl(source: string, post: string) {
+  return source === 'X'
+    ? `https://x.com/silverbirder/status/${post}`
+    : `https://bsky.app/profile/silverbirder.bsky.social/post/${post}`;
+}
+
+const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Tokyo' });
+---
+
+<Layout title="読書感想文" currentPage="reading">
+  <div class="site-page reading">
+    {[...days].map(([date, notes]) => (
+      <section id={`day-${date}`}>
+        <h2>
+          <time datetime={date} aria-label={date}>
+            {date.slice(0, 7).replace('-', '.')}
+            <b>{date.slice(8)}</b>
+            <span>{weekday.format(new Date(date))}</span>
+          </time>
+        </h2>
+        {notes.map(({ title, url, comment, post, source }) => (
+          <article>
+            <a class="article-link" href={url}>
+              <h3 data-link-label>{title}</h3>
+              <small data-link-favicon-slot>{new URL(url).hostname}</small>
+            </a>
+            {comment && (
+              <div class="comment">
+                <svg class="bubble-tip" aria-hidden="true" viewBox="0 0 22 10">
+                  <path d="M-1 11V8.5H4L11 1.5L18 8.5H23V11" />
+                </svg>
+                <p>{comment}</p>
+                <a href={postUrl(source, post)} aria-label={`「${title}」の感想を${source}で読む`}>
+                  {source}
+                </a>
+              </div>
+            )}
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .reading {
+    --page-width: 44rem;
+    --page-top-space: var(--primitive-space-6);
+    --date-width: 3.375rem;
+    --date-header-offset: var(--component-site-header-height);
+    --rail-gap: clamp(0.75rem, 4vw, 1.25rem);
+    --rail-direction: -1;
+    --rail-start: calc(var(--date-width) + var(--rail-gap));
+    --marker-adjustment: 0.125rem;
+    --rail-offset: calc(
+      var(--primitive-space-4) + var(--primitive-space-2) + var(--marker-adjustment)
+    );
+    --marker: 0.5rem;
+    --date-number: 1.9375rem;
+    --day-height: 2.375rem;
+    --day-weight: 700;
+    --day-spacing: 0.09375rem;
+    --day-stroke: 0.15rem;
+    --day-shadow: 0.21875rem;
+    --marker-halo: 3px;
+    --marker-center: -50%;
+    --dot-radius: 0.9px;
+    --dot-step: 6px;
+    --bubble-tip-width: 22px;
+    --bubble-tip-top: -9px;
+    --bubble-tip-left: 12px;
+    --bubble-gap: 0.75rem;
+    --bubble-radius: 0.75rem;
+    --bubble-shadow: var(--primitive-space-1);
+    --date-line: 1.2;
+    --entry-line: 1.6;
+    --weekday-size: 0.6875rem;
+    --weekday-spacing: 0.09em;
+    overflow-wrap: anywhere;
+    line-height: var(--entry-line);
+  }
+  @media (width < 23.5rem) {
+    .reading {
+      --date-header-offset: calc(var(--component-site-header-height) + var(--primitive-space-6));
+    }
+  }
+  section,
+  article,
+  .comment {
+    position: relative;
+  }
+  section {
+    scroll-margin-block-start: var(--date-header-offset);
+  }
+  h2,
+  h3,
+  p {
+    margin: var(--primitive-space-none);
+  }
+  h2 {
+    position: absolute;
+    inset-block-start: var(--primitive-space-2);
+    inset-block-end: var(--primitive-space-none);
+    inline-size: var(--date-width);
+    text-align: center;
+    color: var(--semantic-color-text-link);
+    font:
+      var(--semantic-font-weight-heading) var(--semantic-font-size-caption) / var(--date-line)
+        'Avenir Next',
+      sans-serif;
+  }
+  time {
+    position: sticky;
+    inset-block-start: calc(var(--date-header-offset) + var(--primitive-space-2));
+  }
+  time,
+  b,
+  time span {
+    display: block;
+  }
+  time b {
+    font:
+      var(--day-weight) var(--date-number) / var(--day-height) 'Arial Rounded MT Bold',
+      ui-rounded,
+      sans-serif;
+    letter-spacing: var(--day-spacing);
+    -webkit-text-stroke: var(--day-stroke) var(--semantic-color-text-link);
+    filter: drop-shadow(
+      var(--day-shadow) var(--primitive-space-none) var(--semantic-color-border-subtle)
+    );
+  }
+  time span {
+    text-transform: uppercase;
+    letter-spacing: var(--weekday-spacing);
+    font-size: var(--weekday-size);
+    color: var(--semantic-color-accent);
+  }
+  article {
+    margin-inline-start: var(--rail-start);
+    padding: var(--primitive-space-4) var(--primitive-space-none) var(--primitive-space-4)
+      var(--rail-gap);
+  }
+  article::before,
+  article::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--primitive-space-none);
+    inset-block-start: var(--rail-offset);
+    translate: var(--marker-center);
+  }
+  article::before {
+    inset-block-end: calc(var(--rail-direction) * var(--rail-offset));
+    inline-size: var(--primitive-size-css-pixel);
+    background: var(--semantic-color-border-subtle);
+  }
+  section:last-child article:last-child::before {
+    content: none;
+  }
+  article::after {
+    inline-size: var(--marker);
+    block-size: var(--marker);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-text-link);
+    border-radius: var(--primitive-radius-full);
+    background: var(--semantic-color-background-page);
+    box-shadow: var(--primitive-space-none) var(--primitive-space-none) var(--primitive-space-none)
+      var(--marker-halo) var(--semantic-color-background-page);
+  }
+  article:first-of-type::after {
+    background: var(--semantic-color-accent);
+    border-color: var(--semantic-color-accent);
+  }
+  article + article h3::before {
+    content: '';
+    position: absolute;
+    inset: var(--primitive-space-none) var(--primitive-space-none) auto var(--rail-gap);
+    block-size: var(--primitive-space-1);
+    background: radial-gradient(
+        circle,
+        var(--semantic-color-text-link) var(--dot-radius),
+        var(--semantic-color-background-page) var(--primitive-size-css-pixel)
+      )
+      left center / var(--dot-step) var(--primitive-space-1) repeat-x;
+  }
+  h3 {
+    font-size: var(--semantic-font-size-body);
+  }
+  small,
+  .comment a {
+    font-size: var(--semantic-font-size-caption);
+  }
+  small {
+    display: block;
+    color: var(--semantic-color-text-link);
+    margin-block-start: var(--primitive-space-1);
+  }
+  .article-link {
+    display: block;
+    inline-size: fit-content;
+  }
+  .reading a {
+    text-decoration: none;
+  }
+  .comment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--primitive-space-1) var(--bubble-gap);
+    margin-block-start: var(--primitive-space-4);
+    border: var(--semantic-border-width-hairline) solid var(--semantic-color-text-link);
+    border-radius: var(--bubble-radius);
+    padding: var(--bubble-gap);
+    background: var(--semantic-color-background-page);
+    box-shadow: var(--bubble-shadow) var(--bubble-shadow) var(--semantic-color-border-paper);
+    font-size: var(--semantic-font-size-label);
+  }
+  .bubble-tip {
+    position: absolute;
+    inset-block-start: var(--bubble-tip-top);
+    inset-inline-start: var(--bubble-tip-left);
+    inline-size: var(--bubble-tip-width);
+    overflow: hidden;
+    fill: var(--semantic-color-background-page);
+    stroke: var(--semantic-color-text-link);
+    stroke-width: var(--semantic-border-width-hairline);
+  }
+  p {
+    white-space: pre-line;
+  }
+  .comment a {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .reading a:hover {
+    text-decoration: underline var(--semantic-border-width-hairline);
+  }
+</style>
+
+<style is:global>
+  .reading small .external-link-favicon {
+    margin-inline-start: var(--primitive-space-none);
+    margin-inline-end: var(--primitive-space-2);
+  }
+</style>

@@ -12,7 +12,7 @@ interface Props {
   description?: string | null;
   keywords?: string;
   canonicalPath?: string;
-  currentPage: 'home' | 'blog' | 'me';
+  currentPage: 'home' | 'blog' | 'me' | 'reading';
   article?: boolean;
   noindex?: boolean;
   sharedFont?: boolean;
@@ -35,6 +35,10 @@ const pageMetadata = {
   blog: {
     path: 'blog/',
     description: 'ジブンノートのブログ記事一覧。技術や日々の学びをまとめています。',
+  },
+  reading: {
+    path: 'reading/',
+    description: '読んだ記事と、Bluesky と X に書いた感想をまとめました。',
   },
   me: {
     path: 'me/',

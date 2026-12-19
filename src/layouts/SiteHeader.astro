@@ -5,6 +5,7 @@ import SiteWordmark from '../components/SiteWordmark.astro';
 const base = import.meta.env.BASE_URL;
 const me = `${base}me/`;
 const blog = `${base}blog/`;
+const reading = `${base}reading/`;
 const path = Astro.url.pathname;
 ---
 
@@ -51,6 +52,9 @@ const path = Astro.url.pathname;
       <a href={blog} aria-current={path === blog ? 'page' : undefined}>
         <span class="link-underline">ブログ</span>
       </a>
+      <a href={reading} aria-current={path === reading ? 'page' : undefined}>
+        <span class="link-underline">読書感想文</span>
+      </a>
     </nav>
   </div>
 </header>
@@ -73,12 +77,19 @@ const path = Astro.url.pathname;
     --header-width: 60rem;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--primitive-space-1);
     max-inline-size: var(--header-width);
     min-block-size: var(--component-site-header-height);
     margin-inline: auto;
     padding-inline: var(--semantic-space-page-gutter);
+  }
+
+  @media (width < 23.5rem) {
+    .site-header-inner {
+      min-block-size: calc(var(--component-site-header-height) + var(--primitive-space-6));
+    }
   }
 
   .site-header-brand {

@@ -23,7 +23,7 @@ export async function GET() {
       ),
     );
   const entries = [
-    ...['', 'me/', 'blog/', ...topicPaths].map((path) => sitemapEntry(path)),
+    ...['', 'me/', 'blog/', 'reading/', ...topicPaths].map((path) => sitemapEntry(path)),
     ...articleEntries,
   ];
   return xmlResponse(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

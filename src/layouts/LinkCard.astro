@@ -141,4 +141,9 @@ const thumbnail = card.siteImagePath
     object-fit: cover;
     object-position: center;
   }
+
+  .link-card:is([href^='https://www.amazon.co.jp/'], [href^='https://amazon.co.jp/'])
+    .link-card-image {
+    object-fit: contain;
+  }
 </style>

@@ -32,7 +32,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
               <small data-link-favicon-slot>{new URL(url).hostname}</small>
             </a>
             {comment && (
-              <div class="comment">
+              <div class="comment speech-bubble">
                 <BubbleTail />
                 <p>{comment}</p>
                 <a href={postUrl(source, post)} aria-label={`「${title}」の感想を${source}で読む`}>
@@ -71,10 +71,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     --marker-center: -50%;
     --dot-radius: 0.9px;
     --dot-step: 6px;
-    --bubble-tip-left: 15px;
     --bubble-gap: 0.75rem;
-    --bubble-radius: 0.75rem;
-    --bubble-shadow: var(--primitive-space-1);
     --date-line: 1.2;
     --entry-line: 1.6;
     --weekday-size: 0.6875rem;
@@ -88,10 +85,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     }
   }
   section,
-  article,
-  .comment {
-    --tail-stroke: var(--semantic-color-text-link);
-    --tail-offset: var(--bubble-tip-left);
+  article {
     position: relative;
   }
   section {
@@ -206,16 +200,13 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     text-decoration: none;
   }
   .comment {
+    --tail-offset: 15px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--primitive-space-1) var(--bubble-gap);
     margin-block-start: var(--primitive-space-4);
-    border: var(--semantic-border-width-hairline) solid var(--semantic-color-text-link);
-    border-radius: var(--bubble-radius);
     padding: var(--bubble-gap);
-    background: var(--semantic-color-background-page);
-    box-shadow: var(--bubble-shadow) var(--bubble-shadow) var(--semantic-color-border-paper);
     font-size: var(--semantic-font-size-label);
   }
   p {

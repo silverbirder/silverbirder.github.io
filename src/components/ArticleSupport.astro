@@ -51,7 +51,7 @@ const recipient = 't43951147@gmail.com';
       <div aria-hidden="true" class="support-avatar">
         <SeasonalAvatar width={44} height={44} />
       </div>
-      <div class="support-greeting">
+      <div class="support-greeting speech-bubble">
         <p>
           <BubbleTail />
           記事を読んでいただき、ありがとうございます！
@@ -172,20 +172,8 @@ const recipient = 't43951147@gmail.com';
   }
 
   .support-greeting {
-    --tail-fill: var(--support-bubble-background);
-    --support-bubble-tint: 30%;
-    --support-bubble-background: color-mix(
-      in srgb,
-      var(--semantic-color-border-paper) var(--support-bubble-tint),
-      var(--semantic-color-background-page)
-    );
-
-    position: relative;
     margin-block-end: calc(var(--semantic-space-control-block) + var(--support-divider-space-step));
     padding: var(--semantic-space-control-block);
-    border: var(--semantic-border-width-hairline) solid var(--support-bubble-background);
-    border-radius: calc(var(--primitive-space-2) + var(--primitive-space-1));
-    background: var(--support-bubble-background);
   }
 
   .support-greeting p {

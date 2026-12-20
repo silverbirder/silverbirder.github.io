@@ -1,6 +1,7 @@
 ---
 import ArticleActionMessage from './ArticleActionMessage.astro';
 import ArticleGlassLens from './ArticleGlassLens.astro';
+import BubbleTail from './BubbleTail.astro';
 import SeasonalAvatar from './SeasonalAvatar.astro';
 
 const recipient = 't43951147@gmail.com';
@@ -50,24 +51,9 @@ const recipient = 't43951147@gmail.com';
       <div aria-hidden="true" class="support-avatar">
         <SeasonalAvatar width={44} height={44} />
       </div>
-      <div class="support-greeting">
+      <div class="support-greeting speech-bubble">
         <p>
-          <svg
-            aria-hidden="true"
-            class="support-bubble-tail"
-            height="9"
-            viewBox="0 0 13 9"
-            width="13"
-          >
-            <path d="M1 9 L6.5 1 L12 9 Z" stroke="none" />
-            <rect height="1" stroke="none" width="11" x="1" y="8" />
-            <path
-              d="M1 8.75 L6.5 1 L12 8.75"
-              fill="none"
-              stroke-linecap="butt"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <BubbleTail />
           記事を読んでいただき、ありがとうございます！
           <br />
           <span class="support-no-wrap">ギフトカード</span>
@@ -186,34 +172,13 @@ const recipient = 't43951147@gmail.com';
   }
 
   .support-greeting {
-    --support-bubble-tint: 30%;
-    --support-bubble-background: color-mix(
-      in srgb,
-      var(--semantic-color-border-paper) var(--support-bubble-tint),
-      var(--semantic-color-background-page)
-    );
-
-    position: relative;
     margin-block-end: calc(var(--semantic-space-control-block) + var(--support-divider-space-step));
     padding: var(--semantic-space-control-block);
-    border: var(--semantic-border-width-hairline) solid var(--support-bubble-background);
-    border-radius: calc(var(--primitive-space-2) + var(--primitive-space-1));
-    background: var(--support-bubble-background);
   }
 
   .support-greeting p {
     margin: var(--primitive-space-none);
     text-wrap: pretty;
-  }
-
-  .support-bubble-tail {
-    position: absolute;
-    inset-block-end: var(--primitive-size-full);
-    inset-inline: var(--primitive-space-none);
-    margin-inline: auto;
-    fill: var(--support-bubble-background);
-    stroke: var(--support-bubble-background);
-    stroke-width: var(--semantic-border-width-hairline);
   }
 
   .support-avatar {

@@ -1,0 +1,23 @@
+.speech-bubble {
+  --bubble-tint: 30%;
+  --bubble-background: color-mix(
+    in srgb,
+    var(--semantic-color-border-paper) var(--bubble-tint),
+    var(--semantic-color-background-page)
+  );
+
+  position: relative;
+  border: var(--semantic-border-width-hairline) solid var(--bubble-background);
+  border-radius: calc(var(--primitive-space-2) + var(--primitive-space-1));
+  background: var(--bubble-background);
+}
+
+.speech-bubble .bubble-tail {
+  position: absolute;
+  inset-block-end: var(--primitive-size-full);
+  inset-inline: var(--primitive-space-none);
+  margin-inline: var(--tail-offset, auto) auto;
+  fill: var(--bubble-background);
+  stroke: var(--bubble-background);
+  stroke-width: var(--semantic-border-width-hairline);
+}

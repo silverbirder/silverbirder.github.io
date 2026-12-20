@@ -1,4 +1,5 @@
 ---
+import BubbleTail from '../components/BubbleTail.astro';
 import Layout from '../layouts/Layout.astro';
 import entries from '../lib/reading.json';
 import '../styles/site-page.css';
@@ -31,7 +32,8 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
               <small data-link-favicon-slot>{new URL(url).hostname}</small>
             </a>
             {comment && (
-              <div class="comment">
+              <div class="comment speech-bubble">
+                <BubbleTail />
                 <p>{comment}</p>
                 <a href={postUrl(source, post)} aria-label={`「${title}」の感想を${source}で読む`}>
                   {source}
@@ -69,16 +71,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     --marker-center: -50%;
     --dot-radius: 0.9px;
     --dot-step: 6px;
-    --bubble-tip-center: 23px;
-    --bubble-tip-height: 8px;
-    --bubble-tip-stroke: calc(
-      hypot(var(--semantic-border-width-hairline), var(--semantic-border-width-hairline))
-    );
-    --bubble-tip-base: 100%;
-    --bubble-tip-apex: 50%;
     --bubble-gap: 0.75rem;
-    --bubble-radius: 0.75rem;
-    --bubble-shadow: var(--primitive-space-1);
     --date-line: 1.2;
     --entry-line: 1.6;
     --weekday-size: 0.6875rem;
@@ -92,8 +85,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     }
   }
   section,
-  article,
-  .comment {
+  article {
     position: relative;
   }
   section {
@@ -208,39 +200,14 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     text-decoration: none;
   }
   .comment {
+    --tail-offset: 15px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--primitive-space-1) var(--bubble-gap);
     margin-block-start: var(--primitive-space-4);
-    border: var(--semantic-border-width-hairline) solid var(--semantic-color-text-link);
-    border-radius: var(--bubble-radius);
     padding: var(--bubble-gap);
-    background: var(--semantic-color-background-page);
-    box-shadow: var(--bubble-shadow) var(--bubble-shadow) var(--semantic-color-border-paper);
     font-size: var(--semantic-font-size-label);
-  }
-  .comment::before,
-  .comment::after {
-    content: '';
-    position: absolute;
-    inset-block-end: var(--bubble-tip-base);
-    inset-inline-start: calc(var(--bubble-tip-center) - var(--bubble-tip-height));
-    inline-size: calc(var(--bubble-tip-height) + var(--bubble-tip-height));
-    block-size: var(--bubble-tip-height);
-    clip-path: polygon(
-      var(--tip-inset) var(--bubble-tip-base),
-      var(--bubble-tip-apex) var(--tip-inset),
-      calc(var(--bubble-tip-base) - var(--tip-inset)) var(--bubble-tip-base)
-    );
-  }
-  .comment::before {
-    --tip-inset: calc(var(--bubble-tip-base) - var(--bubble-tip-base));
-    background: var(--semantic-color-text-link);
-  }
-  .comment::after {
-    --tip-inset: var(--bubble-tip-stroke);
-    background: var(--semantic-color-background-page);
   }
   p {
     white-space: pre-line;

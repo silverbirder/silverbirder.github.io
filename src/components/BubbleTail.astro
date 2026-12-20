@@ -1,0 +1,17 @@
+<svg aria-hidden="true" class="bubble-tail" height="9" viewBox="0 0 13 9" width="13">
+  <path d="M1 9 L6.5 1 L12 9 Z" stroke="none" />
+  <rect height="1" stroke="none" width="11" x="1" y="8" />
+  <path d="M1 8.75 L6.5 1 L12 8.75" fill="none" stroke-linecap="butt" stroke-linejoin="round" />
+</svg>
+
+<style>
+  .bubble-tail {
+    position: absolute;
+    inset-block-end: var(--primitive-size-full);
+    inset-inline: var(--primitive-space-none);
+    margin-inline: var(--tail-offset, auto) auto;
+    fill: var(--tail-fill, var(--semantic-color-background-page));
+    stroke: var(--tail-stroke, var(--tail-fill, var(--semantic-color-background-page)));
+    stroke-width: var(--semantic-border-width-hairline);
+  }
+</style>

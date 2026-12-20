@@ -1,4 +1,5 @@
 ---
+import BubbleTail from '../components/BubbleTail.astro';
 import Layout from '../layouts/Layout.astro';
 import entries from '../lib/reading.json';
 import '../styles/site-page.css';
@@ -32,9 +33,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
             </a>
             {comment && (
               <div class="comment">
-                <svg class="bubble-tip" aria-hidden="true" viewBox="0 0 16 8">
-                  <path d="M0 8.707 8 .707 16 8.707" />
-                </svg>
+                <BubbleTail />
                 <p>{comment}</p>
                 <a href={postUrl(source, post)} aria-label={`「${title}」の感想を${source}で読む`}>
                   {source}
@@ -73,7 +72,6 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     --dot-radius: 0.9px;
     --dot-step: 6px;
     --bubble-tip-left: 15px;
-    --bubble-tip-width: 16px;
     --bubble-gap: 0.75rem;
     --bubble-radius: 0.75rem;
     --bubble-shadow: var(--primitive-space-1);
@@ -92,6 +90,8 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
   section,
   article,
   .comment {
+    --tail-stroke: var(--semantic-color-text-link);
+    --tail-offset: var(--bubble-tip-left);
     position: relative;
   }
   section {
@@ -217,16 +217,6 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
     background: var(--semantic-color-background-page);
     box-shadow: var(--bubble-shadow) var(--bubble-shadow) var(--semantic-color-border-paper);
     font-size: var(--semantic-font-size-label);
-  }
-  .bubble-tip {
-    position: absolute;
-    inset-block-end: var(--primitive-size-full);
-    inset-inline-start: var(--bubble-tip-left);
-    inline-size: var(--bubble-tip-width);
-    overflow: hidden;
-    fill: var(--semantic-color-background-page);
-    stroke: var(--semantic-color-text-link);
-    stroke-width: var(--semantic-border-width-hairline);
   }
   p {
     white-space: pre-line;

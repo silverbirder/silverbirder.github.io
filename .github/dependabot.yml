@@ -8,15 +8,15 @@ updates:
     groups:
       security-patches:
         applies-to: security-updates
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [patch]
       security-minors:
         applies-to: security-updates
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [minor]
       security-majors:
         applies-to: security-updates
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [major]
   - package-ecosystem: github-actions
     directory: /
@@ -26,4 +26,4 @@ updates:
     groups:
       action-security:
         applies-to: security-updates
-        patterns: ["*"]
+        patterns: ['*']

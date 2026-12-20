@@ -4,19 +4,20 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "**/package.json"
-      - "**/package-lock.json"
-      - "**/pnpm-lock.yaml"
-      - "**/pnpm-workspace.yaml"
-      - ".github/dependabot.yml"
-      - ".github/workflows/**"
+      - '**/package.json'
+      - '**/package-lock.json'
+      - '**/pnpm-lock.yaml'
+      - '**/pnpm-workspace.yaml'
+      - '.github/dependabot.yml'
+      - '.github/workflows/**'
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 jobs:
   metadata:
+    permissions:
+      contents: read
+      pull-requests: read
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository

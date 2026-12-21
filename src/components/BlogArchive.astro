@@ -439,7 +439,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     list-style: none;
   }
 
-  .posting-streak + ul {
+  .blog-archive:not(:has([data-active-search]:not([hidden]))) .posting-streak + ul {
     --rule-color: transparent;
 
     border-block-start-color: var(--rule-color);
@@ -518,6 +518,7 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
     white-space: nowrap;
   }
 
+  .blog-archive:has([data-active-search]:not([hidden])) .posting-streak,
   .archive-year[hidden],
   .archive-year li[hidden] {
     display: none;

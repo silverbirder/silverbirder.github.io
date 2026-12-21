@@ -5,7 +5,6 @@ import BlogFind from './BlogFind.astro';
 import BlogMonthNav from './BlogMonthNav.astro';
 import BlogPostingStreak from './BlogPostingStreak.astro';
 import { blogTagPath, type BlogArchiveEntry as ArchiveEntry } from '../lib/blog-articles';
-import { getIndexableBlogTags } from '../lib/blog-topics';
 import Layout from '../layouts/Layout.astro';
 import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';
 import '../styles/site-page.css';
@@ -20,7 +19,6 @@ const title = tag ? `${tag}の記事` : 'ブログ';
 const description = tag
   ? `ジブンノートで「${tag}」のタグを付けた記事をまとめています。`
   : undefined;
-const noindex = !!tag && !getIndexableBlogTags(entries).includes(tag);
 const canonicalPath = tag ? blogTagPath(tag) : undefined;
 const postingDays = tag ? [] : getPostingDays(entries.map(({ publishedAt }) => publishedAt));
 const streak = countConsecutiveDays(postingDays);
@@ -36,7 +34,7 @@ const years = Map.groupBy(entries, ({ publishedAt }) => publishedAt.slice(0, 4))
 const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))];
 ---
 
-<Layout {title} {description} {canonicalPath} currentPage="blog" {noindex}>
+<Layout {title} {description} {canonicalPath} currentPage="blog" noindex={!!tag}>
   <Fragment slot="head">
     <style is:inline>
       .site-page.blog-archive {

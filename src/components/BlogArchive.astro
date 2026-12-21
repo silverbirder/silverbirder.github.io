@@ -5,7 +5,7 @@ import BlogFind from './BlogFind.astro';
 import BlogMonthNav from './BlogMonthNav.astro';
 import BlogPostingStreak from './BlogPostingStreak.astro';
 import { blogTagPath, type BlogArchiveEntry as ArchiveEntry } from '../lib/blog-articles';
-import { getBlogTopics } from '../lib/blog-topics';
+import { getIndexableBlogTags } from '../lib/blog-topics';
 import Layout from '../layouts/Layout.astro';
 import { countConsecutiveDays, getPostingDays } from '../lib/posting-streak';
 import '../styles/site-page.css';
@@ -16,11 +16,11 @@ interface Props {
 }
 const { entries, tag } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const topic = tag ? getBlogTopics(entries).find((entry) => entry.tag === tag) : undefined;
-const title = topic?.title ?? (tag ? `${tag}の記事` : 'ブログ');
-const description =
-  topic?.description ??
-  (tag ? `ジブンノートで「${tag}」のタグを付けた記事をまとめています。` : undefined);
+const title = tag ? `${tag}の記事` : 'ブログ';
+const description = tag
+  ? `ジブンノートで「${tag}」のタグを付けた記事をまとめています。`
+  : undefined;
+const noindex = !!tag && !getIndexableBlogTags(entries).includes(tag);
 const canonicalPath = tag ? blogTagPath(tag) : undefined;
 const postingDays = tag ? [] : getPostingDays(entries.map(({ publishedAt }) => publishedAt));
 const streak = countConsecutiveDays(postingDays);
@@ -36,7 +36,7 @@ const years = Map.groupBy(entries, ({ publishedAt }) => publishedAt.slice(0, 4))
 const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0, 7)))];
 ---
 
-<Layout {title} {description} {canonicalPath} currentPage="blog" noindex={!!tag && !topic}>
+<Layout {title} {description} {canonicalPath} currentPage="blog" {noindex}>
   <Fragment slot="head">
     <style is:inline>
       .site-page.blog-archive {
@@ -46,56 +46,10 @@ const months = [...new Set(entries.map(({ publishedAt }) => publishedAt.slice(0,
           var(--semantic-space-control-inline)
         );
       }
-
-      .archive-intro {
-        grid-area: intro;
-      }
-
-      .archive-topic {
-        display: grid;
-        gap: var(--semantic-space-control-block);
-        margin-block-end: var(--semantic-space-control-block);
-      }
-
-      .archive-topic :is(h1, h2, p, ol) {
-        margin: var(--primitive-space-none);
-      }
-
-      .archive-topic h1 {
-        font-size: var(--semantic-font-size-heading);
-      }
-
-      .archive-topic h2 {
-        font-size: var(--semantic-font-size-body);
-      }
-
-      .archive-topic li + li {
-        margin-block-start: var(--primitive-space-2);
-      }
     </style>
   </Fragment>
   <div class="site-page blog-archive" data-posting-days={postingDays.join(',') || undefined}>
-    {tag ? (
-      <div class="archive-intro">
-        <header class="archive-topic">
-          <h1>{title}</h1>
-          {topic && (
-            <>
-              <p>{topic.description}</p>
-              <h2>おすすめの記事</h2>
-              <ol>
-                {topic.articles.map(({ title: articleTitle, href, note }) => (
-                  <li>
-                    <a {href}>{articleTitle}</a>
-                    <p>{note}</p>
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-        </header>
-      </div>
-    ) : (
+    {!tag && (
       <p class="archive-search-status" data-search-status data-site-base={base} role="status" />
     )}
     {pinned && (

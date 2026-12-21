@@ -979,54 +979,41 @@ test('サイトマップには検索対象の記事だけを掲載する', async
   );
 });
 
-test('サイトマップには検索対象のタグだけを掲載する', async ({ page }) => {
+test('サイトマップにはブログ一覧を載せ、タグ別一覧を載せない', async ({ page }) => {
   const response = await page.request.get('/sitemap.xml');
   const xml = await response.text();
-  const site = 'https://silverbirder.github.io';
 
-  expect(xml).toContain(`<loc>${new URL('/blog/tags/フロントエンド/', site).href}</loc>`);
-  expect(xml).toContain(`<loc>${new URL('/blog/tags/テスト/', site).href}</loc>`);
-  expect(xml).not.toContain(`<loc>${site}/blog/tags/~4a617661536372697074/</loc>`);
+  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/</loc>');
+  expect(xml).not.toContain('/blog/tags/');
 });
 
-for (const tag of ['フロントエンド', 'テスト']) {
-  test(`「${tag}」のタグ検索では紹介文やおすすめを挟まず記事一覧を表示する`, async ({ page }) => {
-    const canonical = new URL(`https://silverbirder.github.io/blog/tags/${tag}/`);
+for (const [tag, slug] of [
+  ['フロントエンド', 'フロントエンド'],
+  ['テスト', 'テスト'],
+  ['JavaScript', '~4a617661536372697074'],
+]) {
+  test(`「${tag}」のタグ検索はnoindexで記事一覧を表示する`, async ({ page }) => {
+    const canonical = new URL(`https://silverbirder.github.io/blog/tags/${slug}/`);
 
-    await page.goto(canonical.pathname);
+    const response = await page.goto(canonical.pathname);
 
+    expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(`${tag}の記事 | ジブンノート`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical.href);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
       new RegExp(`「${tag}」`),
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute(
+      'content',
+      /^noindex,follow,/,
+    );
     await expect(page.locator('.blog-archive > :first-child')).toHaveClass('archive-actions');
     await expect(page.getByText('おすすめの記事')).toHaveCount(0);
     await expect(page.locator('.archive-entries a[href="/blog/contents/20251203/"]')).toBeVisible();
   });
 }
-
-test('英字タグの絞り込みは固有のURLでnoindexを返す', async ({ page }) => {
-  const canonical = new URL('https://silverbirder.github.io/blog/tags/~4a617661536372697074/');
-
-  const response = await page.goto(canonical.pathname);
-
-  expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle('JavaScriptの記事 | ジブンノート');
-  await expect(page.locator('.blog-archive > :first-child')).toHaveClass('archive-actions');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical.href);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content',
-    /「JavaScript」/,
-  );
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute(
-    'content',
-    /^noindex,follow,/,
-  );
-});
 
 test('検索対象外の記事をnoindex付きで公開する', async ({ page }) => {
   await page.route('https://**/*', (request) => request.abort());

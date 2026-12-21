@@ -11,12 +11,10 @@ export async function getBlogArticles() {
   }));
 }
 
-export async function getBlogArchive(articles?: Awaited<ReturnType<typeof getBlogArticles>>) {
+export async function getBlogArchive() {
   const base = import.meta.env.BASE_URL;
-  return (articles ?? (await getBlogArticles()))
-    .map(({ article, noindex }) => ({
-      id: article.id,
-      noindex,
+  return (await getBlogArticles())
+    .map(({ article }) => ({
       pinned: article.data.pinned,
       url: `${base}blog/contents/${articleSlug(article.id)}/`,
       title: article.data.title,

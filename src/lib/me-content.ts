@@ -40,7 +40,7 @@ export const books = [
   },
 ] as const;
 
-const walkerIcon = 'https://my-walker.vercel.app/app-icon.svg';
+const walkerIcon = 'https://walker.silverbirder.dev/app-icon.svg';
 
 export const services = [
   {
@@ -55,6 +55,6 @@ export const services = [
     image: walkerIcon,
     linkFavicon: walkerIcon,
     description: '出発地点に戻ってくる散歩コースを探せます。',
-    href: 'https://my-walker.vercel.app/',
+    href: 'https://walker.silverbirder.dev/',
   },
 ] as const;

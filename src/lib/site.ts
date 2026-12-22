@@ -5,7 +5,7 @@ export const siteDescription = 'silverbirderのジブンノート';
 export const authorName = 'silverbirder';
 
 export function siteUrl(path = '') {
-  return new URL(path, 'https://silverbirder.github.io/').href;
+  return new URL(path, 'https://silverbirder.dev/').href;
 }
 
 export function articlePath(id: string) {

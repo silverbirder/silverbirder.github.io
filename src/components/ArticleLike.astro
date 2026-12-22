@@ -10,10 +10,7 @@ interface Props {
 
 const { slug, title } = Astro.props;
 const configuredApi = import.meta.env.PUBLIC_LIKES_API_URL;
-const endpoint = new URL(
-  '/api/likes',
-  configuredApi || 'https://silverbirder-githubio-api.vercel.app',
-).href;
+const endpoint = new URL('/api/likes', configuredApi || 'https://blog-api.silverbirder.dev').href;
 const previewCount = import.meta.env.DEV && !configuredApi ? 2 : undefined;
 const likeOrigin =
   configuredApi || previewCount !== undefined ? undefined : new URL(siteUrl()).origin;

@@ -117,7 +117,7 @@ Given('ジブンノートの記事が公開されている', function () {
 });
 
 When('本番または旧プレビューのURLに現在の画像を当てはめる', function () {
-  const origin = 'https://silverbirder.github.io';
+  const origin = 'https://silverbirder.dev';
   const links = [
     origin + '/blog/contents/20261119/#section',
     origin + '/silverbirder.github.io-new-2/blog/contents/20261119',
@@ -141,7 +141,7 @@ Then('公開済みの記事と主要ページにだけ現在のOGPを使う', fu
 });
 
 Then('同じブログのURLにfaviconとカードを表示できる', function () {
-  const base = 'https://silverbirder.github.io';
+  const base = 'https://silverbirder.dev';
   const target = base + '/blog/contents/20261204/';
   const inline = '<p>ブログリンクは <a href="' + base + '">' + base + '</a> です。</p>';
   const standalone = '<p><a href="' + target + '">' + target + '</a></p>';
@@ -152,7 +152,7 @@ Then('同じブログのURLにfaviconとカードを表示できる', function (
   const siteCards = new Map([['blog/contents/20261204/', article]]);
   const blocks = insertArticleBlocks(inline + standalone, [], siteCards);
   assert.equal(blocks[0], inline);
-  assert.deepEqual(blocks[1], { ...article, url: target, domain: 'silverbirder.github.io' });
+  assert.deepEqual(blocks[1], { ...article, url: target, domain: 'silverbirder.dev' });
   const decorated = addExternalLinkIcons(
     '<div class="notebook-body">' + inline + '</div>' + inline,
     new URL(target),
@@ -168,16 +168,14 @@ Then('外部のカードも本文リンクも別タブで開く', function () {
     '<a class="link-card" href="https://www.aprica.jp/">カード</a>',
     '<a href="https://www.aprica.jp/manual.pdf">説明書</a>',
     '<a href="https://example.com/image"><img src="/thumb.png" alt="写真"></a>',
-    '<a href="https://silverbirder.github.io/blog/contents/20261204/">前の記事</a>',
+    '<a href="https://silverbirder.dev/blog/contents/20261204/">前の記事</a>',
     '<a href="/me/">自己紹介</a>',
   ].join('');
-  const output = addExternalLinkIcons(html, new URL('https://silverbirder.github.io/'));
+  const output = addExternalLinkIcons(html, new URL('https://silverbirder.dev/'));
   assert.equal(output.match(/target="_blank"/gu)?.length, 4);
   assert.match(output, /target="_blank" rel="sponsored noopener noreferrer"/u);
   assert.ok(
-    output.includes(
-      '<a href="https://silverbirder.github.io/blog/contents/20261204/">前の記事</a>',
-    ),
+    output.includes('<a href="https://silverbirder.dev/blog/contents/20261204/">前の記事</a>'),
   );
   assert.ok(output.includes('<a href="/me/">自己紹介</a>'));
   assert.ok(!output.includes('target="_self"'));

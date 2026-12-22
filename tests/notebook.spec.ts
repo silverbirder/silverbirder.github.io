@@ -92,7 +92,7 @@ test('トップにサイト名と正規URLを持つWebSiteデータがある', a
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ジブンノート',
-    url: 'https://silverbirder.github.io/',
+    url: 'https://silverbirder.dev/',
   });
 });
 
@@ -172,7 +172,7 @@ test('自己紹介に著者とSNSのProfilePageデータがある', async ({ pag
 
   expect(schema).toMatchObject({
     '@type': 'ProfilePage',
-    url: 'https://silverbirder.github.io/me/',
+    url: 'https://silverbirder.dev/me/',
     mainEntity: {
       '@type': 'Person',
       name: 'silverbirder',
@@ -221,12 +221,12 @@ test('記事のパンくずデータにブログ一覧と記事自身のURLが�
         '@type': 'ListItem',
         name: 'ブログ',
         position: 1,
-        item: 'https://silverbirder.github.io/blog/',
+        item: 'https://silverbirder.dev/blog/',
       },
       {
         '@type': 'ListItem',
         position: 2,
-        item: 'https://silverbirder.github.io/blog/contents/20261101/',
+        item: 'https://silverbirder.dev/blog/contents/20261101/',
       },
     ],
   });
@@ -834,7 +834,7 @@ test('記事に説明・canonical・構造化データ・OGP画像を出す', as
     'content',
     '本文・罫線の表示と「ノート」の文字を確認します。',
   );
-  const canonical = 'https://silverbirder.github.io/blog/contents/20261101/';
+  const canonical = 'https://silverbirder.dev/blog/contents/20261101/';
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
   const shareImage = new URL('opengraph-image.png', canonical);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
@@ -948,7 +948,7 @@ test('保存した説明文のリンクは表示名だけを残す', async ({ pa
 
 test('実際の更新日時を記事の表示・メタデータ・サイトマップに出す', async ({ page }) => {
   const modifiedAt = '2026-11-04T16:00:00.000Z';
-  const canonical = 'https://silverbirder.github.io/blog/contents/snippet-markdown/';
+  const canonical = 'https://silverbirder.dev/blog/contents/snippet-markdown/';
 
   await page.goto('/blog/contents/snippet-markdown/');
 
@@ -965,7 +965,7 @@ test('実際の更新日時を記事の表示・メタデータ・サイトマ�
   const sitemap = await page.request.get('/sitemap.xml');
   const xml = await sitemap.text();
   expect(xml).toContain(`<loc>${canonical}</loc><lastmod>${modifiedAt}</lastmod>`);
-  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/contents/20261101/</loc></url>');
+  expect(xml).toContain('<loc>https://silverbirder.dev/blog/contents/20261101/</loc></url>');
 });
 
 test('サイトマップには検索対象の記事だけを掲載する', async ({ page }) => {
@@ -973,17 +973,15 @@ test('サイトマップには検索対象の記事だけを掲載する', async
   const xml = await sitemap.text();
 
   expect(sitemap.status()).toBe(200);
-  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/contents/20261101/</loc>');
-  expect(xml).not.toContain(
-    '<loc>https://silverbirder.github.io/blog/contents/sitemap-noindex/</loc>',
-  );
+  expect(xml).toContain('<loc>https://silverbirder.dev/blog/contents/20261101/</loc>');
+  expect(xml).not.toContain('<loc>https://silverbirder.dev/blog/contents/sitemap-noindex/</loc>');
 });
 
 test('サイトマップにはブログ一覧を載せ、タグ別一覧を載せない', async ({ page }) => {
   const response = await page.request.get('/sitemap.xml');
   const xml = await response.text();
 
-  expect(xml).toContain('<loc>https://silverbirder.github.io/blog/</loc>');
+  expect(xml).toContain('<loc>https://silverbirder.dev/blog/</loc>');
   expect(xml).not.toContain('/blog/tags/');
 });
 
@@ -993,7 +991,7 @@ for (const [tag, slug] of [
   ['JavaScript', '~4a617661536372697074'],
 ]) {
   test(`「${tag}」のタグ検索はnoindexで記事一覧を表示する`, async ({ page }) => {
-    const canonical = new URL(`https://silverbirder.github.io/blog/tags/${slug}/`);
+    const canonical = new URL(`https://silverbirder.dev/blog/tags/${slug}/`);
 
     const response = await page.goto(canonical.pathname);
 
@@ -1286,7 +1284,7 @@ test('旧RSSから同じ記事を購読できる', async ({ request }) => {
   expect(legacy.ok()).toBe(true);
   const feed = await legacy.text();
   expect(feed).toBe(await current.text());
-  expect(feed).toContain('<atom:link href="https://silverbirder.github.io/rss.xml" rel="self"');
+  expect(feed).toContain('<atom:link href="https://silverbirder.dev/rss.xml" rel="self"');
 });
 
 test('旧favicon URLで3サイズのICOを取得できる', async ({ request }) => {

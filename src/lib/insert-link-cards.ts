@@ -141,7 +141,9 @@ export function insertArticleBlocks(
   function cardFor(url: string) {
     const cached = links.get(url);
     if (cached) return cached;
-    const path = jibunNoteCardPath(url, site.origin);
+    const path =
+      jibunNoteCardPath(url, site.origin) ??
+      jibunNoteCardPath(url, 'https://silverbirder.github.io');
     const local = path && siteCards?.get(path);
     if (local) return { url, domain: site.hostname, ...local };
   }

@@ -11,7 +11,7 @@ export async function GET() {
     return `    <item>
       <title>${xmlText(data.title)}</title>
       <link>${url}</link>
-      <guid isPermaLink="false">${url}</guid>
+      <guid isPermaLink="false">${xmlText(new URL(articlePath(id), 'https://silverbirder.github.io/').href)}</guid>
       <pubDate>${new Date(data.publishedAt).toUTCString()}</pubDate>
       <description>${xmlText(data.summary ?? '')}</description>
     </item>`;

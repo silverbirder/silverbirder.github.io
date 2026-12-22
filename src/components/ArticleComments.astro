@@ -9,7 +9,7 @@ interface Props {
 const { slug } = Astro.props;
 const configuredApi =
   import.meta.env.PUBLIC_COMMENTS_API_URL || import.meta.env.PUBLIC_LIKES_API_URL;
-const api = configuredApi || 'https://silverbirder-githubio-api.vercel.app';
+const api = configuredApi || 'https://blog-api.silverbirder.dev';
 const siteOrigin = configuredApi ? undefined : new URL(siteUrl()).origin;
 ---
 

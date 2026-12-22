@@ -45,10 +45,10 @@ const walkerIcon = 'https://walker.silverbirder.dev/app-icon.svg';
 export const services = [
   {
     name: 'こぶりー',
-    image: 'https://kobliy.vercel.app/icon-192.png',
+    image: 'https://kobli.silverbirder.dev/icon-192.png',
     linkFavicon: undefined,
     description: '個人ブログを見つけて、読んで、共有するアプリ。',
-    href: 'https://kobliy.vercel.app/about',
+    href: 'https://kobli.silverbirder.dev/about',
   },
   {
     name: '散歩コース生成',

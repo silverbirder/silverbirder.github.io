@@ -1,4 +1,6 @@
 import { resolve } from 'node:path';
+import chars from '@iconify-json/noto/chars.json';
+import noto from '@iconify-json/noto/icons.json';
 import { openSync, type Font } from 'fontkit';
 import sharp from 'sharp';
 import { primitive } from '../styles/design-tokens.json';
@@ -25,7 +27,20 @@ function escapedText(text: string) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-type TextRun = { text: string; font?: Font };
+type TextRun = { text: string; font?: Font; emoji?: string };
+const emojiNames: Record<string, string> = chars;
+const emojiIcons: Record<string, { body: string }> = noto.icons;
+
+function emojiBody(segment: string) {
+  if (!/[\p{Emoji_Presentation}\uFE0F\u20E3]/u.test(segment) || segment.includes('\uFE0E')) {
+    return;
+  }
+  const key = Array.from(segment.replaceAll('\uFE0F', ''), (char) =>
+    char.codePointAt(0)!.toString(16),
+  ).join('-');
+  return emojiIcons[emojiNames[key]]?.body;
+}
+
 type DrawnRun = {
   svg: string;
   advance: number;
@@ -35,13 +50,18 @@ type DrawnRun = {
 function fontRuns(text: string) {
   const runs: TextRun[] = [];
   for (const { segment } of graphemes.segment(text)) {
+    const emoji = emojiBody(segment);
+    if (emoji) {
+      runs.push({ text: segment, emoji });
+      continue;
+    }
     const font = fonts.find((face) =>
       Array.from(segment).every((character) =>
         face.hasGlyphForCodePoint(character.codePointAt(0)!),
       ),
     );
     const previous = runs.at(-1);
-    if (previous && previous.font === font) previous.text += segment;
+    if (previous && !previous.emoji && previous.font === font) previous.text += segment;
     else runs.push({ text: segment, font });
   }
   return runs;
@@ -72,16 +92,22 @@ function drawFontRun(font: Font, text: string, size: number): DrawnRun {
   };
 }
 
-async function drawFallbackRun(text: string, size: number): Promise<DrawnRun> {
-  const { data, info } = await sharp({
-    text: {
-      text: `<span foreground="${ink}">${escapedText(text)}</span>`,
-      font: `sans-serif Bold ${size}`,
-      rgba: true,
-    },
-  })
-    .png()
-    .toBuffer({ resolveWithObject: true });
+async function drawFallbackRun(text: string, size: number, emoji?: string): Promise<DrawnRun> {
+  const image = emoji
+    ? sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"
+          viewBox="0 0 ${noto.width} ${noto.height}">${emoji}</svg>`,
+        ),
+      )
+    : sharp({
+        text: {
+          text: `<span foreground="${ink}">${escapedText(text)}</span>`,
+          font: `sans-serif Bold ${size}`,
+          rgba: true,
+        },
+      });
+  const { data, info } = await image.png().toBuffer({ resolveWithObject: true });
   const top = -Math.round(info.height * 0.85);
   return {
     svg: `<image x="0" y="${top}" width="${info.width}" height="${info.height}"
@@ -93,8 +119,8 @@ async function drawFallbackRun(text: string, size: number): Promise<DrawnRun> {
 
 async function textImage(text: string, size: number) {
   const runs = await Promise.all(
-    fontRuns(text).map(({ font, text: value }) =>
-      font ? Promise.resolve(drawFontRun(font, value, size)) : drawFallbackRun(value, size),
+    fontRuns(text).map(({ font, text: value, emoji }) =>
+      font ? drawFontRun(font, value, size) : drawFallbackRun(value, size, emoji),
     ),
   );
   let advance = 0;

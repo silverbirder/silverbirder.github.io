@@ -62,3 +62,21 @@ export function seasonForDate(date = new Date()): Season | undefined {
   }
   return fixedSeasons.find(({ start, end }) => monthDay >= start && monthDay <= end)?.season;
 }
+
+export function seasonalPeriods(year: number) {
+  const periods: { season: Season; start: string; end: string }[] = [];
+  const day = new Date(Date.UTC(year, 0, 1));
+  let previous: Season | undefined;
+  while (day.getUTCFullYear() === year) {
+    const season = seasonForDate(day);
+    const date = day.toISOString().slice(5, 10);
+    const last = periods.at(-1);
+    if (season && last && season === previous) last.end = date;
+    else if (season) periods.push({ season, start: date, end: date });
+    previous = season;
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  return periods;
+}
+
+export const calendarYears = Object.keys(eventsByYear).map(Number);

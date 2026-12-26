@@ -512,3 +512,11 @@ export async function articlePlantArtwork(season: Season, titleBottom: number) {
   const y = bottom - bounds.height * scale;
   return `<g transform="translate(${x} ${y}) scale(${scale}) translate(${-bounds.x} ${-bounds.y})">${artwork}</g>`;
 }
+
+export async function previewPlantImage(season: Season) {
+  const { viewBox } = await homePlantLayout(season);
+  return homePlantImage(season).replace(
+    '<svg ',
+    `<svg viewBox="${viewBox}" fill="none" stroke="${blue}" stroke-width="1.5" `,
+  );
+}

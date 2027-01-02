@@ -1,0 +1,1 @@
+var e=new WeakMap;function t(t,n){let r=t.querySelector(`[data-action-feedback]`);r&&(clearTimeout(e.get(r)),r.textContent=n,r.dataset.visible=``,e.set(r,setTimeout(()=>{delete r.dataset.visible,e.delete(r)},3e3)))}export{t};
